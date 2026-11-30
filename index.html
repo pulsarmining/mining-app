@@ -522,6 +522,7 @@
     .lvl-head p{font-size:12px;line-height:1.45;color:var(--m);margin:0}
     .bh-wallet{margin:0 0 10px}
     .bh-wallet[hidden]{display:none}
+    #ads-row[hidden]{display:none}
     .lc-st.soon{background:rgba(34,211,238,.14);color:#67E8F9}
     .nav-arrow{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(124,58,237,.12);border:1px solid rgba(167,139,250,.3);color:#DDD6FE}
     .nav-arrow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -688,7 +689,7 @@
 
       <h3 class="sec-title" data-i18n="earn_more">More ways to earn</h3>
       <div class="card-3d list-card">
-        <div class="row">
+        <div class="row" id="ads-row">
           <span class="ico ico-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
           <div class="row-body">
             <div class="row-title" data-i18n="watch_ads_title">Watch video ads</div>
@@ -958,22 +959,34 @@
             <div><label>Withdraw Hold %:</label><input type="number" id="adm-holdpct" class="input-3d"></div>
             <div><label>Withdraw Fee %:</label><input type="number" id="adm-wdfee-pct" class="input-3d"></div>
           </div>
-          <label style="color:#22c55e;">👛 Payout Wallet Address (activation fees arrive here):</label>
+          <label style="color:#22c55e;">👛 Activation fee wallet (fees arrive here; send withdrawals from another wallet):</label>
           <input type="text" id="adm-payout-wallet" class="input-3d" placeholder="UQ..." style="direction:ltr;">
           <label style="color:var(--gb);">📺 Adsgram Block ID:</label>
           <input type="text" id="adm-adsgram-id" class="input-3d" placeholder="e.g., 4829 or int-4829" style="direction:ltr;">
+          <label style="color:var(--gb);">🔗 Adsgram Reward URL (paste it in your Adsgram block settings):</label>
+          <div class="grid-2" style="grid-template-columns:1fr auto;">
+            <input type="text" id="adm-ads-url" class="input-3d" readonly style="direction:ltr;font-size:10px;">
+            <button type="button" class="btn-3d-dark" id="btn-adm-ads-copy" style="padding:6px 12px;">Copy</button>
+          </div>
+          <label style="color:var(--gb);">✅ Ad confirmation from Adsgram:</label>
+          <select id="adm-ads-verify" class="input-3d">
+            <option value="auto">Auto (turns on by itself)</option>
+            <option value="on">On: only confirmed ads pay</option>
+            <option value="off">Off: the app decides</option>
+          </select>
           <div class="grid-2">
             <div><label>🤖 Bot token: kept on the server only</label></div>
             <div><label>📢 Payout Channel (@...):</label><input type="text" id="adm-payout-ch" class="input-3d" style="direction:ltr;" placeholder="@yourchannel"></div>
           </div>
           <div class="grid-2">
             <div><label>🆔 Admin Chat ID (for alerts):</label><input type="text" id="adm-admin-chat" class="input-3d" style="direction:ltr;" placeholder="123456789"></div>
-            <div><label>📢 Channel 1 (Tasks):</label><input type="text" id="adm-ch1" class="input-3d" style="direction:ltr;"></div>
+            <div><label>📢 Channel 1 (Tasks):</label><input type="text" id="adm-ch1" class="input-3d" style="direction:ltr;" placeholder="https://t.me/name"></div>
           </div>
           <div class="grid-2">
-            <div><label>📢 Channel 2 (Tasks):</label><input type="text" id="adm-ch2" class="input-3d" style="direction:ltr;"></div>
+            <div><label>📢 Channel 2 (Tasks):</label><input type="text" id="adm-ch2" class="input-3d" style="direction:ltr;" placeholder="https://t.me/name"></div>
             <div><label>👤 Bot Username (no @):</label><input type="text" id="adm-botuser" class="input-3d" style="direction:ltr;"></div>
           </div>
+          <div id="adm-ch-status" dir="rtl" style="font-size:11.5px;line-height:1.7;margin:-4px 0 10px;text-align:right;"></div>
           <div class="grid-2">
             <div><label>📢 /start "News" button link:</label><input type="text" id="adm-news-url" class="input-3d" style="direction:ltr;" placeholder="https://t.me/..."></div>
             <div><label>💸 /start "Payouts" button link:</label><input type="text" id="adm-payouts-url" class="input-3d" style="direction:ltr;" placeholder="https://t.me/..."></div>
@@ -1027,6 +1040,14 @@
     "use strict";
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const safeOpen = u => { try { const x = new URL(String(u)); if (x.protocol === "https:") window.open(x.href, "_blank"); } catch (e) {} };
+    // "@name", "name", "t.me/name" or a t.me link -> https://t.me/... opened inside Telegram
+    function openChannel(v) {
+      const x = String(v || '').trim();
+      let m = /^@?([A-Za-z][A-Za-z0-9_]{3,31})$/.exec(x);
+      const url = m ? 'https://t.me/' + m[1] : ((m = /^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/(.+)$/i.exec(x)) ? 'https://t.me/' + m[1] : x);
+      if (/^https:\/\/t\.me\//i.test(url) && tg && tg.openTelegramLink) { try { tg.openTelegramLink(url); return; } catch (e) {} }
+      safeOpen(url);
+    }
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.expand(); tg.ready(); try { tg.setHeaderColor('#070B1A'); tg.setBackgroundColor('#050816'); tg.setBottomBarColor && tg.setBottomBarColor('#050816'); } catch (e) {} }
     // phones: full screen like a game, logo sits in Telegram's top bar (safe areas come from Telegram's CSS variables)
@@ -1427,7 +1448,10 @@
     async function initCloudSync() {
       try { await refreshState(); }
       catch (err) { applyUI(); finishBoot(); showToast("⚠️ " + err.message, "#ef4444"); }
-      setInterval(() => { if (!document.hidden) refreshState().catch(() => {}); }, 10000);
+      let lastPoll = Date.now();
+      const poll = () => { lastPoll = Date.now(); refreshState().catch(() => {}); };
+      setInterval(() => { if (!document.hidden) poll(); }, 30000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastPoll > 15000) poll(); });
     }
 
     async function collectReferralProfits(e) {
@@ -1479,7 +1503,12 @@
               proofAt = 0; // each code works once
               try { r = await api("wallet", { address: addr, proof, stateInit: acc.walletStateInit, publicKey: acc.publicKey, chain: acc.chain }); }
               catch (err) { if (!/wallet check/i.test(err.message)) throw err; unverified = true; r = await api("wallet", { address: addr }); }
-            } else r = await api("wallet", { address: addr });
+            } else {
+              // the same wallet was synced in the last 10 minutes: nothing to do on this app open
+              if (!announce && linkedWalletAddr && addr.toLowerCase() === linkedWalletAddr.toLowerCase() && Date.now() - (Number(lsGet('pl_wsync')) || 0) < 10 * 60000) return;
+              r = await api("wallet", { address: addr });
+            }
+            lsSet('pl_wsync', String(Date.now()));
             await refreshState();
             if (announce) {
               if (r.proven) { SoundFX.buySuccess(); showToast("✅ " + trx('wallet_verified'), "#22c55e"); }
@@ -1532,7 +1561,7 @@
       if (!linkedWalletAddr) { if (showNotification) showToast("❌ Connect TON Wallet first!", "#ef4444"); return; }
       try {
         if (showNotification) showToast("🔄 Checking Token Balance...", "#0284c7");
-        const r = await api("wallet");
+        const r = await api("wallet", { refresh: true });
         await refreshState();
         if (showNotification) { SoundFX.buySuccess(); showToast(`✅ Hold Synced: ${Math.floor(r.hold).toLocaleString()} ${config.coinSym}!`); }
       } catch (err) { if (showNotification) showToast("❌ " + err.message, "#ef4444"); }
@@ -1632,6 +1661,7 @@
       document.getElementById('btn-boost-wallet').hidden = !!(linkedWalletAddr && walletProven);
       document.getElementById('btn-boost-wallet-lbl').textContent = trx(linkedWalletAddr ? 'wverify_btn' : 'connect_wallet_btn');
       document.getElementById('btn-verify-wallet').hidden = !(linkedWalletAddr && !walletProven);
+      document.getElementById('ads-row').hidden = !String(config.adsgramBlockId || '').trim();
       const rr = document.querySelectorAll('.invite-rules li');
       if (rr.length === 2) {
         const bonus = (Number(config.refActBonus) || 0) * rewardF();
@@ -1901,16 +1931,19 @@
       box.querySelectorAll('.btn-lck').forEach(b => b.addEventListener('click', openStonfiSwap));
     }
 
+    let isWithdrawing = false;
     async function requestWithdrawal(e) {
-      if (!isHumanClick(e)) return;
+      if (isWithdrawing || !isHumanClick(e)) return;
       if (!linkedWalletAddr) { SoundFX.error(); return showToast("❌ Connect TON Wallet first!", "#ef4444"); }
       const amt = parseFloat(document.getElementById('wd-input-amt').value) || 0;
+      isWithdrawing = true;
       try {
         const r = await api("withdraw", { amount: amt });
         SoundFX.buySuccess();
         showToast(`✅ Withdrawal #${r.wdNum} Requested!`);
         await refreshState();
       } catch (err) { SoundFX.error(); showToast("❌ " + err.message, "#ef4444"); }
+      finally { isWithdrawing = false; }
     }
 
     function renderWithdrawHistory() {
@@ -1959,6 +1992,10 @@
       const j = await api("adminState");
       usersDB = j.players || []; allWithdrawalsDB = j.withdrawals || []; adminCfg = j.config || null;
       renderAdminUsersList(); renderAdminWithdrawals();
+      document.getElementById('adm-ads-url').value = j.adsRewardUrl || '';
+      const chs = (j.channels || []).filter(x => x && x.text);
+      const cs = document.getElementById('adm-ch-status');
+      cs.innerHTML = chs.map(x => `<div style="color:${x.ok ? '#22c55e' : (x.ok === false ? '#f87171' : 'var(--m)')};">قناة ${esc(x.n)}: ${esc(x.text)}</div>`).join('');
       const st = j.stats, el = document.getElementById('adm-econ-stats');
       if (el) el.textContent = st ? `✅ اتفعّل: ${Number(st.activations || 0).toLocaleString()} لاعب · ${fmtR(st.activationTon)} TON — ⛏️ اتعدّن: ${fmtBig(st.mined || 0)}${st.cap ? ' من ' + fmtBig(st.cap) : ''} — المكافآت ×${st.factor} — 📣 بونتي: ${fmtR(st.bountyPaid || 0)}` : '';
     }
@@ -2007,9 +2044,10 @@
 
     async function processPayout(w, isReject) {
       try {
-        const txHash = isReject ? "" : (prompt("Enter TX Hash (Optional):") || "");
-        await api("adminWd", { docId: w.docId, decision: isReject ? "reject" : "pay", txHash });
+        const txHash = isReject ? "" : (prompt("Paste the TX hash or its tonviewer link (optional):") || "");
+        const r = await api("adminWd", { docId: w.docId, decision: isReject ? "reject" : "pay", txHash });
         if (isReject) { SoundFX.error(); showToast("❌ Withdrawal rejected & refunded."); }
+        else if (r.posted === false) showToast("⚠️ Paid, but the proof was not posted in the payout channel (" + (r.why || 'no answer') + "). Make the bot an admin there.", "#d97706");
         else { SoundFX.buySuccess(); showToast("✅ Payout confirmed!"); }
         await loadAdminData();
       } catch (error) { showToast("Error: " + error.message, "#ef4444"); }
@@ -2072,6 +2110,7 @@
       try { await loadAdminData(); } catch (err) { return showToast("❌ " + err.message, "#ef4444"); }
       const c = adminCfg || config;
       for (const [id, key] of Object.entries(ADMIN_FIELDS)) document.getElementById(id).value = c[key] ?? "";
+      document.getElementById('adm-ads-verify').value = c.adsVerify === true ? 'on' : (c.adsVerify === false ? 'off' : 'auto');
       document.getElementById('adm-lvl100-day').value = LEVELS_DATA[LEVELS_DATA.length - 1].perDay;
       document.getElementById('adm-minebal').value = Math.floor(minedInApp);
       document.getElementById('adm-holdbal').value = Math.floor(walletHold);
@@ -2150,13 +2189,19 @@
       if (!isHumanClick(e)) return;
       if (adsWatched >= config.maxAdsPerDay) return showToast("⚠️ Daily ad limit reached!", "#ef4444");
       showRealTelegramAd(async () => {
-        try { const r = await api("ad"); SoundFX.collect(); showToast(`📺 +${r.reward} ${config.coinSym}!`); await refreshState(); }
-        catch (err) { showToast("❌ " + err.message, "#ef4444"); }
+        // Adsgram confirms the view to the server a moment after the ad ends: ask a few times
+        for (let i = 0; i < 6; i++) {
+          try { const r = await api("ad"); SoundFX.collect(); showToast(`📺 +${r.reward} ${config.coinSym}!`); await refreshState(); return; }
+          catch (err) {
+            if (!/not confirmed/i.test(err.message) || i === 5) return showToast("❌ " + err.message, "#ef4444");
+            await new Promise(r => setTimeout(r, 2500));
+          }
+        }
       });
     });
 
-    document.getElementById('btn-open-ch1').addEventListener('click', () => { chV[1] = true; document.getElementById('task-row-1').classList.add('opened'); safeOpen(config.channel1); });
-    document.getElementById('btn-open-ch2').addEventListener('click', () => { chV[2] = true; document.getElementById('task-row-2').classList.add('opened'); safeOpen(config.channel2); });
+    document.getElementById('btn-open-ch1').addEventListener('click', () => { chV[1] = true; document.getElementById('task-row-1').classList.add('opened'); openChannel(config.channel1); });
+    document.getElementById('btn-open-ch2').addEventListener('click', () => { chV[2] = true; document.getElementById('task-row-2').classList.add('opened'); openChannel(config.channel2); });
     [1, 2].forEach(n => document.getElementById(`ch-task-${n}-btn`).addEventListener('click', async e => {
       if (!isHumanClick(e)) return;
       if ((n === 1 && task1Done) || (n === 2 && task2Done)) return showToast("Already claimed!", "#f59e0b");
@@ -2192,16 +2237,31 @@
     document.getElementById('btn-save-admin').addEventListener('click', async () => {
       if (CURRENT_UID !== OWNER_UID) return showToast("Access Denied!", "#ef4444");
       const settings = {};
-      for (const [id, key] of Object.entries(ADMIN_FIELDS)) { const v = document.getElementById(id).value.trim(); if (v !== "") settings[key] = v; }
+      // an emptied text field clears that setting (e.g. Channel 2); an empty number field keeps the saved number
+      const TEXT_KEYS = ['payoutWallet', 'adsgramBlockId', 'payoutChannel', 'adminChatId', 'channel1', 'channel2', 'newsUrl', 'payoutsUrl'];
+      for (const [id, key] of Object.entries(ADMIN_FIELDS)) {
+        const v = document.getElementById(id).value.trim();
+        if (v !== "") settings[key] = v;
+        else if (adminCfg && TEXT_KEYS.includes(key) && String(adminCfg[key] || '') !== '') settings[key] = "";
+      }
+      const av = document.getElementById('adm-ads-verify').value;
+      if (av !== 'auto') settings.adsVerify = av;
       try {
         await api("adminSettings", { settings });
         await refreshState();
+        await loadAdminData().catch(() => {});
         document.getElementById('adm-lvl100-day').value = LEVELS_DATA[LEVELS_DATA.length - 1].perDay;
         SoundFX.buySuccess(); showToast("☁️ Settings saved and applied!");
       } catch (err) { showToast("❌ " + err.message, "#ef4444"); }
     });
 
     // the bot makes the PULSAR custom emoji pack on the owner's account and turns it on for its messages
+    document.getElementById('btn-adm-ads-copy').addEventListener('click', async () => {
+      const v = document.getElementById('adm-ads-url').value;
+      if (!v) return showToast("⚠️ Open the admin panel again to load the link", "#ef4444");
+      try { await navigator.clipboard.writeText(v); showToast("📋 Copied"); }
+      catch (e) { const el = document.getElementById('adm-ads-url'); el.focus(); el.select(); showToast("Select and copy the link", "#0284c7"); }
+    });
     document.getElementById('btn-adm-emoji').addEventListener('click', async (ev) => {
       if (CURRENT_UID !== OWNER_UID) return showToast("Access Denied!", "#ef4444");
       const b = ev.currentTarget, label = b.textContent;
