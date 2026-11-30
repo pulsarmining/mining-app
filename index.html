@@ -117,6 +117,15 @@
     .nav-item.active{background:#1E1747;color:var(--violet3)}
     .admin-wrap{direction:ltr;text-align:left}
     .admin-wrap label{display:block;font-size:11px;color:var(--m);margin-bottom:3px}
+    /* owner settings: Arabic, one box per part of the bot */
+    #adm-sub-set .adm-intro{font-size:12px;line-height:1.6;color:#C7D2FE;margin:0 0 12px}
+    #adm-sub-set .adm-sec{border:1px solid var(--line2);border-radius:14px;padding:12px 12px 2px;margin:0 0 12px;background:rgba(255,255,255,.025)}
+    #adm-sub-set .adm-sec h4{font:600 14px/1.3 var(--display);color:#fff;margin:0 0 10px}
+    #adm-sub-set label{font-size:12px;line-height:1.45;color:#B6C0E4;margin-bottom:4px}
+    #adm-sub-set .grid-2>div,#adm-sub-set .grid-3>div{display:flex;flex-direction:column;justify-content:flex-end}
+    #adm-sub-set .adm-hint{font-size:11px;line-height:1.6;color:var(--m);margin:-3px 0 10px}
+    #adm-sub-set .adm-preview{font-size:11.5px;line-height:1.75;margin:-3px 0 10px}
+    #adm-sub-set .adm-preview:empty{display:none}
     .adm-tab{background:var(--card2);border:1px solid var(--line2);color:var(--m);padding:9px 4px;border-radius:10px;font-size:12px;font-weight:600;text-align:center;cursor:pointer}
     .adm-tab.active{background:var(--violet);border-color:var(--violet);color:#fff}
     .user-row-card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
@@ -967,15 +976,15 @@
     <!-- 6. OWNER ADMIN PANEL -->
     <div id="page-admin" class="page admin-wrap">
       <div class="card-3d">
-        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-          <h3 style="color:var(--gb);font-size:15px;">🛡️ Owner Admin Panel</h3>
-          <button class="btn-3d-dark" id="btn-close-admin" style="width:auto;padding:4px 10px;">Close ✕</button>
+        <div dir="rtl" style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <h3 style="color:var(--gb);font-size:15px;">🛡️ لوحة التحكم</h3>
+          <button class="btn-3d-dark" id="btn-close-admin" style="width:auto;padding:4px 10px;">إغلاق ✕</button>
         </div>
-        <div class="adm-tabs" style="margin-bottom:10px;">
-          <div class="adm-tab active" id="atab-btn-users">👥 Users</div>
-          <div class="adm-tab" id="atab-btn-wd">💸 Payouts</div>
-          <div class="adm-tab" id="atab-btn-bounty">📣 Bounty</div>
-          <div class="adm-tab" id="atab-btn-set">⚙️ Settings</div>
+        <div class="adm-tabs" dir="rtl" style="margin-bottom:10px;">
+          <div class="adm-tab active" id="atab-btn-users">👥 اللاعيبة</div>
+          <div class="adm-tab" id="atab-btn-wd">💸 السحوبات</div>
+          <div class="adm-tab" id="atab-btn-bounty">📣 البونتي</div>
+          <div class="adm-tab" id="atab-btn-set">⚙️ الإعدادات</div>
         </div>
 
         <div id="adm-sub-users">
@@ -999,90 +1008,153 @@
           <div id="adm-wd-requests-list">No withdrawal requests.</div>
         </div>
 
-        <div id="adm-sub-set" style="display:none;">
-          <div class="grid-2">
-            <div><label>Bot Name:</label><input type="text" id="adm-title" class="input-3d"></div>
-            <div><label>Coin Symbol:</label><input type="text" id="adm-sym" class="input-3d"></div>
-          </div>
-          <div class="grid-2">
-            <div><label style="color:var(--gb);">Level 1 Daily Profit:</label><input type="number" step="0.5" id="adm-lvl1-day" class="input-3d"></div>
-            <div><label style="color:var(--gb);">Top Level Profit (Auto):</label><input type="text" id="adm-lvl100-day" class="input-3d" readonly style="background:#1e293b;color:#94a3b8;"></div>
-          </div>
-          <div class="grid-3">
-            <div><label style="color:#f59e0b;">Activation fee (TON):</label><input type="number" step="0.01" min="0" id="adm-act-fee" class="input-3d"></div>
-            <div><label style="color:#f59e0b;">Halving every:</label><input type="number" min="0" id="adm-halving" class="input-3d" style="font-size:13px;padding-left:8px;padding-right:8px;"></div>
-            <div><label style="color:#f59e0b;">Mining cap:</label><input type="number" min="0" id="adm-cap" class="input-3d" style="font-size:13px;padding-left:8px;padding-right:8px;"></div>
-          </div>
-          <div class="grid-3">
-            <div><label style="color:#f0abfc;">Bounty min:</label><input type="number" min="0" id="adm-bounty-min" class="input-3d"></div>
-            <div><label style="color:#f0abfc;">Bounty max:</label><input type="number" min="0" id="adm-bounty-max" class="input-3d"></div>
-            <div><label style="color:#f0abfc;">Bounty budget:</label><input type="number" min="0" id="adm-bounty-budget" class="input-3d" style="font-size:13px;padding-left:8px;padding-right:8px;"></div>
-          </div>
-          <div id="adm-econ-stats" style="font-size:11px;line-height:1.5;color:var(--m);margin:-2px 0 8px;direction:rtl;text-align:right;"></div>
-          <div class="grid-3">
-            <div><label style="color:#38bdf8;">Ad Reward:</label><input type="number" id="adm-ad-rew" class="input-3d"></div>
-            <div><label style="color:#38bdf8;">Max Ads/Day:</label><input type="number" id="adm-ad-max" class="input-3d"></div>
-            <div><label style="color:#38bdf8;">Task Reward:</label><input type="number" id="adm-task-rew" class="input-3d"></div>
-          </div>
-          <div class="grid-3">
-            <div><label>Referral Mining %:</label><input type="number" id="adm-ref-pct" class="input-3d"></div>
-            <div><label>Referral Hold:</label><input type="number" id="adm-ref-minhold" class="input-3d"></div>
-            <div><label>Friend activation bonus:</label><input type="number" min="0" id="adm-ref-actbonus" class="input-3d"></div>
-          </div>
-          <label>🏆 Referral milestones (friends = coins; empty = off):</label>
-          <input type="text" id="adm-ref-goals" class="input-3d" style="direction:ltr;" placeholder="3=1000, 5=2000, 10=4000" autocomplete="off">
-          <div id="adm-goals-preview" style="font-size:11px;line-height:1.5;margin:-4px 0 8px;"></div>
-          <label>Milestone level (a friend counts after collecting at this level; 1 = paying the activation is enough):</label>
-          <input type="number" min="1" max="100" step="1" id="adm-ref-goal-lvl" class="input-3d">
-          <label>💎 Hold task (coins kept 24 hours in a verified wallet):</label>
-          <div class="grid-3">
-            <div><label>% a day (0 = off):</label><input type="number" min="0" max="10" step="0.1" id="adm-hold-pct" class="input-3d"></div>
-            <div><label>Min coins:</label><input type="number" min="0" id="adm-hold-min" class="input-3d"></div>
-            <div><label>Max a day:</label><input type="number" min="1" max="100000" id="adm-hold-max" class="input-3d"></div>
-          </div>
-          <div class="grid-3">
-            <div><label>Min Withdraw:</label><input type="number" id="adm-minwd" class="input-3d"></div>
-            <div><label>Withdraw Hold %:</label><input type="number" id="adm-holdpct" class="input-3d"></div>
-            <div><label>Withdraw Fee %:</label><input type="number" id="adm-wdfee-pct" class="input-3d"></div>
-          </div>
-          <label style="color:#22c55e;">👛 Activation fee wallet (fees arrive here; send withdrawals from another wallet):</label>
-          <input type="text" id="adm-payout-wallet" class="input-3d" placeholder="UQ..." style="direction:ltr;">
-          <label style="color:var(--gb);">📺 Adsgram Block ID:</label>
-          <input type="text" id="adm-adsgram-id" class="input-3d" placeholder="e.g., 4829 or int-4829" style="direction:ltr;">
-          <label style="color:var(--gb);">🔗 Adsgram Reward URL (paste it in your Adsgram block settings):</label>
-          <div class="grid-2" style="grid-template-columns:1fr auto;">
-            <input type="text" id="adm-ads-url" class="input-3d" readonly style="direction:ltr;font-size:10px;">
-            <button type="button" class="btn-3d-dark" id="btn-adm-ads-copy" style="padding:6px 12px;">Copy</button>
-          </div>
-          <label style="color:var(--gb);">✅ Ad confirmation from Adsgram:</label>
-          <select id="adm-ads-verify" class="input-3d">
-            <option value="auto">Auto (turns on by itself)</option>
-            <option value="on">On: only confirmed ads pay</option>
-            <option value="off">Off: the app decides</option>
-          </select>
-          <div class="grid-2">
-            <div><label>🤖 Bot token: kept on the server only</label></div>
-            <div><label>📢 Payout Channel (@...):</label><input type="text" id="adm-payout-ch" class="input-3d" style="direction:ltr;" placeholder="@yourchannel"></div>
-          </div>
-          <div class="grid-2">
-            <div><label>🆔 Admin Chat ID (for alerts):</label><input type="text" id="adm-admin-chat" class="input-3d" style="direction:ltr;" placeholder="123456789"></div>
-            <div><label>📢 Channel 1 (Tasks):</label><input type="text" id="adm-ch1" class="input-3d" style="direction:ltr;" placeholder="https://t.me/name"></div>
-          </div>
-          <div class="grid-2">
-            <div><label>📢 Channel 2 (Tasks):</label><input type="text" id="adm-ch2" class="input-3d" style="direction:ltr;" placeholder="https://t.me/name"></div>
-            <div><label>👤 Bot Username (no @):</label><input type="text" id="adm-botuser" class="input-3d" style="direction:ltr;"></div>
-          </div>
-          <div id="adm-ch-status" dir="rtl" style="font-size:11.5px;line-height:1.7;margin:-4px 0 10px;text-align:right;"></div>
-          <div class="grid-2">
-            <div><label>📢 /start "News" button link:</label><input type="text" id="adm-news-url" class="input-3d" style="direction:ltr;" placeholder="https://t.me/..."></div>
-            <div><label>💸 /start "Payouts" button link:</label><input type="text" id="adm-payouts-url" class="input-3d" style="direction:ltr;" placeholder="https://t.me/..."></div>
-          </div>
-          <div class="grid-2">
-            <div><label>Your Mined Balance:</label><input type="number" id="adm-minebal" class="input-3d"></div>
-            <div><label>Your Hold Balance:</label><input type="number" id="adm-holdbal" class="input-3d"></div>
-          </div>
-          <button class="btn-3d-gold" id="btn-save-admin">💾 Save & Apply to All Users</button>
-          <button class="btn-3d-dark" id="btn-adm-emoji" style="margin-top:10px;width:100%;">✨ Create PULSAR emoji (needs Telegram Premium)</button>
+        <div id="adm-sub-set" style="display:none;" dir="rtl">
+          <p class="adm-intro">كل رقم هنا بيتطبّق على كل اللاعيبة أول ما تضغط «حفظ» تحت خالص. الخانة اللي تسيبها فاضية بيفضل رقمها القديم.</p>
+
+          <section class="adm-sec">
+            <h4>⛏️ التعدين والمستويات</h4>
+            <div class="grid-2">
+              <div><label for="adm-lvl1-day">ربح المستوى 1 في اليوم</label><input type="number" step="0.5" min="0" id="adm-lvl1-day" class="input-3d"></div>
+              <div><label for="adm-lvl-count">عدد المستويات</label><input type="number" min="1" max="200" step="1" id="adm-lvl-count" class="input-3d"></div>
+            </div>
+            <p class="adm-hint">المستوى 1 مجاني من غير عملات. لو خليته 0، التعدين كله بيقف.</p>
+            <label for="adm-lvl-head">المستويات اللي بعده: العملات اللي لازم تفضل في المحفظة=الربح في اليوم</label>
+            <input type="text" id="adm-lvl-head" class="input-3d" style="direction:ltr;" placeholder="500=400, 1250=500, 2500=650, 5000=800" autocomplete="off">
+            <div class="grid-2">
+              <div><label for="adm-lvl-step-hold">وبعدها كل كام عملة زيادة</label><input type="number" min="1" id="adm-lvl-step-hold" class="input-3d"></div>
+              <div><label for="adm-lvl-step-day">تزوّد الربح كام في اليوم</label><input type="number" min="0" id="adm-lvl-step-day" class="input-3d"></div>
+            </div>
+            <div id="adm-lvl-preview" class="adm-preview"></div>
+          </section>
+
+          <section class="adm-sec">
+            <h4>📅 الدخول اليومي</h4>
+            <label for="adm-daily">مكافأة كل يوم من الـ 7 أيام، بالترتيب</label>
+            <input type="text" id="adm-daily" class="input-3d" style="direction:ltr;" placeholder="20, 40, 60, 80, 120, 180, 300" autocomplete="off">
+            <div id="adm-daily-preview" class="adm-preview"></div>
+          </section>
+
+          <section class="adm-sec">
+            <h4>📢 مهام القنوات</h4>
+            <label for="adm-task-rew">مكافأة الاشتراك في كل قناة</label>
+            <input type="number" min="0" id="adm-task-rew" class="input-3d">
+            <div class="grid-2">
+              <div><label for="adm-ch1">القناة 1</label><input type="text" id="adm-ch1" class="input-3d" style="direction:ltr;" placeholder="https://t.me/name"></div>
+              <div><label for="adm-ch2">القناة 2</label><input type="text" id="adm-ch2" class="input-3d" style="direction:ltr;" placeholder="https://t.me/name"></div>
+            </div>
+            <p class="adm-hint">اكتب <bdi dir="ltr">@name</bdi> أو لينك القناة، وامسحها عشان تشيل المهمة. البوت لازم يكون مشرف (Admin) في القناة عشان يتأكد إن اللاعب اشترك.</p>
+            <div id="adm-ch-status" dir="rtl" style="font-size:11.5px;line-height:1.7;margin:-4px 0 10px;text-align:right;"></div>
+          </section>
+
+          <section class="adm-sec">
+            <h4>📺 الإعلانات</h4>
+            <div class="grid-2">
+              <div><label for="adm-ad-rew">مكافأة الإعلان</label><input type="number" min="0" id="adm-ad-rew" class="input-3d"></div>
+              <div><label for="adm-ad-max">أقصى عدد إعلانات في اليوم</label><input type="number" min="0" id="adm-ad-max" class="input-3d"></div>
+            </div>
+            <label for="adm-adsgram-id">رقم البلوك من Adsgram (Block ID)</label>
+            <input type="text" id="adm-adsgram-id" class="input-3d" placeholder="4829 أو int-4829" style="direction:ltr;">
+            <p class="adm-hint">صف الإعلانات مش بيظهر للاعيبة غير لما الخانة دي تتملا.</p>
+            <label for="adm-ads-url">لينك المكافأة (حطه في إعدادات البلوك في Adsgram)</label>
+            <div class="grid-2" style="grid-template-columns:1fr auto;">
+              <input type="text" id="adm-ads-url" class="input-3d" readonly style="direction:ltr;font-size:10px;">
+              <button type="button" class="btn-3d-dark" id="btn-adm-ads-copy" style="padding:6px 12px;">نسخ</button>
+            </div>
+            <label for="adm-ads-verify">تأكيد الإعلانات من Adsgram</label>
+            <select id="adm-ads-verify" class="input-3d">
+              <option value="auto">تلقائي: بيشتغل لوحده أول ما Adsgram يبعت تأكيد</option>
+              <option value="on">شغال: الإعلان المتأكد بس هو اللي بيدّي مكافأة</option>
+              <option value="off">مقفول: التطبيق هو اللي بيقرر</option>
+            </select>
+          </section>
+
+          <section class="adm-sec">
+            <h4>👥 الإحالة</h4>
+            <div class="grid-2">
+              <div><label for="adm-ref-pct">نسبة صاحب الرابط من تعدين صاحبه %</label><input type="number" min="0" max="100" id="adm-ref-pct" class="input-3d"></div>
+              <div><label for="adm-ref-actbonus">مكافأته لما صاحبه يفعّل التعدين</label><input type="number" min="0" id="adm-ref-actbonus" class="input-3d"></div>
+            </div>
+            <label for="adm-ref-minhold">رصيد في المحفظة يخلّي الصاحب مفعّل</label>
+            <input type="number" min="0" id="adm-ref-minhold" class="input-3d">
+            <p class="adm-hint">الصاحب بيبقى مفعّل لما يدفع رسوم التفعيل، أو لما يربط محفظة فيها الرصيد ده. ومن ساعتها صاحب الرابط بياخد النسبة من تعدينه.</p>
+            <label for="adm-ref-goals">🏆 إنجازات الإحالة: عدد الأصحاب=المكافأة (فاضية = مقفولة)</label>
+            <input type="text" id="adm-ref-goals" class="input-3d" style="direction:ltr;" placeholder="3=1000, 5=2000, 10=4000" autocomplete="off">
+            <div id="adm-goals-preview" style="font-size:11px;line-height:1.5;margin:-4px 0 8px;"></div>
+            <label for="adm-ref-goal-lvl">الصاحب بيتحسب في الإنجازات لما يجمّع وهو في المستوى ده (1 = الدفع لوحده يكفي)</label>
+            <input type="number" min="1" max="200" step="1" id="adm-ref-goal-lvl" class="input-3d">
+          </section>
+
+          <section class="adm-sec">
+            <h4>💎 مهمة الهولد</h4>
+            <p class="adm-hint">مكافأة كل 24 ساعة على العملات اللي فضلت في محفظة اللاعب الموثّقة طول اليوم.</p>
+            <div class="grid-3">
+              <div><label for="adm-hold-pct">النسبة في اليوم % (0 = مقفولة)</label><input type="number" min="0" max="10" step="0.1" id="adm-hold-pct" class="input-3d"></div>
+              <div><label for="adm-hold-min">أقل عدد عملات</label><input type="number" min="0" id="adm-hold-min" class="input-3d"></div>
+              <div><label for="adm-hold-max">أقصى مكافأة في اليوم</label><input type="number" min="1" max="100000" id="adm-hold-max" class="input-3d"></div>
+            </div>
+          </section>
+
+          <section class="adm-sec">
+            <h4>💸 السحب</h4>
+            <div class="grid-3">
+              <div><label for="adm-minwd">أقل سحب</label><input type="number" min="0" id="adm-minwd" class="input-3d"></div>
+              <div><label for="adm-holdpct">الاحتفاظ للسحب %</label><input type="number" min="0" max="100" id="adm-holdpct" class="input-3d"></div>
+              <div><label for="adm-wdfee-pct">رسوم السحب %</label><input type="number" min="0" max="100" id="adm-wdfee-pct" class="input-3d"></div>
+            </div>
+            <p class="adm-hint">الاحتفاظ: اللاعب لازم يكون في محفظته النسبة دي من المبلغ اللي بيسحبه.</p>
+            <label for="adm-payout-ch">قناة إثباتات السحب (@...)</label>
+            <input type="text" id="adm-payout-ch" class="input-3d" style="direction:ltr;" placeholder="@channel">
+          </section>
+
+          <section class="adm-sec">
+            <h4>🔥 التفعيل والتنصيف</h4>
+            <div class="grid-3">
+              <div><label for="adm-act-fee">رسوم التفعيل (TON)</label><input type="number" step="0.01" min="0" id="adm-act-fee" class="input-3d"></div>
+              <div><label for="adm-halving">التنصيف كل (عملة)</label><input type="number" min="0" id="adm-halving" class="input-3d" style="font-size:13px;padding-left:8px;padding-right:8px;"></div>
+              <div><label for="adm-cap">سقف التعدين (عملة)</label><input type="number" min="0" id="adm-cap" class="input-3d" style="font-size:13px;padding-left:8px;padding-right:8px;"></div>
+            </div>
+            <p class="adm-hint">التنصيف بيقسم كل المكافآت على 2 كل ما اللاعيبة كلهم يعدّنوا الرقم ده، والسقف بيوقف المكافآت خالص. الصفر بيلغي أي خانة من التلاتة.</p>
+            <div id="adm-econ-stats" style="font-size:11px;line-height:1.5;color:var(--m);margin:-2px 0 10px;direction:rtl;text-align:right;"></div>
+            <label for="adm-payout-wallet">👛 محفظة رسوم التفعيل (الفلوس بتوصل هنا، وابعت السحوبات من محفظة تانية)</label>
+            <input type="text" id="adm-payout-wallet" class="input-3d" placeholder="UQ..." style="direction:ltr;">
+          </section>
+
+          <section class="adm-sec">
+            <h4>📣 مكافأة صُنّاع المحتوى (البونتي)</h4>
+            <div class="grid-3">
+              <div><label for="adm-bounty-min">أقل مبلغ</label><input type="number" min="0" id="adm-bounty-min" class="input-3d"></div>
+              <div><label for="adm-bounty-max">أكبر مبلغ (0 = مقفولة)</label><input type="number" min="0" id="adm-bounty-max" class="input-3d"></div>
+              <div><label for="adm-bounty-budget">الميزانية كلها</label><input type="number" min="0" id="adm-bounty-budget" class="input-3d" style="font-size:13px;padding-left:8px;padding-right:8px;"></div>
+            </div>
+          </section>
+
+          <section class="adm-sec">
+            <h4>🤖 البوت والروابط</h4>
+            <div class="grid-2">
+              <div><label for="adm-title">اسم التطبيق</label><input type="text" id="adm-title" class="input-3d"></div>
+              <div><label for="adm-sym">رمز العملة</label><input type="text" id="adm-sym" class="input-3d" style="direction:ltr;"></div>
+            </div>
+            <div class="grid-2">
+              <div><label for="adm-botuser">يوزر البوت (من غير @)</label><input type="text" id="adm-botuser" class="input-3d" style="direction:ltr;"></div>
+              <div><label for="adm-admin-chat">رقم حسابك للتنبيهات (Chat ID)</label><input type="text" id="adm-admin-chat" class="input-3d" style="direction:ltr;" placeholder="123456789"></div>
+            </div>
+            <div class="grid-2">
+              <div><label for="adm-news-url">لينك زرار News في /start</label><input type="text" id="adm-news-url" class="input-3d" style="direction:ltr;" placeholder="https://t.me/..."></div>
+              <div><label for="adm-payouts-url">لينك زرار Payouts في /start</label><input type="text" id="adm-payouts-url" class="input-3d" style="direction:ltr;" placeholder="https://t.me/..."></div>
+            </div>
+            <p class="adm-hint">🤖 توكن البوت محفوظ على السيرفر بس، ومش بيظهر هنا.</p>
+          </section>
+
+          <section class="adm-sec">
+            <h4>👤 رصيدك</h4>
+            <div class="grid-2">
+              <div><label for="adm-minebal">رصيد التعدين</label><input type="number" id="adm-minebal" class="input-3d"></div>
+              <div><label for="adm-holdbal">رصيد محفظتك</label><input type="number" id="adm-holdbal" class="input-3d"></div>
+            </div>
+          </section>
+
+          <button class="btn-3d-gold" id="btn-save-admin">💾 حفظ وتطبيق على كل اللاعيبة</button>
+          <button class="btn-3d-dark" id="btn-adm-emoji" style="margin-top:10px;width:100%;">✨ عمل إيموجي PULSAR (محتاج Telegram Premium)</button>
         </div>
 
         <div id="adm-sub-bounty" style="display:none;">
@@ -1392,14 +1464,14 @@
       while (t.length < 100) { const [h, y] = t[t.length - 1]; t.push([h + 2500, y + 150]); }
       return t.map(([h, y], i) => [h, y / 300, 10 + 5 * (i + 1)]);
     })();
-    const STEP_MARK = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+    const STEP_MARK = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
     let LEVELS_DATA = [];
     function rebuildLevelsTable() {
       const lv = Array.isArray(config.levels) && config.levels.length ? config.levels : DEFAULT_LEVELS;
       const base = Number(config.lvl1PerDay);
       const day = (Number.isFinite(base) ? base : 300) * rewardF(); // halving lowers every level
       const names = String(trx('ranks')).split(',').map(n => n.trim());
-      const steps = Math.min(STEP_MARK.length, Math.max(1, Math.round(lv.length / names.length))); // 100 levels = 10 ranks x 10 steps
+      const steps = Math.min(STEP_MARK.length, Math.max(1, Math.ceil(lv.length / names.length))); // 100 levels = 10 ranks x 10 steps (the owner can set 1 to 200)
       LEVELS_DATA = lv.map(([req, x, s], i) => {
         const m = Number(x) || 1, rank = names[Math.floor(i / steps)];
         const name = rank ? (steps > 1 ? `${rank} ${STEP_MARK[i % steps]}` : rank) : 'Level ' + (i + 1);
@@ -2340,7 +2412,7 @@
       }));
     }
 
-    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax' };
+    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards' };
     // "3=1000, 5=2000" -> [{ n, r }]; [] = off; null = can't be read (the server checks the same way)
     function parseGoalsText(v) {
       const s = String(v ?? '').replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0).trim();
@@ -2357,15 +2429,65 @@
       }
       return out.length <= 8 ? out.sort((a, b) => a.n - b.n) : null;
     }
+    // Arabic and Persian digits count as normal digits, like on the server
+    const latinNum = (v) => String(v ?? '').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6F0);
+    // the level table the panel will save: same rules and messages as the server's buildLevels
+    function buildLevelsText(y1, headText, stepH, stepY, count) {
+      const hs = latinNum(headText).trim(), head = [];
+      if (hs) for (const part of hs.split(/[,،;]+/)) {
+        const q = part.trim();
+        if (!q) continue;
+        const m = /^(\d{1,13})\s*[=:]\s*(\d{1,7})$/.exec(q);
+        if (!m) return { error: 'المستويات الأولى: اكتبها كده: العملات=الربح في اليوم، زي 500=400, 1250=500 (من غير فواصل جوه الأرقام)' };
+        head.push([Number(m[1]), Number(m[2])]);
+      }
+      if (!(Number.isFinite(y1) && y1 >= 0 && y1 <= 100000)) return { error: 'ربح المستوى 1 لازم يكون من 0 لـ 100,000 في اليوم' };
+      if (!(Number.isInteger(count) && count >= 1 && count <= 200)) return { error: 'عدد المستويات لازم يكون رقم صحيح من 1 لـ 200' };
+      const t = [[0, y1], ...head].slice(0, count);
+      if (t.length < count && !(Number.isFinite(stepH) && stepH >= 1 && Number.isFinite(stepY) && stepY >= 0)) return { error: 'بعد المستويات الأولى: عدد العملات الزيادة لازم يكون 1 أو أكتر، والربح الزيادة 0 أو أكتر' };
+      while (t.length < count) { const [h, y] = t[t.length - 1]; t.push([h + stepH, y + stepY]); }
+      for (let i = 1; i < t.length; i++) {
+        if (!(t[i][0] > t[i - 1][0])) return { error: `المستوى ${i + 1} لازم يحتاج عملات أكتر من المستوى ${i}` };
+        if (!(t[i][1] >= t[i - 1][1])) return { error: `المستوى ${i + 1} لازم يكسب زي المستوى ${i} أو أكتر` };
+      }
+      if (t[t.length - 1][1] > 1000000) return { error: `ربح المستوى ${t.length} كبير أوي (أقصى حاجة 1,000,000 في اليوم)` };
+      return { levels: t };
+    }
+    // a field left empty keeps the saved number, so the preview shows that one
+    const admNum = (id, key) => { const v = latinNum(document.getElementById(id).value).trim(); return Number(v !== '' ? v : (adminCfg || config)[key]); };
+    function previewLevels() {
+      const el = document.getElementById('adm-lvl-preview');
+      const r = buildLevelsText(admNum('adm-lvl1-day', 'lvl1PerDay'), document.getElementById('adm-lvl-head').value, admNum('adm-lvl-step-hold', 'levelStepHold'), admNum('adm-lvl-step-day', 'levelStepDay'), admNum('adm-lvl-count', 'levelCount'));
+      if (r.error) { el.style.color = '#f87171'; el.textContent = '❌ ' + r.error; return; }
+      const lv = r.levels, n = (x) => iso(fmtR(x));
+      document.getElementById('adm-ref-goal-lvl').max = lv.length;
+      if (lv[0][1] === 0) { el.style.color = '#fbbf24'; el.textContent = '⏸️ التعدين واقف لكل المستويات، لأن ربح المستوى 1 صفر'; return; }
+      const line = (i) => i === 0 ? `المستوى 1: من غير عملات، وبيكسب ${n(lv[0][1])} في اليوم` : `المستوى ${i + 1}: ${n(lv[i][0])} عملة، وبيكسب ${n(lv[i][1])} في اليوم`;
+      const pick = [0, 1, 2, 4, 9, lv.length - 1].filter((i, k, a) => i < lv.length && a.indexOf(i) === k);
+      el.style.color = '#86EFAC';
+      el.innerHTML = [`✅ ${lv.length} مستوى:`, ...pick.map(line)].map(esc).join('<br>');
+    }
+    function parseDailyText(v) {
+      const parts = latinNum(v).split(/[,،;\s]+/).filter(Boolean);
+      if (parts.length !== 7 || !parts.every(x => /^\d{1,6}$/.test(x))) return null;
+      const out = parts.map(Number);
+      return out.every(x => x <= 100000) ? out : null;
+    }
+    function previewDaily() {
+      const el = document.getElementById('adm-daily-preview'), v = document.getElementById('adm-daily').value;
+      const d = parseDailyText(v.trim() ? v : (adminCfg || config).dailyRewards);
+      if (!d) { el.style.color = '#f87171'; el.textContent = '❌ الدخول اليومي: اكتب 7 أرقام بينهم فاصلة، زي 20, 40, 60, 80, 120, 180, 300 (كل رقم لحد 100,000)'; return; }
+      el.style.color = '#86EFAC';
+      el.textContent = '✅ ' + d.map((x, i) => `يوم ${i + 1}: ${iso(fmtR(x))}`).join(' · ');
+    }
     function previewGoals() {
       const el = document.getElementById('adm-goals-preview');
       const g = parseGoalsText(document.getElementById('adm-ref-goals').value);
-      el.style.direction = g && g.length ? 'ltr' : 'rtl';
-      el.style.textAlign = g && g.length ? 'left' : 'right';
+      el.style.direction = 'rtl'; el.style.textAlign = 'right';
       if (g === null) { el.style.color = '#f87171'; el.textContent = '❌ اكتبها كده: عدد الأصحاب=العملات، زي 3=1000, 5=2000 (لحد 8 إنجازات، ومن غير فواصل في الأرقام)'; return; }
       if (!g.length) { el.style.color = 'var(--m)'; el.textContent = '➖ إنجازات الإحالة مقفولة'; return; }
-      el.style.color = '#22c55e';
-      el.textContent = '✅ ' + g.map(x => `${x.n} friends → ${fmtR(x.r)}`).join(' · ');
+      el.style.color = '#86EFAC';
+      el.textContent = '✅ ' + g.map(x => `${iso(x.n)} أصحاب: ${iso(fmtR(x.r))}`).join(' · ');
     }
     async function openOwnerDashboard() {
       if (CURRENT_UID !== OWNER_UID) return showToast("❌ Access Denied! (Owner Only)", "#ef4444");
@@ -2373,9 +2495,7 @@
       const c = adminCfg || config;
       for (const [id, key] of Object.entries(ADMIN_FIELDS)) document.getElementById(id).value = c[key] ?? "";
       document.getElementById('adm-ads-verify').value = c.adsVerify === true ? 'on' : (c.adsVerify === false ? 'off' : 'auto');
-      previewGoals();
-      document.getElementById('adm-lvl100-day').value = LEVELS_DATA[LEVELS_DATA.length - 1].perDay;
-      document.getElementById('adm-ref-goal-lvl').max = LEVELS_DATA.length;
+      previewGoals(); previewLevels(); previewDaily();
       document.getElementById('adm-minebal').value = Math.floor(minedInApp);
       document.getElementById('adm-holdbal').value = Math.floor(walletHold);
       ['adm-minebal', 'adm-holdbal'].forEach(id => document.getElementById(id).disabled = true);
@@ -2503,13 +2623,15 @@
     }));
     document.getElementById('adm-user-search').addEventListener('input', renderAdminUsersList);
     document.getElementById('adm-ref-goals').addEventListener('input', previewGoals);
+    ['adm-lvl1-day', 'adm-lvl-head', 'adm-lvl-step-hold', 'adm-lvl-step-day', 'adm-lvl-count'].forEach(id => document.getElementById(id).addEventListener('input', previewLevels));
+    document.getElementById('adm-daily').addEventListener('input', previewDaily);
     document.querySelectorAll('.adm-filter-btn').forEach(b => b.addEventListener('click', () => { currentUserFilter = b.getAttribute('data-filter'); renderAdminUsersList(); }));
 
     document.getElementById('btn-save-admin').addEventListener('click', async () => {
       if (CURRENT_UID !== OWNER_UID) return showToast("Access Denied!", "#ef4444");
       const settings = {};
       // an emptied text field clears that setting (e.g. Channel 2); an empty number field keeps the saved number
-      const TEXT_KEYS = ['payoutWallet', 'adsgramBlockId', 'payoutChannel', 'adminChatId', 'channel1', 'channel2', 'newsUrl', 'payoutsUrl', 'refGoals'];
+      const TEXT_KEYS = ['payoutWallet', 'adsgramBlockId', 'payoutChannel', 'adminChatId', 'channel1', 'channel2', 'newsUrl', 'payoutsUrl', 'refGoals', 'levelsHead'];
       for (const [id, key] of Object.entries(ADMIN_FIELDS)) {
         const v = document.getElementById(id).value.trim();
         if (v !== "") settings[key] = v;
@@ -2521,8 +2643,9 @@
         await api("adminSettings", { settings });
         await refreshState();
         await loadAdminData().catch(() => {});
-        document.getElementById('adm-lvl100-day').value = LEVELS_DATA[LEVELS_DATA.length - 1].perDay;
-        SoundFX.buySuccess(); showToast("☁️ Settings saved and applied!");
+        for (const [id, key] of Object.entries(ADMIN_FIELDS)) if (adminCfg && !/^adm-(minebal|holdbal)$/.test(id) && adminCfg[key] !== undefined) document.getElementById(id).value = adminCfg[key]; // what the server saved (tidied)
+        previewGoals(); previewLevels(); previewDaily();
+        SoundFX.buySuccess(); showToast("☁️ اتحفظت الإعدادات واتطبّقت على كل اللاعيبة");
       } catch (err) { showToast("❌ " + err.message, "#ef4444"); }
     });
 
