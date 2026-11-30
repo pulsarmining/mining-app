@@ -724,6 +724,15 @@
 
       <h3 class="sec-title" data-i18n="earn_more">More ways to earn</h3>
       <div class="card-3d list-card">
+        <div class="row" id="hold-row" hidden>
+          <span class="ico ico-gold" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8V6"/><path d="M5 12v6c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8v-6"/></svg></span>
+          <div class="row-body">
+            <div class="row-title" id="hold-title">Hold</div>
+            <div class="row-meta"><span class="chip">+<span id="hold-rew">1%</span></span><span id="hold-sub"></span></div>
+            <div class="row-bar" id="hold-bar-wrap" hidden><i id="hold-bar"></i></div>
+          </div>
+          <button type="button" class="pill primary" id="btn-hold">Start</button>
+        </div>
         <div class="row" id="ads-row">
           <span class="ico ico-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
           <div class="row-body">
@@ -1008,6 +1017,12 @@
           <div id="adm-goals-preview" style="font-size:11px;line-height:1.5;margin:-4px 0 8px;"></div>
           <label>Milestone level (a friend counts after collecting at this level; 1 = paying the activation is enough):</label>
           <input type="number" min="1" max="10" step="1" id="adm-ref-goal-lvl" class="input-3d">
+          <label>💎 Hold task (coins kept 24 hours in a verified wallet):</label>
+          <div class="grid-3">
+            <div><label>% a day (0 = off):</label><input type="number" min="0" max="10" step="0.1" id="adm-hold-pct" class="input-3d"></div>
+            <div><label>Min coins:</label><input type="number" min="0" id="adm-hold-min" class="input-3d"></div>
+            <div><label>Max a day:</label><input type="number" min="1" max="100000" id="adm-hold-max" class="input-3d"></div>
+          </div>
           <div class="grid-3">
             <div><label>Min Withdraw:</label><input type="number" id="adm-minwd" class="input-3d"></div>
             <div><label>Withdraw Hold %:</label><input type="number" id="adm-holdpct" class="input-3d"></div>
@@ -1204,7 +1219,7 @@
         nav_mine:"Mine", nav_tasks:"Tasks", nav_boost:"Boost", nav_friends:"Friends", nav_profile:"Profile",
         tank_full:"Tank full · collect now", tank_fill:"24h tank ·", st_active:"Active", st_turbo:"Turbo ×2 active", st_paused:"Paused · tank full",
         daily_login_title:"Daily login", claim_daily_btn:"Claim daily reward",
-        day:"Day", claimed:"Claimed", no_refs_yet:"No invited friends yet.", day_of:"Day {n} of 7", daily_next:"Next reward in {t}", claim_today:"Claim {n}", earn_more:"More ways to earn", done_lbl:"Done", level_lbl:"Level", boost_need:"Hold {n} more {coin} in your wallet to reach level {l}", boost_max:"You reached the top level", lvl_cur:"Current", lvl_open:"Unlocked", lvl_hold:"Hold {n}", ref_rule_1:"A friend becomes active after holding {n}+ coins in a connected wallet", ref_rule_2:"You get {p}% of everything an active friend collects", wallet_on:"Connected", wallet_off:"Not connected", wallet_none:"No wallet connected yet", max_btn:"Max", wd_ok:"Withdrawal unlocked", wd_lock:"Hold {p}% ({n} {coin}) in a connected wallet to withdraw", wd_none:"No withdrawals yet", settings_sub:"Language and sound", st_pending:"Pending", st_paid:"Paid", st_rejected:"Rejected", ref_st_active:"Active", ref_st_pending:"Pending", tx_btn:"TX", ranks:"Cadet,Pilot,Navigator,Engineer,Commander,Captain,Major,Colonel,Admiral,Pulsar", levels_title:"Levels", lvl_rule:"Your speed counts the smaller of your wallet hold at the last collect and now.", lvl_soon:"Next collect", lvl_next_collect:"Level {l} starts from your next collect", lvl_connect:"Connect a TON wallet and hold {coin} to mine faster", lvl_verify:"Verify your wallet so your coins count for levels", wverify_btn:"Verify wallet", wallet_verified:"Wallet verified", verify_failed:"Wallet connected but not verified. Tap Verify wallet to try again", wallet_ver:"Verified", wallet_unver:"Not verified", ref_rule_act:"You get {n} coins when a friend activates mining", wallet_loading:"The wallet is still loading, try again", goal_title:"Crew milestones", goal_meta:"{n} activated", goal_note:"Counts friends who activate mining from your link", goal_all:"All milestones reached", goal_meta_lvl:"{n} at Level {l}+", goal_note_lvl:"Counts friends from your link who reach Level {l}", lv_chip:"Lv {l}"
+        day:"Day", claimed:"Claimed", no_refs_yet:"No invited friends yet.", day_of:"Day {n} of 7", daily_next:"Next reward in {t}", claim_today:"Claim {n}", earn_more:"More ways to earn", done_lbl:"Done", level_lbl:"Level", boost_need:"Hold {n} more {coin} in your wallet to reach level {l}", boost_max:"You reached the top level", lvl_cur:"Current", lvl_open:"Unlocked", lvl_hold:"Hold {n}", ref_rule_1:"A friend becomes active after holding {n}+ coins in a connected wallet", ref_rule_2:"You get {p}% of everything an active friend collects", wallet_on:"Connected", wallet_off:"Not connected", wallet_none:"No wallet connected yet", max_btn:"Max", wd_ok:"Withdrawal unlocked", wd_lock:"Hold {p}% ({n} {coin}) in a connected wallet to withdraw", wd_none:"No withdrawals yet", settings_sub:"Language and sound", st_pending:"Pending", st_paid:"Paid", st_rejected:"Rejected", ref_st_active:"Active", ref_st_pending:"Pending", tx_btn:"TX", ranks:"Cadet,Pilot,Navigator,Engineer,Commander,Captain,Major,Colonel,Admiral,Pulsar", levels_title:"Levels", lvl_rule:"Your speed counts the smaller of your wallet hold at the last collect and now.", lvl_soon:"Next collect", lvl_next_collect:"Level {l} starts from your next collect", lvl_connect:"Connect a TON wallet and hold {coin} to mine faster", lvl_verify:"Verify your wallet so your coins count for levels", wverify_btn:"Verify wallet", wallet_verified:"Wallet verified", verify_failed:"Wallet connected but not verified. Tap Verify wallet to try again", wallet_ver:"Verified", wallet_unver:"Not verified", ref_rule_act:"You get {n} coins when a friend activates mining", wallet_loading:"The wallet is still loading, try again", goal_title:"Crew milestones", goal_meta:"{n} activated", goal_note:"Counts friends who activate mining from your link", goal_all:"All milestones reached", goal_meta_lvl:"{n} at Level {l}+", goal_note_lvl:"Counts friends from your link who reach Level {l}", lv_chip:"Lv {l}", hold_title:"Hold {coin}", hold_verify:"Verify your wallet to earn {p} a day", hold_activate:"Activate mining first", hold_start_sub:"{p} a day on coins you keep 24h", hold_need:"Keep {n}+ {coin} in your wallet to start", hold_count:"Counting {n} {coin}", hold_ready:"24 hours done", hold_start_btn:"Start", hold_claim_btn:"Claim", hold_verify_btn:"Verify", hold_act_btn:"Activate", hold_started:"Round started: keep {n} {coin} for 24 hours", hold_got:"{n} {coin} for holding!", hold_none:"No reward: less than {n} {coin} stayed in your wallet the whole 24 hours"
       },
       ar: {
         mining_rate:"سرعة التعدين", per_day:"يوميًا", pilot_rank:"الرتبة", price_lbl:"السعر", contract_lbl:"العقد الرسمي", daily_badge:"يومي", settings_title:"الإعدادات", language_lbl:"اللغة", sound_lbl:"المؤثرات الصوتية", current_rank:"مستوى المحفظة", claimed_in_app:"رصيدك في التطبيق",
@@ -1228,7 +1243,7 @@
         nav_mine:"التعدين", nav_tasks:"المهام", nav_boost:"السرعة", nav_friends:"الأصدقاء", nav_profile:"حسابي",
         tank_full:"الخزان ممتلئ · اجمع الآن", tank_fill:"خزان 24 ساعة ·", st_active:"نشط", st_turbo:"تيربو ×2 نشط", st_paused:"متوقف · الخزان ممتلئ",
         daily_login_title:"الدخول اليومي", claim_daily_btn:"استلم المكافأة اليومية",
-        day:"يوم", claimed:"تم الاستلام", no_refs_yet:"لا يوجد أصدقاء مدعوون حتى الآن.", day_of:"اليوم {n} من 7", daily_next:"المكافأة التالية بعد {t}", claim_today:"استلم {n}", earn_more:"طرق أخرى للربح", done_lbl:"تم", level_lbl:"المستوى", boost_need:"احتفظ بـ {n} {coin} إضافية في محفظتك للوصول إلى المستوى {l}", boost_max:"وصلت إلى أعلى مستوى", lvl_cur:"الحالي", lvl_open:"مفتوح", lvl_hold:"احتفظ بـ {n}", ref_rule_1:"يصبح صديقك مفعّلًا عندما يمتلك {n}+ عملة في محفظة مربوطة", ref_rule_2:"تحصل على {p}% من كل ما يجمعه صديقك المفعّل", wallet_on:"مربوطة", wallet_off:"غير مربوطة", wallet_none:"لم تربط محفظة بعد", max_btn:"الكل", wd_ok:"السحب متاح", wd_lock:"احتفظ بـ {p}% ({n} {coin}) في محفظة مربوطة لتتمكن من السحب", wd_none:"لا توجد سحوبات بعد", settings_sub:"اللغة والصوت", st_pending:"قيد المراجعة", st_paid:"تم الدفع", st_rejected:"مرفوض", ref_st_active:"مفعّل", ref_st_pending:"معلّق", tx_btn:"العملية", ranks:"متدرّب,طيّار,ملّاح,مهندس,قائد,كابتن,رائد,عقيد,أدميرال,بولسار", levels_title:"المستويات", lvl_rule:"تُحسب سرعتك بالأقل بين رصيد محفظتك وقت آخر جمع ورصيدها الآن.", lvl_soon:"من الجمع القادم", lvl_next_collect:"المستوى {l} يبدأ من الجمع القادم", lvl_connect:"اربط محفظة TON واحتفظ بـ {coin} لتعدّن أسرع", lvl_verify:"وثّق محفظتك لتُحتسب عملاتك في المستويات", wverify_btn:"توثيق المحفظة", wallet_verified:"تم توثيق المحفظة", verify_failed:"تم ربط المحفظة دون توثيق. اضغط «توثيق المحفظة» للمحاولة مرة أخرى", wallet_ver:"موثّقة", wallet_unver:"غير موثّقة", ref_rule_act:"تحصل على {n} عملة عندما يفعّل صديقك التعدين", wallet_loading:"المحفظة ما زالت تُحمَّل، حاول مرة أخرى", goal_title:"إنجازات الطاقم", goal_meta:"فعّلوا التعدين: {n}", goal_note:"يُحتسب الأصدقاء الذين يفعّلون التعدين من رابطك", goal_all:"حققت كل الإنجازات", goal_meta_lvl:"وصلوا للمستوى {l}: {n}", goal_note_lvl:"يُحتسب أصدقاؤك من رابطك عندما يصلون للمستوى {l}", lv_chip:"مستوى {l}"
+        day:"يوم", claimed:"تم الاستلام", no_refs_yet:"لا يوجد أصدقاء مدعوون حتى الآن.", day_of:"اليوم {n} من 7", daily_next:"المكافأة التالية بعد {t}", claim_today:"استلم {n}", earn_more:"طرق أخرى للربح", done_lbl:"تم", level_lbl:"المستوى", boost_need:"احتفظ بـ {n} {coin} إضافية في محفظتك للوصول إلى المستوى {l}", boost_max:"وصلت إلى أعلى مستوى", lvl_cur:"الحالي", lvl_open:"مفتوح", lvl_hold:"احتفظ بـ {n}", ref_rule_1:"يصبح صديقك مفعّلًا عندما يمتلك {n}+ عملة في محفظة مربوطة", ref_rule_2:"تحصل على {p}% من كل ما يجمعه صديقك المفعّل", wallet_on:"مربوطة", wallet_off:"غير مربوطة", wallet_none:"لم تربط محفظة بعد", max_btn:"الكل", wd_ok:"السحب متاح", wd_lock:"احتفظ بـ {p}% ({n} {coin}) في محفظة مربوطة لتتمكن من السحب", wd_none:"لا توجد سحوبات بعد", settings_sub:"اللغة والصوت", st_pending:"قيد المراجعة", st_paid:"تم الدفع", st_rejected:"مرفوض", ref_st_active:"مفعّل", ref_st_pending:"معلّق", tx_btn:"العملية", ranks:"متدرّب,طيّار,ملّاح,مهندس,قائد,كابتن,رائد,عقيد,أدميرال,بولسار", levels_title:"المستويات", lvl_rule:"تُحسب سرعتك بالأقل بين رصيد محفظتك وقت آخر جمع ورصيدها الآن.", lvl_soon:"من الجمع القادم", lvl_next_collect:"المستوى {l} يبدأ من الجمع القادم", lvl_connect:"اربط محفظة TON واحتفظ بـ {coin} لتعدّن أسرع", lvl_verify:"وثّق محفظتك لتُحتسب عملاتك في المستويات", wverify_btn:"توثيق المحفظة", wallet_verified:"تم توثيق المحفظة", verify_failed:"تم ربط المحفظة دون توثيق. اضغط «توثيق المحفظة» للمحاولة مرة أخرى", wallet_ver:"موثّقة", wallet_unver:"غير موثّقة", ref_rule_act:"تحصل على {n} عملة عندما يفعّل صديقك التعدين", wallet_loading:"المحفظة ما زالت تُحمَّل، حاول مرة أخرى", goal_title:"إنجازات الطاقم", goal_meta:"فعّلوا التعدين: {n}", goal_note:"يُحتسب الأصدقاء الذين يفعّلون التعدين من رابطك", goal_all:"حققت كل الإنجازات", goal_meta_lvl:"وصلوا للمستوى {l}: {n}", goal_note_lvl:"يُحتسب أصدقاؤك من رابطك عندما يصلون للمستوى {l}", lv_chip:"مستوى {l}", hold_title:"احتفظ بـ {coin}", hold_verify:"وثّق محفظتك لتربح {p} يوميًا", hold_activate:"فعّل التعدين أولًا", hold_start_sub:"{p} يوميًا على العملات التي تحتفظ بها 24 ساعة", hold_need:"احتفظ بـ {n}+ {coin} في محفظتك للبدء", hold_count:"يُحتسب {n} {coin}", hold_ready:"اكتملت 24 ساعة", hold_start_btn:"ابدأ", hold_claim_btn:"استلم", hold_verify_btn:"وثّق", hold_act_btn:"فعّل", hold_started:"بدأ العدّ: احتفظ بـ {n} {coin} لمدة 24 ساعة", hold_got:"{n} {coin} مكافأة الاحتفاظ!", hold_none:"لا مكافأة: بقي في محفظتك أقل من {n} {coin} خلال الـ 24 ساعة"
       },
       ru: {
         mining_rate:"Скорость", per_day:"/день", pilot_rank:"Ранг", price_lbl:"Цена", contract_lbl:"Контракт", daily_badge:"Бонус", settings_title:"Настройки", language_lbl:"Язык", sound_lbl:"Звуки", current_rank:"Уровень кошелька", claimed_in_app:"Собрано в приложении",
@@ -1252,7 +1267,7 @@
         nav_mine:"Майнинг", nav_tasks:"Задания", nav_boost:"Буст", nav_friends:"Друзья", nav_profile:"Профиль",
         tank_full:"Бак полон · соберите", tank_fill:"Бак 24ч ·", st_active:"Активно", st_turbo:"Турбо ×2 активно", st_paused:"Пауза · бак полон",
         daily_login_title:"Ежедневный вход", claim_daily_btn:"Получить награду",
-        day:"День", claimed:"Получено", no_refs_yet:"Пока нет приглашённых друзей.", day_of:"День {n} из 7", daily_next:"Следующая награда через {t}", claim_today:"Забрать {n}", earn_more:"Ещё способы заработать", done_lbl:"Готово", level_lbl:"Уровень", boost_need:"Держите ещё {n} {coin} в кошельке, чтобы открыть уровень {l}", boost_max:"Вы достигли максимального уровня", lvl_cur:"Текущий", lvl_open:"Открыт", lvl_hold:"Нужно {n}", ref_rule_1:"Друг становится активным, когда держит {n}+ монет в подключённом кошельке", ref_rule_2:"Вы получаете {p}% от всего, что собирает активный друг", wallet_on:"Подключён", wallet_off:"Не подключён", wallet_none:"Кошелёк ещё не подключён", max_btn:"Макс", wd_ok:"Вывод доступен", wd_lock:"Держите {p}% ({n} {coin}) в подключённом кошельке для вывода", wd_none:"Выводов пока нет", settings_sub:"Язык и звук", st_pending:"В обработке", st_paid:"Выплачено", st_rejected:"Отклонено", ref_st_active:"Активен", ref_st_pending:"Ожидание", tx_btn:"TX", ranks:"Кадет,Пилот,Штурман,Инженер,Командир,Капитан,Майор,Полковник,Адмирал,Пульсар", levels_title:"Уровни", lvl_rule:"Скорость считается по меньшему из холда при последнем сборе и сейчас.", lvl_soon:"Со след. сбора", lvl_next_collect:"Уровень {l} начнётся со следующего сбора", lvl_connect:"Подключите кошелёк TON и держите {coin}, чтобы майнить быстрее", lvl_verify:"Подтвердите кошелёк, чтобы монеты учитывались для уровней", wverify_btn:"Подтвердить кошелёк", wallet_verified:"Кошелёк подтверждён", verify_failed:"Кошелёк подключён, но не подтверждён. Нажмите «Подтвердить кошелёк» ещё раз", wallet_ver:"Подтверждён", wallet_unver:"Не подтверждён", ref_rule_act:"Вы получаете {n} монет, когда друг активирует майнинг", wallet_loading:"Кошелёк ещё загружается, попробуйте снова", goal_title:"Цели экипажа", goal_meta:"Активировали: {n}", goal_note:"Считаются друзья, активировавшие майнинг по вашей ссылке", goal_all:"Все цели достигнуты", goal_meta_lvl:"Уровень {l}+: {n}", goal_note_lvl:"Считаются друзья по вашей ссылке, достигшие уровня {l}", lv_chip:"Ур. {l}"
+        day:"День", claimed:"Получено", no_refs_yet:"Пока нет приглашённых друзей.", day_of:"День {n} из 7", daily_next:"Следующая награда через {t}", claim_today:"Забрать {n}", earn_more:"Ещё способы заработать", done_lbl:"Готово", level_lbl:"Уровень", boost_need:"Держите ещё {n} {coin} в кошельке, чтобы открыть уровень {l}", boost_max:"Вы достигли максимального уровня", lvl_cur:"Текущий", lvl_open:"Открыт", lvl_hold:"Нужно {n}", ref_rule_1:"Друг становится активным, когда держит {n}+ монет в подключённом кошельке", ref_rule_2:"Вы получаете {p}% от всего, что собирает активный друг", wallet_on:"Подключён", wallet_off:"Не подключён", wallet_none:"Кошелёк ещё не подключён", max_btn:"Макс", wd_ok:"Вывод доступен", wd_lock:"Держите {p}% ({n} {coin}) в подключённом кошельке для вывода", wd_none:"Выводов пока нет", settings_sub:"Язык и звук", st_pending:"В обработке", st_paid:"Выплачено", st_rejected:"Отклонено", ref_st_active:"Активен", ref_st_pending:"Ожидание", tx_btn:"TX", ranks:"Кадет,Пилот,Штурман,Инженер,Командир,Капитан,Майор,Полковник,Адмирал,Пульсар", levels_title:"Уровни", lvl_rule:"Скорость считается по меньшему из холда при последнем сборе и сейчас.", lvl_soon:"Со след. сбора", lvl_next_collect:"Уровень {l} начнётся со следующего сбора", lvl_connect:"Подключите кошелёк TON и держите {coin}, чтобы майнить быстрее", lvl_verify:"Подтвердите кошелёк, чтобы монеты учитывались для уровней", wverify_btn:"Подтвердить кошелёк", wallet_verified:"Кошелёк подтверждён", verify_failed:"Кошелёк подключён, но не подтверждён. Нажмите «Подтвердить кошелёк» ещё раз", wallet_ver:"Подтверждён", wallet_unver:"Не подтверждён", ref_rule_act:"Вы получаете {n} монет, когда друг активирует майнинг", wallet_loading:"Кошелёк ещё загружается, попробуйте снова", goal_title:"Цели экипажа", goal_meta:"Активировали: {n}", goal_note:"Считаются друзья, активировавшие майнинг по вашей ссылке", goal_all:"Все цели достигнуты", goal_meta_lvl:"Уровень {l}+: {n}", goal_note_lvl:"Считаются друзья по вашей ссылке, достигшие уровня {l}", lv_chip:"Ур. {l}", hold_title:"Держите {coin}", hold_verify:"Подтвердите кошелёк, чтобы получать {p} в день", hold_activate:"Сначала активируйте майнинг", hold_start_sub:"{p} в день за монеты, которые лежат 24 ч", hold_need:"Держите {n}+ {coin} в кошельке, чтобы начать", hold_count:"Учитывается {n} {coin}", hold_ready:"24 часа прошли", hold_start_btn:"Начать", hold_claim_btn:"Забрать", hold_verify_btn:"Подтвердить", hold_act_btn:"Активировать", hold_started:"Отсчёт начался: держите {n} {coin} 24 часа", hold_got:"{n} {coin} за холд!", hold_none:"Без награды: в кошельке было меньше {n} {coin} за эти 24 часа"
       }
     };
     let currentLang = localStorage.getItem('vk_lang') || 'en';
@@ -1297,6 +1312,7 @@
     let adsWatched = 0;
     let lastAdUtcDay = 0;
     let task1Done = false, task2Done = false;
+    let holdRound = { at: 0, base: 0, wallet: '' }, isHolding = false; // hold task: the running 24h round (start time, coins at the start, wallet)
     let chV = {1:false, 2:false}; // channel opened this session -> "Check" button
     let linkedWalletAddr = localStorage.getItem('vksec_wallet_addr') || "";
     let refCommissionEarned = 0;
@@ -1421,6 +1437,57 @@
       }
     }
 
+    // Hold task: Start reads the verified wallet, 24 h later Claim pays holdPct % of the coins that stayed (server decides)
+    function renderHold() {
+      const row = document.getElementById('hold-row');
+      const pct = Number(config.holdPct) || 0;
+      row.hidden = pct <= 0;
+      if (pct <= 0) return;
+      const min = Number(config.holdMin) || 0, max = Number(config.holdMax) || 0, f = rewardF(), coin = iso(config.coinSym || '');
+      const btn = document.getElementById('btn-hold'), sub = document.getElementById('hold-sub'), rew = document.getElementById('hold-rew');
+      const barWrap = document.getElementById('hold-bar-wrap'), bar = document.getElementById('hold-bar');
+      document.getElementById('hold-title').textContent = trx('hold_title').replace('{coin}', coin);
+      const running = holdRound.at > 0 && holdRound.wallet === linkedWalletAddr && holdRound.base > 0 && holdRound.base >= min;
+      const pay = (n) => Math.min(n * pct / 100, max > 0 ? max : Infinity) * f;
+      const pctTxt = iso(pct + '%');
+      let mode = 'start', text = trx('hold_start_btn'), off = isHolding;
+      barWrap.hidden = true;
+      rew.textContent = pct + '%';
+      if (!linkedWalletAddr || !walletProven) { mode = 'verify'; text = trx('hold_verify_btn'); sub.textContent = trx('hold_verify').replace('{p}', pctTxt); }
+      else if (needsActivation) { mode = 'activate'; text = trx('hold_act_btn'); sub.textContent = trx('hold_activate'); }
+      else if (f <= 0) { off = true; text = trx('hold_start_btn'); sub.textContent = trx('mining_ended'); }
+      else if (!running) { sub.textContent = walletHold >= min && walletHold > 0 ? trx('hold_start_sub').replace('{p}', pctTxt) : trx('hold_need').replace('{n}', iso(fmtR(min))).replace('{coin}', coin); }
+      else {
+        const left = holdRound.at + 86400000 - Date.now();
+        rew.textContent = fmtR(pay(Math.min(holdRound.base, walletHold || holdRound.base)));
+        barWrap.hidden = false;
+        bar.style.width = Math.min(100, Math.max(0, (1 - left / 86400000) * 100)).toFixed(1) + '%';
+        sub.textContent = trx('hold_count').replace('{n}', iso(fmtR(holdRound.base))).replace('{coin}', coin);
+        if (left > 0) { const mins = Math.ceil(left / 60000), h = Math.floor(mins / 60), m = mins % 60; mode = 'wait'; off = true; text = h ? `${h}h ${m}m` : `${m}m`; }
+        else { mode = 'claim'; text = trx('hold_claim_btn'); sub.textContent = trx('hold_ready'); }
+      }
+      btn.dataset.mode = mode; btn.disabled = off; btn.textContent = text;
+      btn.classList.toggle('ghost', mode === 'verify' || mode === 'activate' || mode === 'wait');
+      btn.classList.toggle('primary', !(mode === 'verify' || mode === 'activate' || mode === 'wait'));
+    }
+    async function doHold(e) {
+      const mode = e.currentTarget.dataset.mode;
+      if (mode === 'verify') return linkedWalletAddr ? verifyWallet(e) : connectTonWallet(e);
+      if (!isHumanClick(e)) return;
+      if (mode === 'activate') return switchTab('mine');
+      if (isHolding || (mode !== 'start' && mode !== 'claim')) return;
+      isHolding = true; renderHold();
+      const coin = iso(config.coinSym || '');
+      try {
+        const r = await api("holdTask");
+        if (r.started) { SoundFX.click(); showToast("⏳ " + trx('hold_started').replace('{n}', iso(fmtR(r.base))).replace('{coin}', coin), "#0284c7"); }
+        else if (r.reward > 0) { SoundFX.buySuccess(); showToast("💎 " + trx('hold_got').replace('{n}', iso('+' + fmtR(r.reward))).replace('{coin}', coin), "#10b981"); }
+        else { SoundFX.error(); showToast("⚠️ " + trx('hold_none').replace('{n}', iso(fmtR(Number(config.holdMin) || 0))).replace('{coin}', coin), "#ef4444"); }
+        await refreshState();
+      } catch (err) { SoundFX.error(); showToast("❌ " + err.message, "#ef4444"); }
+      finally { isHolding = false; renderHold(); }
+    }
+
     async function claimDailyLogin(e) {
       if (!isHumanClick(e)) return;
       try {
@@ -1492,6 +1559,7 @@
       myReferrals = d.referrals || [];
       refGoalN = Number(d.refGoalN ?? d.refPaidN) || 0;
       refGoalsDone = d.refGoalsDone && typeof d.refGoalsDone === 'object' ? d.refGoalsDone : {};
+      holdRound = { at: Number(d.holdTaskAt) || 0, base: Number(d.holdTaskBase) || 0, wallet: d.holdTaskWallet || '' };
       task1Done = !!d.task1Done;
       task2Done = !!d.task2Done;
       adsWatched = d.lastAdUtcDay === getUtcDay(Date.now()) ? (d.adsWatched || 0) : 0;
@@ -1797,6 +1865,7 @@
       renderMyReferralsList();
       renderGoals();
       renderDailyLogin();
+      renderHold();
 
       document.getElementById('prof-name').innerText = tgUser.first_name || "Player";
       document.getElementById('prof-username').innerText = tgUser.username ? "@" + tgUser.username : "@user";
@@ -2002,6 +2071,7 @@
         statusDot.style.color = "#34D399";
       }
       if (rewardF() <= 0) { statusDot.innerText = dict.st_ended || I18N.en.st_ended; statusDot.style.color = "#F87171"; }
+      if (document.getElementById('page-tasks').classList.contains('active')) renderHold();
     }
 
     async function collectMining(e) {
@@ -2217,7 +2287,7 @@
       }));
     }
 
-    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-ref-goal-lvl':'refGoalLevel' };
+    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax' };
     // "3=1000, 5=2000" -> [{ n, r }]; [] = off; null = can't be read (the server checks the same way)
     function parseGoalsText(v) {
       const s = String(v ?? '').replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0).trim();
@@ -2315,6 +2385,7 @@
     })();
     document.getElementById('btn-collect-ref').addEventListener('click', collectReferralProfits);
     document.getElementById('btn-claim-goal').addEventListener('click', claimGoals);
+    document.getElementById('btn-hold').addEventListener('click', doHold);
     document.getElementById('btn-claim-daily').addEventListener('click', claimDailyLogin);
 
     document.querySelectorAll('.btn-stonfi-buy').forEach(b => b.addEventListener('click', openStonfiSwap));
