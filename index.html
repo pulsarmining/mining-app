@@ -1196,6 +1196,7 @@
           <section class="adm-sec">
             <h4>📌 بوست في القنوات</h4>
             <p class="adm-hint">البوت بينشر البوست بنفسه، وإيموجي باقته (<span dir="ltr">🌌 ⚡ 🛰️ 🧑‍🚀 🚀 🌠 🔋 🌟 ✅ 💎 📢 💸</span>) بيظهر مميز. اكتب **الكلام** بين نجمتين عشان يبقى Bold. لازم البوت يكون أدمن في القناة، ولينكها محفوظ في الإعدادات.</p>
+            <p class="adm-hint">⚠️ تيليجرام بيسمح للبوت بالإيموجي المميز في الجروب بس، مش في القنوات. للقنوات دوس «📩 ابعتهولي»: البوست هيوصلك في شات البوت، حوّله (<bdi dir="ltr">Forward</bdi>) للقناة واختار <bdi dir="ltr" style="white-space:nowrap">«Hide sender name»</bdi>، والإيموجي المميز هيفضل.</p>
             <div class="grid-2">
               <div><label for="adm-post-to">فين</label><select id="adm-post-to" class="input-3d"><option value="news">📢 قناة التحديثات</option><option value="payouts">💸 قناة السحوبات</option><option value="chat">💬 جروب الشات</option></select></div>
               <div><label for="adm-post-img">الصورة</label><select id="adm-post-img" class="input-3d"><option value="news">صورة التحديثات</option><option value="payouts">صورة السحوبات</option><option value="chat">صورة الشات</option><option value="">من غير صورة</option></select></div>
@@ -1206,9 +1207,10 @@
             <div id="adm-post-count" class="adm-preview"></div>
             <label class="adm-check"><input type="checkbox" id="adm-post-btn" checked> زرار «Start mining» تحت البوست</label>
             <label class="adm-check"><input type="checkbox" id="adm-post-pin" checked> ثبّته في القناة</label>
-            <div class="grid-2">
-              <button type="button" class="btn-3d-dark" id="btn-adm-post-tpl" style="padding:10px;font-size:12px;">↺ النص الجاهز</button>
-              <button type="button" class="btn-3d-gold" id="btn-adm-post" style="padding:10px;font-size:12px;">📌 انشر</button>
+            <div class="grid-3">
+              <button type="button" class="btn-3d-dark" id="btn-adm-post-tpl" style="padding:10px 4px;font-size:11.5px;">↺ النص الجاهز</button>
+              <button type="button" class="btn-3d-dark" id="btn-adm-post-me" style="padding:10px 4px;font-size:11.5px;">📩 ابعتهولي</button>
+              <button type="button" class="btn-3d-gold" id="btn-adm-post" style="padding:10px 4px;font-size:11.5px;">📌 انشر</button>
             </div>
             <div id="adm-post-result" class="adm-preview" style="margin-top:8px;"></div>
           </section>
@@ -2884,23 +2886,36 @@
     document.getElementById('adm-post-img').addEventListener('change', postInfo);
     document.getElementById('adm-post-text').addEventListener('input', postInfo);
     document.getElementById('btn-adm-post-tpl').addEventListener('click', () => postFill(true));
-    document.getElementById('btn-adm-post').addEventListener('click', async (ev) => {
+    const openTgLink = (u) => { if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, '_blank'); };
+    async function sendPost(ev, toMe) {
       const b = ev.currentTarget, out = document.getElementById('adm-post-result');
       const to = document.getElementById('adm-post-to').value, w = postWhere(to);
-      if (!w) return showToast('❌ ' + document.getElementById('adm-post-where').textContent.replace(/^❌ /, ''), '#ef4444');
-      if (!confirm(`هتنشر البوست ده في ${iso(w)} دلوقتي؟`)) return;
-      const label = b.textContent; b.disabled = true; b.textContent = '⏳ بينشر…';
+      if (!toMe && !w) return showToast('❌ ' + document.getElementById('adm-post-where').textContent.replace(/^❌ /, ''), '#ef4444');
+      if (!toMe && !confirm(`هتنشر البوست ده في ${iso(w)} دلوقتي؟`)) return;
+      const label = b.textContent; b.disabled = true; b.textContent = '⏳';
       try {
         const r = await api('adminPost', { to, image: document.getElementById('adm-post-img').value, text: document.getElementById('adm-post-text').value,
-          button: document.getElementById('adm-post-btn').checked, pin: document.getElementById('adm-post-pin').checked });
-        out.style.color = r.pinWhy ? '#fbbf24' : '#86EFAC';
-        out.innerHTML = esc(r.pinWhy ? '⚠️ ' + r.pinWhy : (r.pinned ? '✅ اتنشر واتثبّت' : '✅ اتنشر')) + (r.link ? `<br><a href="#" id="adm-post-open">${esc(r.link)}</a>` : '');
+          button: document.getElementById('adm-post-btn').checked, pin: !toMe && document.getElementById('adm-post-pin').checked, toMe });
+        const bot = chanName(adminCfg && adminCfg.botUsername);
+        let msg, color = '#86EFAC', link = r.link || '';
+        if (r.toMe) {
+          msg = '📩 البوست وصلك في شات البوت بالإيموجي المميز. اضغط عليه ضغطة طويلة، وبعدين Forward، واختار القناة، ودوس على البوست اللي تحت وفعّل «Hide sender name»، وابعت. بعدين ثبّته في القناة.';
+          link = bot ? 'https://t.me/' + bot : '';
+        } else {
+          msg = r.pinWhy ? '⚠️ ' + r.pinWhy : (r.pinned ? '✅ اتنشر واتثبّت' : '✅ اتنشر');
+          if (r.pinWhy) color = '#fbbf24';
+          if (r.channel) { msg += '. ⚠️ تيليجرام بيحوّل إيموجي البوت لعادي في القنوات. لو عايزه مميز، امسح البوست ودوس «📩 ابعتهولي» وحوّله للقناة.'; color = '#fbbf24'; }
+        }
+        out.style.color = color;
+        out.innerHTML = esc(msg) + (link ? `<br><a href="#" id="adm-post-open">${esc(link)}</a>` : '');
         const a = document.getElementById('adm-post-open');
-        if (a) a.addEventListener('click', (e2) => { e2.preventDefault(); if (tg && tg.openTelegramLink) tg.openTelegramLink(r.link); else window.open(r.link, '_blank'); });
+        if (a) a.addEventListener('click', (e2) => { e2.preventDefault(); openTgLink(link); });
         SoundFX.buySuccess();
       } catch (err) { out.style.color = '#f87171'; out.textContent = '❌ ' + err.message; }
       finally { b.disabled = false; b.textContent = label; }
-    });
+    }
+    document.getElementById('btn-adm-post').addEventListener('click', (ev) => sendPost(ev, false));
+    document.getElementById('btn-adm-post-me').addEventListener('click', (ev) => sendPost(ev, true));
 
     document.getElementById('btn-adm-emoji').addEventListener('click', async (ev) => {
       if (CURRENT_UID !== OWNER_UID) return showToast("Access Denied!", "#ef4444");
