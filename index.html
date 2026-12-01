@@ -412,6 +412,9 @@
     .act-pay:active{transform:scale(.98)}
     .act-pay:focus-visible,.act-later:focus-visible{outline:2px solid #FCD34D;outline-offset:3px}
     .link-btn.act-later{margin-top:6px;padding:10px 0}
+    .act-recon{width:100%;height:46px;margin-top:10px;border-radius:14px;border:1px solid rgba(165,180,252,.4);background:rgba(99,102,241,.12);color:#C7D2FE;font:600 14.5px/1 var(--display);letter-spacing:.02em}
+    .act-recon:active{transform:scale(.98)}
+    .act-recon:focus-visible{outline:2px solid #A5B4FC;outline-offset:3px}
     .collect-btn.ended{opacity:.55;filter:none;animation:none}
     .halving-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--m);font-variant-numeric:tabular-nums}
     .halving-row #halving-txt{flex:none;white-space:nowrap}
@@ -1273,6 +1276,7 @@
       <p class="act-wallet" id="act-sheet-wallet"></p>
       <p class="act-txt" id="act-sheet-txt"></p>
       <button type="button" class="act-pay" id="btn-act-pay"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg><span id="act-pay-lbl"></span></button>
+      <button type="button" class="act-recon" id="btn-act-recon" hidden data-i18n="act_reconnect">Reconnect wallet</button>
       <button type="button" class="link-btn act-later" id="btn-act-later" data-i18n="act_later">Later</button>
     </div>
   </div>
@@ -1325,6 +1329,17 @@
     const tgUser = resolvedUser;
     const CURRENT_UID = String(tgUser.id);
     if (!tg || !tg.initData) { document.body.innerHTML = '<div style="padding:40px 20px;text-align:center;color:#fff">Please open this app from Telegram.</div>'; throw new Error("Open from Telegram"); }
+    // Telegram keeps one browser storage for all the accounts on a phone, and TON Connect saves its wallet session
+    // there (keys starting "ton-connect"). So a second account opened with the first one's wallet session: its own
+    // connect did nothing and its payment went to a session the wallet didn't expect. Each account keeps its own keys.
+    try {
+      const SP = Storage.prototype, pre = 'u' + CURRENT_UID + ':';
+      const own = (k) => (typeof k === 'string' && k.indexOf('ton-connect') === 0 ? pre + k : k);
+      const get = SP.getItem, put = SP.setItem, del = SP.removeItem;
+      SP.getItem = function (k) { return get.call(this, own(k)); };
+      SP.setItem = function (k, v) { return put.call(this, own(k), v); };
+      SP.removeItem = function (k) { return del.call(this, own(k)); };
+    } catch (e) {}
     const OFFICIAL_JETTON = "EQCj1cQKOFUiJXk2NRPiDKkpQbGLSfczyI2DmChtOyNlP7OL";
 
     if (localStorage.getItem('vk_banned_' + CURRENT_UID) === '1') {
@@ -1381,7 +1396,7 @@
       en: {
         mining_rate:"Mining rate", per_day:"/day", pilot_rank:"Rank", price_lbl:"Price", contract_lbl:"Official contract", daily_badge:"Daily", settings_title:"Settings", language_lbl:"Language", sound_lbl:"Sound effects", current_rank:"Wallet level", claimed_in_app:"Claimed in the app",
         streak_txt:"24h shift", streak_sub:"Collect every 24h to keep mining", turbo_btn:"Turbo ×2", turbo_sub:"Watch an ad",
-        collect_btn:"Collect 24h mining", act_btn:"Activate mining", act_note:"One-time fee from your TON wallet · after that, collecting is free", act_connect:"Connect your TON wallet to activate mining", act_wait:"Payment sent · waiting for the network…", act_checking:"Confirming payment…", act_slow:"Not confirmed yet · tap again in a minute", act_done:"Mining activated!", act_cancel:"Payment cancelled", wallet_connected:"Wallet connected", act_sheet_txt:"Last step: a one-time fee of {fee} from your wallet turns on your reactor. After that, collecting is free.", act_pay:"Pay {fee}", act_later:"Later", share_text:"Mine {coin} with me on PULSAR 🚀", mining_ended:"Mining has ended", st_ended:"Ended", halving_next:"Next halving in", bounty_title:"Creator bounty", bounty_desc:"Post about us in your channel or make a video with your invite link. After review, you get paid.", bounty_r1:"Your invite link must be in the post or video", bounty_r2:"Public posts only · no bought views", bounty_r3:"Bigger reach and better videos earn more", bounty_post:"Channel post", bounty_video:"Video", bounty_note_ph:"Channel name · subscribers (optional)", bounty_copy_ref:"Copy invite link", bounty_send:"Send for review", bounty_sent:"Sent! We will review it soon", bounty_bad_url:"Paste the full link (https://…)", bounty_review:"Under review", bounty_no:"Not approved", bounty_mine:"Your links", bounty_copied:"Invite link copied", buy_btn:"Buy", levels_btn:"Levels 1–100",
+        collect_btn:"Collect 24h mining", act_btn:"Activate mining", act_note:"One-time fee from your TON wallet · after that, collecting is free", act_connect:"Connect your TON wallet to activate mining", act_wait:"Payment sent · waiting for the network…", act_checking:"Confirming payment…", act_slow:"Not confirmed yet · tap again in a minute", act_done:"Mining activated!", act_cancel:"Payment cancelled", wallet_connected:"Wallet connected", act_sheet_txt:"Last step: a one-time fee of {fee} from your wallet turns on your reactor. After that, collecting is free.", act_pay:"Pay {fee}", act_later:"Later", act_failed:"The payment wasn't sent. If your wallet didn't show it, reconnect your wallet and try again.", act_reconnect:"Reconnect wallet", share_text:"Mine {coin} with me on PULSAR 🚀", mining_ended:"Mining has ended", st_ended:"Ended", halving_next:"Next halving in", bounty_title:"Creator bounty", bounty_desc:"Post about us in your channel or make a video with your invite link. After review, you get paid.", bounty_r1:"Your invite link must be in the post or video", bounty_r2:"Public posts only · no bought views", bounty_r3:"Bigger reach and better videos earn more", bounty_post:"Channel post", bounty_video:"Video", bounty_note_ph:"Channel name · subscribers (optional)", bounty_copy_ref:"Copy invite link", bounty_send:"Send for review", bounty_sent:"Sent! We will review it soon", bounty_bad_url:"Paste the full link (https://…)", bounty_review:"Under review", bounty_no:"Not approved", bounty_mine:"Your links", bounty_copied:"Invite link copied", buy_btn:"Buy", levels_btn:"Levels 1–100",
         watch_ads_title:"Watch video ads", ads_today:"Watched today", watch_ad_btn:"Watch",
         ch_news:"Official channel", ch_chat:"Community chat", ch_pay:"Payout proofs", ch_other:"Telegram channel",
         open_ch:"Join", open_grp:"Join", verify_btn:"Check",
@@ -1405,7 +1420,7 @@
       ar: {
         mining_rate:"سرعة التعدين", per_day:"يوميًا", pilot_rank:"الرتبة", price_lbl:"السعر", contract_lbl:"العقد الرسمي", daily_badge:"يومي", settings_title:"الإعدادات", language_lbl:"اللغة", sound_lbl:"المؤثرات الصوتية", current_rank:"مستوى المحفظة", claimed_in_app:"رصيدك في التطبيق",
         streak_txt:"دورة 24 ساعة", streak_sub:"اجمع كل 24 ساعة ليستمر التعدين", turbo_btn:"تيربو ×2", turbo_sub:"شاهد إعلانًا",
-        collect_btn:"اجمع تعدين 24 ساعة", act_btn:"فعّل التعدين", act_note:"رسوم لمرة واحدة من محفظة TON · بعدها التجميع مجاني", act_connect:"اربط محفظة TON لتفعيل التعدين", act_wait:"تم إرسال الدفع · في انتظار الشبكة…", act_checking:"جاري تأكيد الدفع…", act_slow:"لم يتأكد بعد · اضغط مرة أخرى بعد دقيقة", act_done:"تم تفعيل التعدين!", act_cancel:"تم إلغاء الدفع", wallet_connected:"تم ربط المحفظة", act_sheet_txt:"آخر خطوة: رسوم لمرة واحدة {fee} من محفظتك لتشغيل المفاعل، وبعدها التجميع مجاني.", act_pay:"ادفع {fee}", act_later:"لاحقًا", share_text:"عدِّن {coin} معي في PULSAR 🚀", mining_ended:"انتهى التعدين", st_ended:"انتهى", halving_next:"التنصيف القادم بعد", bounty_title:"مكافأة صُنّاع المحتوى", bounty_desc:"انشر عن البوت في قناتك أو اصنع فيديو فيه رابط دعوتك، وبعد المراجعة تحصل على مكافأتك.", bounty_r1:"يجب أن يحتوي المنشور أو الفيديو على رابط دعوتك", bounty_r2:"منشورات عامة فقط · بدون مشاهدات مشتراة", bounty_r3:"كلما زاد الوصول وجودة الفيديو زادت المكافأة", bounty_post:"منشور في قناة", bounty_video:"فيديو", bounty_note_ph:"اسم القناة · عدد المشتركين (اختياري)", bounty_copy_ref:"نسخ رابط الدعوة", bounty_send:"إرسال للمراجعة", bounty_sent:"تم الإرسال! ستتم المراجعة قريبًا", bounty_bad_url:"الصق الرابط كاملًا (https://…)", bounty_review:"قيد المراجعة", bounty_no:"لم تتم الموافقة", bounty_mine:"روابطك", bounty_copied:"تم نسخ رابط الدعوة", buy_btn:"شراء", levels_btn:"المستويات",
+        collect_btn:"اجمع تعدين 24 ساعة", act_btn:"فعّل التعدين", act_note:"رسوم لمرة واحدة من محفظة TON · بعدها التجميع مجاني", act_connect:"اربط محفظة TON لتفعيل التعدين", act_wait:"تم إرسال الدفع · في انتظار الشبكة…", act_checking:"جاري تأكيد الدفع…", act_slow:"لم يتأكد بعد · اضغط مرة أخرى بعد دقيقة", act_done:"تم تفعيل التعدين!", act_cancel:"تم إلغاء الدفع", wallet_connected:"تم ربط المحفظة", act_sheet_txt:"آخر خطوة: رسوم لمرة واحدة {fee} من محفظتك لتشغيل المفاعل، وبعدها التجميع مجاني.", act_pay:"ادفع {fee}", act_later:"لاحقًا", act_failed:"لم يُرسَل الدفع. إذا لم تعرض محفظتك طلب الدفع، أعد ربطها وحاول مرة أخرى.", act_reconnect:"أعد ربط المحفظة", share_text:"عدِّن {coin} معي في PULSAR 🚀", mining_ended:"انتهى التعدين", st_ended:"انتهى", halving_next:"التنصيف القادم بعد", bounty_title:"مكافأة صُنّاع المحتوى", bounty_desc:"انشر عن البوت في قناتك أو اصنع فيديو فيه رابط دعوتك، وبعد المراجعة تحصل على مكافأتك.", bounty_r1:"يجب أن يحتوي المنشور أو الفيديو على رابط دعوتك", bounty_r2:"منشورات عامة فقط · بدون مشاهدات مشتراة", bounty_r3:"كلما زاد الوصول وجودة الفيديو زادت المكافأة", bounty_post:"منشور في قناة", bounty_video:"فيديو", bounty_note_ph:"اسم القناة · عدد المشتركين (اختياري)", bounty_copy_ref:"نسخ رابط الدعوة", bounty_send:"إرسال للمراجعة", bounty_sent:"تم الإرسال! ستتم المراجعة قريبًا", bounty_bad_url:"الصق الرابط كاملًا (https://…)", bounty_review:"قيد المراجعة", bounty_no:"لم تتم الموافقة", bounty_mine:"روابطك", bounty_copied:"تم نسخ رابط الدعوة", buy_btn:"شراء", levels_btn:"المستويات",
         watch_ads_title:"شاهد إعلانات الفيديو", ads_today:"شاهدت اليوم", watch_ad_btn:"شاهد",
         ch_news:"القناة الرسمية", ch_chat:"جروب الشات", ch_pay:"قناة إثباتات السحب", ch_other:"قناة تيليجرام",
         open_ch:"انضم", open_grp:"انضم", verify_btn:"تحقّق",
@@ -1429,7 +1444,7 @@
       ru: {
         mining_rate:"Скорость", per_day:"/день", pilot_rank:"Ранг", price_lbl:"Цена", contract_lbl:"Контракт", daily_badge:"Бонус", settings_title:"Настройки", language_lbl:"Язык", sound_lbl:"Звуки", current_rank:"Уровень кошелька", claimed_in_app:"Собрано в приложении",
         streak_txt:"Смена 24ч", streak_sub:"Собирайте каждые 24ч, чтобы майнинг шёл", turbo_btn:"Турбо ×2", turbo_sub:"Смотреть рекламу",
-        collect_btn:"Собрать за 24ч", act_btn:"Активировать", act_note:"Разовый платёж из TON-кошелька · дальше сбор бесплатно", act_connect:"Подключите TON-кошелёк для активации", act_wait:"Платёж отправлен · ждём сеть…", act_checking:"Проверяем платёж…", act_slow:"Пока не подтверждено · нажмите снова через минуту", act_done:"Майнинг активирован!", act_cancel:"Платёж отменён", wallet_connected:"Кошелёк подключён", act_sheet_txt:"Последний шаг: разовый платёж {fee} из вашего кошелька запускает реактор. Дальше сбор бесплатный.", act_pay:"Оплатить {fee}", act_later:"Позже", share_text:"Добывай {coin} вместе со мной в PULSAR 🚀", mining_ended:"Майнинг завершён", st_ended:"Завершён", halving_next:"Халвинг через", bounty_title:"Бонус для авторов", bounty_desc:"Опубликуйте пост о боте в своём канале или снимите видео с вашей ссылкой-приглашением. После проверки получите награду.", bounty_r1:"В посте или видео должна быть ваша ссылка-приглашение", bounty_r2:"Только публичные посты · без накрутки просмотров", bounty_r3:"Больше охват и лучше видео — выше награда", bounty_post:"Пост в канале", bounty_video:"Видео", bounty_note_ph:"Канал · подписчики (необязательно)", bounty_copy_ref:"Копировать ссылку", bounty_send:"Отправить на проверку", bounty_sent:"Отправлено! Скоро проверим", bounty_bad_url:"Вставьте полную ссылку (https://…)", bounty_review:"На проверке", bounty_no:"Не одобрено", bounty_mine:"Ваши ссылки", bounty_copied:"Ссылка скопирована", buy_btn:"Купить", levels_btn:"Уровни 1–100",
+        collect_btn:"Собрать за 24ч", act_btn:"Активировать", act_note:"Разовый платёж из TON-кошелька · дальше сбор бесплатно", act_connect:"Подключите TON-кошелёк для активации", act_wait:"Платёж отправлен · ждём сеть…", act_checking:"Проверяем платёж…", act_slow:"Пока не подтверждено · нажмите снова через минуту", act_done:"Майнинг активирован!", act_cancel:"Платёж отменён", wallet_connected:"Кошелёк подключён", act_sheet_txt:"Последний шаг: разовый платёж {fee} из вашего кошелька запускает реактор. Дальше сбор бесплатный.", act_pay:"Оплатить {fee}", act_later:"Позже", act_failed:"Платёж не отправлен. Если кошелёк не показал запрос, переподключите его и попробуйте снова.", act_reconnect:"Переподключить кошелёк", share_text:"Добывай {coin} вместе со мной в PULSAR 🚀", mining_ended:"Майнинг завершён", st_ended:"Завершён", halving_next:"Халвинг через", bounty_title:"Бонус для авторов", bounty_desc:"Опубликуйте пост о боте в своём канале или снимите видео с вашей ссылкой-приглашением. После проверки получите награду.", bounty_r1:"В посте или видео должна быть ваша ссылка-приглашение", bounty_r2:"Только публичные посты · без накрутки просмотров", bounty_r3:"Больше охват и лучше видео — выше награда", bounty_post:"Пост в канале", bounty_video:"Видео", bounty_note_ph:"Канал · подписчики (необязательно)", bounty_copy_ref:"Копировать ссылку", bounty_send:"Отправить на проверку", bounty_sent:"Отправлено! Скоро проверим", bounty_bad_url:"Вставьте полную ссылку (https://…)", bounty_review:"На проверке", bounty_no:"Не одобрено", bounty_mine:"Ваши ссылки", bounty_copied:"Ссылка скопирована", buy_btn:"Купить", levels_btn:"Уровни 1–100",
         watch_ads_title:"Видеореклама", ads_today:"Просмотрено сегодня", watch_ad_btn:"Смотреть",
         ch_news:"Официальный канал", ch_chat:"Чат сообщества", ch_pay:"Подтверждения выплат", ch_other:"Канал в Telegram",
         open_ch:"Вступить", open_grp:"Вступить", verify_btn:"Проверить",
@@ -1823,10 +1838,10 @@
               catch (err) { if (!/wallet check/i.test(err.message)) throw err; unverified = true; r = await api("wallet", { address: addr }); }
             } else {
               // the same wallet was synced in the last 10 minutes: nothing to do on this app open
-              if (!announce && linkedWalletAddr && addr.toLowerCase() === linkedWalletAddr.toLowerCase() && Date.now() - (Number(lsGet('pl_wsync')) || 0) < 10 * 60000) return;
+              if (!announce && linkedWalletAddr && addr.toLowerCase() === linkedWalletAddr.toLowerCase() && Date.now() - (Number(lsGet('pl_wsync_' + CURRENT_UID)) || 0) < 10 * 60000) return;
               r = await api("wallet", { address: addr });
             }
-            lsSet('pl_wsync', String(Date.now()));
+            lsSet('pl_wsync_' + CURRENT_UID, String(Date.now()));
             await refreshState();
             if (announce) {
               const kind = r.proven ? 'verified' : unverified ? 'unverified' : 'connected';
@@ -1847,13 +1862,14 @@
     async function connectTonWallet(e) {
       if (!isHumanClick(e)) return;
       SoundFX.click();
+      if (!tonConnectUI) initTonConnect();
+      if (!tonConnectUI) return showToast("⚠️ " + trx('wallet_loading'), "#ef4444");
+      // this button shows only when the server has no wallet for this player, so a session still kept here is stale:
+      // drop it first, or the wallet list opens and picking a wallet does nothing ("already connected")
+      try { if (tonConnectUI.connected) await tonConnectUI.disconnect(); } catch (err) {}
+      await prepareProof();
       userClickedConnect = true;
-      if (tonConnectUI) {
-        await prepareProof();
-        try {
-          await tonConnectUI.openModal();
-        } catch (err) {}
-      }
+      try { await tonConnectUI.openModal(); } catch (err) {}
     }
 
     // reconnect the wallet with a signature so its coins count for levels (the server keeps the link meanwhile)
@@ -2209,7 +2225,7 @@
         if (s.activated) return await onActivated();
         try {
           await tonConnectUI.sendTransaction({ validUntil: Math.floor(Date.now() / 1000) + 360, messages: [{ address: s.to, amount: String(s.amount), payload: commentPayload(s.comment) }] });
-        } catch (err) { SoundFX.error(); return showToast("❌ " + trx('act_cancel'), "#ef4444"); }
+        } catch (err) { SoundFX.error(); return openActSheet('failed'); } // declined, or the wallet never showed it: pay again or reconnect
         lsSet(actKey(), String(Date.now()));
         setActBusy(true);
         showToast(trx('act_wait'), "#0284c7");
@@ -2222,8 +2238,9 @@
     function openActSheet(kind) {
       const sh = document.getElementById('act-sheet'), w = document.getElementById('act-sheet-wallet');
       const amt = iso(fmtR(Number(config.activationFee) || 0) + ' TON');
-      w.className = 'act-wallet' + (kind === 'unverified' ? ' warn' : '');
-      w.textContent = kind === 'verified' ? '✅ ' + trx('wallet_verified') : kind === 'unverified' ? '⚠️ ' + trx('verify_failed') : '👛 ' + trx('wallet_connected');
+      w.className = 'act-wallet' + (kind === 'unverified' || kind === 'failed' ? ' warn' : '');
+      w.textContent = kind === 'verified' ? '✅ ' + trx('wallet_verified') : kind === 'unverified' ? '⚠️ ' + trx('verify_failed') : kind === 'failed' ? '⚠️ ' + trx('act_failed') : '👛 ' + trx('wallet_connected');
+      document.getElementById('btn-act-recon').hidden = kind !== 'failed';
       document.getElementById('act-sheet-txt').textContent = trx('act_sheet_txt').replace('{fee}', amt);
       document.getElementById('act-pay-lbl').textContent = trx('act_pay').replace('{fee}', amt);
       clearTimeout(showToast._t); document.getElementById('toast').style.display = 'none'; // "connect your wallet first" is done
@@ -2233,9 +2250,19 @@
     function closeActSheet() {
       const sh = document.getElementById('act-sheet');
       if (sh.hidden) return;
-      sh.classList.remove('open'); setTimeout(() => { sh.hidden = true; }, 260);
+      // opened again within the slide-out (a wallet that answers at once): stay open
+      sh.classList.remove('open'); setTimeout(() => { if (!sh.classList.contains('open')) sh.hidden = true; }, 260);
     }
     document.getElementById('btn-act-pay').addEventListener('click', (e) => { if (!isHumanClick(e)) return; closeActSheet(); runActivation(); });
+    // a fresh wallet session with a fresh signature; when it connects, the sheet asks for the payment again
+    document.getElementById('btn-act-recon').addEventListener('click', async (e) => {
+      if (!isHumanClick(e)) return;
+      closeActSheet();
+      try { if (tonConnectUI && tonConnectUI.connected) await tonConnectUI.disconnect(); } catch (err) {}
+      await prepareProof(true);
+      userClickedConnect = true;
+      try { await tonConnectUI.openModal(); } catch (err) {}
+    });
     document.getElementById('btn-act-later').addEventListener('click', closeActSheet);
     document.getElementById('btn-close-act').addEventListener('click', closeActSheet);
     document.getElementById('act-sheet').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeActSheet(); });
