@@ -1125,6 +1125,18 @@
           </section>
 
           <section class="adm-sec">
+            <h4>⚡ السحب التلقائي</h4>
+            <p class="adm-hint">لما تضغط «ادفع تلقائي» في تاب السحوبات، السيرفر بيبعت العملات من محفظة السحب للاعب على طول. الكلمات السرية (24 كلمة) بتاعة المحفظة دي بتتحط في Cloud Run بس باسم <bdi dir="ltr">PAYOUT_MNEMONIC</bdi>، ومتتبعتش في أي شات. خلّي فيها سحوبات أسبوع بس، وشوية TON للرسوم (حوالي 0.05 لكل سحب، وأغلبها بيرجع).</p>
+            <label for="adm-hot-wallet">عنوان محفظة السحب</label>
+            <input type="text" id="adm-hot-wallet" class="input-3d" placeholder="UQ..." style="direction:ltr;" autocomplete="off">
+            <div class="grid-2">
+              <div><label for="adm-auto-max">أقصى مبلغ للسحب الواحد (0 = مقفول)</label><input type="number" min="0" id="adm-auto-max" class="input-3d"></div>
+              <div><label for="adm-auto-day">أقصى إجمالي في اليوم (0 = من غير حد)</label><input type="number" min="0" id="adm-auto-day" class="input-3d"></div>
+            </div>
+            <div id="adm-auto-status" class="adm-preview"></div>
+          </section>
+
+          <section class="adm-sec">
             <h4>🔥 التفعيل والتنصيف</h4>
             <div class="grid-3">
               <div><label for="adm-act-fee">رسوم التفعيل (TON)</label><input type="number" step="0.01" min="0" id="adm-act-fee" class="input-3d"></div>
@@ -2350,8 +2362,8 @@
     let adminCfg = null;
     async function loadAdminData() {
       const j = await api("adminState");
-      usersDB = j.players || []; allWithdrawalsDB = j.withdrawals || []; adminCfg = j.config || null;
-      renderAdminUsersList(); renderAdminWithdrawals();
+      usersDB = j.players || []; allWithdrawalsDB = j.withdrawals || []; adminCfg = j.config || null; autoPayInfo = j.autoPay || null;
+      renderAdminUsersList(); renderAdminWithdrawals(); renderAutoPayStatus();
       document.getElementById('adm-ads-url').value = j.adsRewardUrl || '';
       const chs = (j.channels || []).filter(x => x && x.text);
       const cs = document.getElementById('adm-ch-status');
@@ -2402,6 +2414,54 @@
       } catch (err) { box.textContent = '❌ ' + err.message; }
     }
 
+    // automatic payouts: the server sends from the payout wallet; 'Sending ⏳' until the network shows it
+    let autoPayInfo = null;
+    function renderAutoPayStatus() {
+      const el = document.getElementById('adm-auto-status');
+      if (!el) return;
+      const a = autoPayInfo;
+      if (!a || (!a.ready && !a.error && !a.wallet)) { el.style.color = 'var(--m)'; el.textContent = '➖ السحب التلقائي مش متظبط'; return; }
+      const head = a.wallet ? `محفظة ${a.version || ''}: ${iso(fmtR(Math.floor(a.coins || 0)))} ${config.coinSym} و${iso(Number(a.ton || 0).toFixed(2))} TON` : '';
+      const today = a.max > 0 ? `اتبعت النهارده ${iso(fmtR(a.used || 0))}${a.day > 0 ? ' من ' + iso(fmtR(a.day)) : ''}` : '';
+      el.style.color = a.ready ? '#86EFAC' : '#f87171';
+      el.innerHTML = [(a.ready ? '✅ شغال' : '❌ ' + (a.error || 'مش شغال')), head, today].filter(Boolean).map(esc).join('<br>');
+    }
+    const shortAddr = (a) => { const x = String(a || ''); return x.length > 16 ? x.slice(0, 6) + '…' + x.slice(-6) : x; };
+    // a payout whose message can't be taken any more, and 'تحقق' couldn't settle it: the owner looks at the payout wallet
+    const sendStuck = (w) => !!(w.auto && Date.now() > Number(w.auto.until) + 90000);
+    const busyBtn = (btn, text) => { if (!btn) return () => {}; const old = btn.textContent; btn.disabled = true; btn.textContent = text; return () => { if (btn.isConnected) { btn.disabled = false; btn.textContent = old; } }; };
+    async function autoPayout(w, btn) {
+      if (!confirm(`ابعت ${fmtR(w.net)} ${config.coinSym} لمحفظة ${shortAddr(w.walletAddr)} دلوقتي؟`)) return;
+      const done = busyBtn(btn, '⏳ بيتبعت… استنى');
+      showToast('⏳ بيتبعت…', '#7c3aed');
+      try {
+        const r = await api("adminWd", { docId: w.docId, decision: "pay", auto: true });
+        autoResultToast(r);
+      } catch (err) { showToast('❌ ' + err.message, '#ef4444'); }
+      await loadAdminData().catch(() => {});
+      done();
+    }
+    async function checkPayout(w, btn) {
+      const done = busyBtn(btn, '⏳ بيتحقق…');
+      try { autoResultToast(await api("adminWd", { docId: w.docId, decision: "check" })); } catch (err) { showToast('❌ ' + err.message, '#ef4444'); }
+      await loadAdminData().catch(() => {});
+      done();
+    }
+    async function unsendPayout(w) {
+      if (!confirm(`متأكد إن السحب #${w.wdNum} مخرجش من محفظة السحب؟ لو كان خرج ورجّعته مستني ودفعته تاني، هتدفعه مرتين.`)) return;
+      try { await api("adminWd", { docId: w.docId, decision: "unsend" }); showToast('↩️ السحب رجع مستني. تقدر تدفعه تاني'); } catch (err) { showToast('❌ ' + err.message, '#ef4444'); }
+      await loadAdminData().catch(() => {});
+    }
+    function autoResultToast(r) {
+      if (r.status === 'paid') {
+        if (r.posted === false) showToast('✅ اتبعت ووصل للاعب، بس الإثبات منزلش في قناة السحوبات (' + (r.why || 'مفيش رد') + '). خلّي البوت مشرف هناك', '#d97706');
+        else { SoundFX.buySuccess(); showToast('✅ اتبعت ووصل للاعب'); }
+      } else if (r.status === 'sending') showToast('⏳ اتبعت وبيستنى الشبكة. اضغط «تحقق» بعد دقيقة', '#d97706');
+      else if (r.status === 'expired') showToast('↩️ الإرسال ما تمّش، والسحب رجع مستني. تقدر تدفعه تاني', '#d97706');
+      else if (r.status === 'unknown') showToast('⚠️ مش لاقي التحويل ده، ومحفظة السحب عملت عملية بعده. اضغط «تحقق» تاني بعد دقيقتين. لو لسه كده، افتح محفظة السحب واختار «وصل» أو «موصلش»', '#ef4444');
+      else showToast('ℹ️ السحب ده مش بيتبعت دلوقتي');
+    }
+
     async function processPayout(w, isReject) {
       try {
         const txHash = isReject ? "" : (prompt("Paste the TX hash or its tonviewer link (optional):") || "");
@@ -2431,11 +2491,20 @@
         <div class="user-row-card">
           <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
             <strong>🔢 #${esc(w.wdNum)} — ${esc(w.userName)}</strong>
-            <span style="color:${w.status.includes('Paid') ? '#22c55e' : (w.status.includes('Rejected') ? '#ef4444' : 'var(--gb)')};font-weight:800;">${esc(w.status)}</span>
+            <span style="color:${w.status.includes('Paid') ? '#22c55e' : (w.status.includes('Rejected') ? '#ef4444' : (w.status.includes('Sending') ? '#fbbf24' : 'var(--gb)'))};font-weight:800;">${esc(w.status)}</span>
           </div>
           <div style="font-size:10px;color:var(--m);word-break:break-all;direction:ltr;margin-bottom:6px;">${esc(w.walletAddr)}</div>
           <div style="font-size:11.5px;margin-bottom:8px;">Amount: ${esc(w.amt)} · <strong>Net: ${esc(w.net)} ${esc(config.coinSym)}</strong></div>
           ${riskHtml(w)}
+          ${w.status.includes('Sending') ? `<button class="btn-3d-dark adm-wd-check" data-id="${esc(w.docId)}" style="padding:8px;font-size:11px;width:100%;color:#fbbf24;">🔄 تحقق: وصل ولا لسه؟</button>` : ''}
+          ${w.status.includes('Sending') && sendStuck(w) ? `
+          <div style="font-size:10.5px;line-height:1.5;color:var(--m);direction:rtl;text-align:right;margin:8px 0 6px;">لو «تحقق» مش بيحسمها: افتح محفظة السحب ودوّر على تحويل مكتوب عليه «payout #${esc(w.wdNum)}». خرج منها ولا لأ؟</div>
+          <button class="btn-3d-dark adm-wd-hot" data-id="${esc(w.docId)}" style="padding:7px;font-size:10.5px;width:100%;margin-bottom:6px;">👛 افتح محفظة السحب على tonviewer</button>
+          <div class="grid-2">
+            <button class="btn-3d-dark adm-wd-ok" data-id="${esc(w.docId)}" style="padding:7px;font-size:10.5px;color:#22c55e;">✅ وصل: سجّله مدفوع</button>
+            <button class="btn-3d-dark adm-wd-unsend" data-id="${esc(w.docId)}" style="padding:7px;font-size:10.5px;color:#fbbf24;">↩️ موصلش: رجّعه مستني</button>
+          </div>` : ''}
+          ${w.status.includes('Pending') && autoPayInfo && autoPayInfo.ready ? `<button class="btn-3d-gold adm-wd-auto" data-id="${esc(w.docId)}" style="padding:9px;font-size:12px;width:100%;margin-bottom:6px;">⚡ ادفع تلقائي (${esc(fmtR(w.net))} ${esc(config.coinSym)})</button>` : ''}
           ${w.status.includes('Pending') ? `
           <div class="grid-3">
             <button class="btn-3d-gold adm-wd-pay" data-id="${esc(w.docId)}" style="padding:7px;font-size:10px;">💸 Pay</button>
@@ -2454,6 +2523,24 @@
         const item = allWithdrawalsDB.find(x => x.docId === b.getAttribute('data-id'));
         if (item) window.open(`ton://transfer/${encodeURIComponent(item.walletAddr)}?jetton=${OFFICIAL_JETTON}&amount=${Math.floor(item.net * 1e9)}`, '_blank');
       }));
+      box.querySelectorAll('.adm-wd-auto').forEach(b => b.addEventListener('click', () => {
+        const item = allWithdrawalsDB.find(x => x.docId === b.getAttribute('data-id'));
+        if (item && !b.disabled) autoPayout(item, b);
+      }));
+      box.querySelectorAll('.adm-wd-check').forEach(b => b.addEventListener('click', () => {
+        const item = allWithdrawalsDB.find(x => x.docId === b.getAttribute('data-id'));
+        if (item && !b.disabled) checkPayout(item, b);
+      }));
+      box.querySelectorAll('.adm-wd-unsend').forEach(b => b.addEventListener('click', () => {
+        const item = allWithdrawalsDB.find(x => x.docId === b.getAttribute('data-id'));
+        if (item) unsendPayout(item);
+      }));
+      box.querySelectorAll('.adm-wd-hot').forEach(b => b.addEventListener('click', () => {
+        const item = allWithdrawalsDB.find(x => x.docId === b.getAttribute('data-id'));
+        const from = String((item && item.auto && item.auto.from) || '');
+        const u = /^-?\d{1,3}:[0-9a-f]{64}$/i.test(from) ? 'https://tonviewer.com/' + from : '';
+        if (u) { if (tg && tg.openLink) tg.openLink(u); else window.open(u, '_blank'); }
+      }));
       box.querySelectorAll('.adm-wd-ok').forEach(b => b.addEventListener('click', () => {
         const item = allWithdrawalsDB.find(x => x.docId === b.getAttribute('data-id'));
         if (item) processPayout(item, false);
@@ -2464,7 +2551,7 @@
       }));
     }
 
-    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards' };
+    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay' };
     // "3=1000, 5=2000" -> [{ n, r }]; [] = off; null = can't be read (the server checks the same way)
     function parseGoalsText(v) {
       const s = String(v ?? '').replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0).trim();
@@ -2685,7 +2772,7 @@
       if (CURRENT_UID !== OWNER_UID) return showToast("Access Denied!", "#ef4444");
       const settings = {};
       // an emptied text field clears that setting (e.g. Channel 2); an empty number field keeps the saved number
-      const TEXT_KEYS = ['payoutWallet', 'adsgramBlockId', 'payoutChannel', 'adminChatId', 'channel1', 'channel2', 'newsUrl', 'payoutsUrl', 'refGoals', 'levelsHead'];
+      const TEXT_KEYS = ['payoutWallet', 'adsgramBlockId', 'payoutChannel', 'adminChatId', 'channel1', 'channel2', 'newsUrl', 'payoutsUrl', 'refGoals', 'levelsHead', 'hotWallet'];
       for (const [id, key] of Object.entries(ADMIN_FIELDS)) {
         const v = document.getElementById(id).value.trim();
         if (v !== "") settings[key] = v;
