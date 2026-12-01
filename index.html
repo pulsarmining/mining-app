@@ -402,6 +402,16 @@
     .collect-btn.act .cb-frame{background:linear-gradient(180deg,#FEF3C7,#FBBF24 35%,#F97316 70%,#B45309)}
     .collect-btn.act .cb-in{background:linear-gradient(180deg,#F59E0B 0%,#D97706 45%,#B45309 80%,#92400E 100%);font-size:14px;letter-spacing:.06em}
     .collect-btn.busy{opacity:.75;pointer-events:none}
+    /* activation sheet: same amber as the activation button on the home page */
+    .act-ico{color:#FCD34D;background:rgba(245,158,11,.16);border-color:rgba(251,191,36,.4)}
+    .act-wallet{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:14px;font-size:13.5px;font-weight:600;line-height:1.35;color:#A7F3D0;background:rgba(16,185,129,.1);border:1px solid rgba(52,211,153,.3)}
+    .act-wallet.warn{color:#FDE68A;background:rgba(245,158,11,.1);border-color:rgba(251,191,36,.3)}
+    .act-txt{margin:0 2px 16px;font-size:14px;line-height:1.55;color:#CBD5F5}
+    .act-pay{width:100%;height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(254,243,199,.55);border-radius:16px;color:#fff;font:700 15.5px/1 var(--display);letter-spacing:.04em;text-shadow:0 1px 2px rgba(0,0,0,.35);
+      background:linear-gradient(180deg,#F59E0B 0%,#D97706 45%,#B45309 80%,#92400E 100%);box-shadow:0 8px 22px rgba(245,158,11,.32),inset 0 1px 0 rgba(255,255,255,.3)}
+    .act-pay:active{transform:scale(.98)}
+    .act-pay:focus-visible,.act-later:focus-visible{outline:2px solid #FCD34D;outline-offset:3px}
+    .link-btn.act-later{margin-top:6px;padding:10px 0}
     .collect-btn.ended{opacity:.55;filter:none;animation:none}
     .halving-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--m);font-variant-numeric:tabular-nums}
     .halving-row #halving-txt{flex:none;white-space:nowrap}
@@ -1255,6 +1265,18 @@
     </div>
   </div>
 
+  <!-- after the wallet connects, a new player is asked for the one-time activation right away -->
+  <div class="sheet-back" id="act-sheet" hidden>
+    <div class="sheet act-sheet" role="dialog" aria-modal="true" aria-labelledby="act-title">
+      <div class="sheet-grip"></div>
+      <div class="sheet-head"><h3 id="act-title"><span class="sh-ico act-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg></span><span data-i18n="act_btn">Activate mining</span></h3><button type="button" class="sheet-x" id="btn-close-act" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p class="act-wallet" id="act-sheet-wallet"></p>
+      <p class="act-txt" id="act-sheet-txt"></p>
+      <button type="button" class="act-pay" id="btn-act-pay"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg><span id="act-pay-lbl"></span></button>
+      <button type="button" class="link-btn act-later" id="btn-act-later" data-i18n="act_later">Later</button>
+    </div>
+  </div>
+
   <nav class="bottom-nav-3d" aria-label="Main">
     <button type="button" class="nav-item active" data-tab="mine"><svg class="ni" viewBox="0 0 32 32" aria-hidden="true"><path d="M7.5 26.5L19 15" stroke="url(#pg-handle)" stroke-width="3.4" stroke-linecap="round"/><path d="M9.5 9.2C14.6 4.6 22.6 4.4 28 8.6l-2.8 3C21.2 8.9 16 9 12.4 11.8z" fill="url(#pg-c1)" stroke="#ECFEFF" stroke-width=".9" stroke-linejoin="round"/><rect x="16.3" y="9.6" width="5" height="5" rx="1.2" transform="rotate(45 18.8 12.1)" fill="#7C3AED" stroke="#EDE9FE" stroke-width=".8"/><path d="M24.5 17.5l3 3-3 6.5-3-6.5z" fill="url(#pg-c1)" stroke="#ECFEFF" stroke-width=".8" stroke-linejoin="round"/></svg><span data-i18n="nav_mine">Mine</span></button>
     <button type="button" class="nav-item" data-tab="tasks"><svg class="ni" viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="6" width="20" height="23" rx="4" fill="url(#pg-v1)" stroke="#EDE9FE" stroke-width="1"/><rect x="11" y="3.5" width="10" height="5" rx="2" fill="url(#pg-c1)" stroke="#ECFEFF" stroke-width=".8"/><path d="M10.5 17l4 4L22 12.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 25h11" stroke="#C4B5FD" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></svg><span data-i18n="nav_tasks">Tasks</span></button>
@@ -1359,7 +1381,7 @@
       en: {
         mining_rate:"Mining rate", per_day:"/day", pilot_rank:"Rank", price_lbl:"Price", contract_lbl:"Official contract", daily_badge:"Daily", settings_title:"Settings", language_lbl:"Language", sound_lbl:"Sound effects", current_rank:"Wallet level", claimed_in_app:"Claimed in the app",
         streak_txt:"24h shift", streak_sub:"Collect every 24h to keep mining", turbo_btn:"Turbo ×2", turbo_sub:"Watch an ad",
-        collect_btn:"Collect 24h mining", act_btn:"Activate mining", act_note:"One-time fee from your TON wallet · after that, collecting is free", act_connect:"Connect your TON wallet to activate mining", act_wait:"Payment sent · waiting for the network…", act_checking:"Confirming payment…", act_slow:"Not confirmed yet · tap again in a minute", act_done:"Mining activated!", act_cancel:"Payment cancelled", mining_ended:"Mining has ended", st_ended:"Ended", halving_next:"Next halving in", bounty_title:"Creator bounty", bounty_desc:"Post about us in your channel or make a video with your invite link. After review, you get paid.", bounty_r1:"Your invite link must be in the post or video", bounty_r2:"Public posts only · no bought views", bounty_r3:"Bigger reach and better videos earn more", bounty_post:"Channel post", bounty_video:"Video", bounty_note_ph:"Channel name · subscribers (optional)", bounty_copy_ref:"Copy invite link", bounty_send:"Send for review", bounty_sent:"Sent! We will review it soon", bounty_bad_url:"Paste the full link (https://…)", bounty_review:"Under review", bounty_no:"Not approved", bounty_mine:"Your links", bounty_copied:"Invite link copied", buy_btn:"Buy", levels_btn:"Levels 1–100",
+        collect_btn:"Collect 24h mining", act_btn:"Activate mining", act_note:"One-time fee from your TON wallet · after that, collecting is free", act_connect:"Connect your TON wallet to activate mining", act_wait:"Payment sent · waiting for the network…", act_checking:"Confirming payment…", act_slow:"Not confirmed yet · tap again in a minute", act_done:"Mining activated!", act_cancel:"Payment cancelled", wallet_connected:"Wallet connected", act_sheet_txt:"Last step: a one-time fee of {fee} from your wallet turns on your reactor. After that, collecting is free.", act_pay:"Pay {fee}", act_later:"Later", share_text:"Mine {coin} with me on PULSAR 🚀", mining_ended:"Mining has ended", st_ended:"Ended", halving_next:"Next halving in", bounty_title:"Creator bounty", bounty_desc:"Post about us in your channel or make a video with your invite link. After review, you get paid.", bounty_r1:"Your invite link must be in the post or video", bounty_r2:"Public posts only · no bought views", bounty_r3:"Bigger reach and better videos earn more", bounty_post:"Channel post", bounty_video:"Video", bounty_note_ph:"Channel name · subscribers (optional)", bounty_copy_ref:"Copy invite link", bounty_send:"Send for review", bounty_sent:"Sent! We will review it soon", bounty_bad_url:"Paste the full link (https://…)", bounty_review:"Under review", bounty_no:"Not approved", bounty_mine:"Your links", bounty_copied:"Invite link copied", buy_btn:"Buy", levels_btn:"Levels 1–100",
         watch_ads_title:"Watch video ads", ads_today:"Watched today", watch_ad_btn:"Watch",
         ch_news:"Official channel", ch_chat:"Community chat", ch_pay:"Payout proofs", ch_other:"Telegram channel",
         open_ch:"Join", open_grp:"Join", verify_btn:"Check",
@@ -1383,7 +1405,7 @@
       ar: {
         mining_rate:"سرعة التعدين", per_day:"يوميًا", pilot_rank:"الرتبة", price_lbl:"السعر", contract_lbl:"العقد الرسمي", daily_badge:"يومي", settings_title:"الإعدادات", language_lbl:"اللغة", sound_lbl:"المؤثرات الصوتية", current_rank:"مستوى المحفظة", claimed_in_app:"رصيدك في التطبيق",
         streak_txt:"دورة 24 ساعة", streak_sub:"اجمع كل 24 ساعة ليستمر التعدين", turbo_btn:"تيربو ×2", turbo_sub:"شاهد إعلانًا",
-        collect_btn:"اجمع تعدين 24 ساعة", act_btn:"فعّل التعدين", act_note:"رسوم لمرة واحدة من محفظة TON · بعدها التجميع مجاني", act_connect:"اربط محفظة TON لتفعيل التعدين", act_wait:"تم إرسال الدفع · في انتظار الشبكة…", act_checking:"جاري تأكيد الدفع…", act_slow:"لم يتأكد بعد · اضغط مرة أخرى بعد دقيقة", act_done:"تم تفعيل التعدين!", act_cancel:"تم إلغاء الدفع", mining_ended:"انتهى التعدين", st_ended:"انتهى", halving_next:"التنصيف القادم بعد", bounty_title:"مكافأة صُنّاع المحتوى", bounty_desc:"انشر عن البوت في قناتك أو اصنع فيديو فيه رابط دعوتك، وبعد المراجعة تحصل على مكافأتك.", bounty_r1:"يجب أن يحتوي المنشور أو الفيديو على رابط دعوتك", bounty_r2:"منشورات عامة فقط · بدون مشاهدات مشتراة", bounty_r3:"كلما زاد الوصول وجودة الفيديو زادت المكافأة", bounty_post:"منشور في قناة", bounty_video:"فيديو", bounty_note_ph:"اسم القناة · عدد المشتركين (اختياري)", bounty_copy_ref:"نسخ رابط الدعوة", bounty_send:"إرسال للمراجعة", bounty_sent:"تم الإرسال! ستتم المراجعة قريبًا", bounty_bad_url:"الصق الرابط كاملًا (https://…)", bounty_review:"قيد المراجعة", bounty_no:"لم تتم الموافقة", bounty_mine:"روابطك", bounty_copied:"تم نسخ رابط الدعوة", buy_btn:"شراء", levels_btn:"المستويات",
+        collect_btn:"اجمع تعدين 24 ساعة", act_btn:"فعّل التعدين", act_note:"رسوم لمرة واحدة من محفظة TON · بعدها التجميع مجاني", act_connect:"اربط محفظة TON لتفعيل التعدين", act_wait:"تم إرسال الدفع · في انتظار الشبكة…", act_checking:"جاري تأكيد الدفع…", act_slow:"لم يتأكد بعد · اضغط مرة أخرى بعد دقيقة", act_done:"تم تفعيل التعدين!", act_cancel:"تم إلغاء الدفع", wallet_connected:"تم ربط المحفظة", act_sheet_txt:"آخر خطوة: رسوم لمرة واحدة {fee} من محفظتك لتشغيل المفاعل، وبعدها التجميع مجاني.", act_pay:"ادفع {fee}", act_later:"لاحقًا", share_text:"عدِّن {coin} معي في PULSAR 🚀", mining_ended:"انتهى التعدين", st_ended:"انتهى", halving_next:"التنصيف القادم بعد", bounty_title:"مكافأة صُنّاع المحتوى", bounty_desc:"انشر عن البوت في قناتك أو اصنع فيديو فيه رابط دعوتك، وبعد المراجعة تحصل على مكافأتك.", bounty_r1:"يجب أن يحتوي المنشور أو الفيديو على رابط دعوتك", bounty_r2:"منشورات عامة فقط · بدون مشاهدات مشتراة", bounty_r3:"كلما زاد الوصول وجودة الفيديو زادت المكافأة", bounty_post:"منشور في قناة", bounty_video:"فيديو", bounty_note_ph:"اسم القناة · عدد المشتركين (اختياري)", bounty_copy_ref:"نسخ رابط الدعوة", bounty_send:"إرسال للمراجعة", bounty_sent:"تم الإرسال! ستتم المراجعة قريبًا", bounty_bad_url:"الصق الرابط كاملًا (https://…)", bounty_review:"قيد المراجعة", bounty_no:"لم تتم الموافقة", bounty_mine:"روابطك", bounty_copied:"تم نسخ رابط الدعوة", buy_btn:"شراء", levels_btn:"المستويات",
         watch_ads_title:"شاهد إعلانات الفيديو", ads_today:"شاهدت اليوم", watch_ad_btn:"شاهد",
         ch_news:"القناة الرسمية", ch_chat:"جروب الشات", ch_pay:"قناة إثباتات السحب", ch_other:"قناة تيليجرام",
         open_ch:"انضم", open_grp:"انضم", verify_btn:"تحقّق",
@@ -1407,7 +1429,7 @@
       ru: {
         mining_rate:"Скорость", per_day:"/день", pilot_rank:"Ранг", price_lbl:"Цена", contract_lbl:"Контракт", daily_badge:"Бонус", settings_title:"Настройки", language_lbl:"Язык", sound_lbl:"Звуки", current_rank:"Уровень кошелька", claimed_in_app:"Собрано в приложении",
         streak_txt:"Смена 24ч", streak_sub:"Собирайте каждые 24ч, чтобы майнинг шёл", turbo_btn:"Турбо ×2", turbo_sub:"Смотреть рекламу",
-        collect_btn:"Собрать за 24ч", act_btn:"Активировать", act_note:"Разовый платёж из TON-кошелька · дальше сбор бесплатно", act_connect:"Подключите TON-кошелёк для активации", act_wait:"Платёж отправлен · ждём сеть…", act_checking:"Проверяем платёж…", act_slow:"Пока не подтверждено · нажмите снова через минуту", act_done:"Майнинг активирован!", act_cancel:"Платёж отменён", mining_ended:"Майнинг завершён", st_ended:"Завершён", halving_next:"Халвинг через", bounty_title:"Бонус для авторов", bounty_desc:"Опубликуйте пост о боте в своём канале или снимите видео с вашей ссылкой-приглашением. После проверки получите награду.", bounty_r1:"В посте или видео должна быть ваша ссылка-приглашение", bounty_r2:"Только публичные посты · без накрутки просмотров", bounty_r3:"Больше охват и лучше видео — выше награда", bounty_post:"Пост в канале", bounty_video:"Видео", bounty_note_ph:"Канал · подписчики (необязательно)", bounty_copy_ref:"Копировать ссылку", bounty_send:"Отправить на проверку", bounty_sent:"Отправлено! Скоро проверим", bounty_bad_url:"Вставьте полную ссылку (https://…)", bounty_review:"На проверке", bounty_no:"Не одобрено", bounty_mine:"Ваши ссылки", bounty_copied:"Ссылка скопирована", buy_btn:"Купить", levels_btn:"Уровни 1–100",
+        collect_btn:"Собрать за 24ч", act_btn:"Активировать", act_note:"Разовый платёж из TON-кошелька · дальше сбор бесплатно", act_connect:"Подключите TON-кошелёк для активации", act_wait:"Платёж отправлен · ждём сеть…", act_checking:"Проверяем платёж…", act_slow:"Пока не подтверждено · нажмите снова через минуту", act_done:"Майнинг активирован!", act_cancel:"Платёж отменён", wallet_connected:"Кошелёк подключён", act_sheet_txt:"Последний шаг: разовый платёж {fee} из вашего кошелька запускает реактор. Дальше сбор бесплатный.", act_pay:"Оплатить {fee}", act_later:"Позже", share_text:"Добывай {coin} вместе со мной в PULSAR 🚀", mining_ended:"Майнинг завершён", st_ended:"Завершён", halving_next:"Халвинг через", bounty_title:"Бонус для авторов", bounty_desc:"Опубликуйте пост о боте в своём канале или снимите видео с вашей ссылкой-приглашением. После проверки получите награду.", bounty_r1:"В посте или видео должна быть ваша ссылка-приглашение", bounty_r2:"Только публичные посты · без накрутки просмотров", bounty_r3:"Больше охват и лучше видео — выше награда", bounty_post:"Пост в канале", bounty_video:"Видео", bounty_note_ph:"Канал · подписчики (необязательно)", bounty_copy_ref:"Копировать ссылку", bounty_send:"Отправить на проверку", bounty_sent:"Отправлено! Скоро проверим", bounty_bad_url:"Вставьте полную ссылку (https://…)", bounty_review:"На проверке", bounty_no:"Не одобрено", bounty_mine:"Ваши ссылки", bounty_copied:"Ссылка скопирована", buy_btn:"Купить", levels_btn:"Уровни 1–100",
         watch_ads_title:"Видеореклама", ads_today:"Просмотрено сегодня", watch_ad_btn:"Смотреть",
         ch_news:"Официальный канал", ch_chat:"Чат сообщества", ch_pay:"Подтверждения выплат", ch_other:"Канал в Telegram",
         open_ch:"Вступить", open_grp:"Вступить", verify_btn:"Проверить",
@@ -1807,9 +1829,12 @@
             lsSet('pl_wsync', String(Date.now()));
             await refreshState();
             if (announce) {
-              if (r.proven) { SoundFX.buySuccess(); showToast("✅ " + trx('wallet_verified'), "#22c55e"); }
-              else if (unverified) showToast(trx('verify_failed'), "#d97706");
-              else { SoundFX.buySuccess(); showToast("👛 Wallet Connected!"); }
+              const kind = r.proven ? 'verified' : unverified ? 'unverified' : 'connected';
+              // a new player: paying the activation is the next step, so it's asked right away
+              if (needsActivation && Number(config.activationFee) > 0) { SoundFX.buySuccess(); openActSheet(kind); }
+              else if (kind === 'verified') { SoundFX.buySuccess(); showToast("✅ " + trx('wallet_verified'), "#22c55e"); }
+              else if (kind === 'unverified') showToast(trx('verify_failed'), "#d97706");
+              else { SoundFX.buySuccess(); showToast("👛 " + trx('wallet_connected')); }
             }
           } catch (err) { if (announce) showToast("❌ " + err.message, "#ef4444"); }
         });
@@ -2193,6 +2218,27 @@
       } catch (err) { SoundFX.error(); showToast("❌ " + err.message, "#ef4444"); }
       finally { isActivating = false; setActBusy(false); applyMiningState(); }
     }
+    // the wallet just connected and mining isn't active yet: the activation sheet asks for the one-time fee
+    function openActSheet(kind) {
+      const sh = document.getElementById('act-sheet'), w = document.getElementById('act-sheet-wallet');
+      const amt = iso(fmtR(Number(config.activationFee) || 0) + ' TON');
+      w.className = 'act-wallet' + (kind === 'unverified' ? ' warn' : '');
+      w.textContent = kind === 'verified' ? '✅ ' + trx('wallet_verified') : kind === 'unverified' ? '⚠️ ' + trx('verify_failed') : '👛 ' + trx('wallet_connected');
+      document.getElementById('act-sheet-txt').textContent = trx('act_sheet_txt').replace('{fee}', amt);
+      document.getElementById('act-pay-lbl').textContent = trx('act_pay').replace('{fee}', amt);
+      clearTimeout(showToast._t); document.getElementById('toast').style.display = 'none'; // "connect your wallet first" is done
+      sh.hidden = false; requestAnimationFrame(() => sh.classList.add('open'));
+      setTimeout(() => { try { document.getElementById('btn-act-pay').focus({ preventScroll: true }); } catch (e) {} }, 300);
+    }
+    function closeActSheet() {
+      const sh = document.getElementById('act-sheet');
+      if (sh.hidden) return;
+      sh.classList.remove('open'); setTimeout(() => { sh.hidden = true; }, 260);
+    }
+    document.getElementById('btn-act-pay').addEventListener('click', (e) => { if (!isHumanClick(e)) return; closeActSheet(); runActivation(); });
+    document.getElementById('btn-act-later').addEventListener('click', closeActSheet);
+    document.getElementById('btn-close-act').addEventListener('click', closeActSheet);
+    document.getElementById('act-sheet').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeActSheet(); });
     // reopened the app right after paying: finish the activation by itself
     function resumeActivation() {
       if (actResumeTried || !needsActivation || isActivating) return;
@@ -2800,7 +2846,13 @@
       document.querySelectorAll('.bk-opt').forEach(x => { const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
       document.getElementById('bounty-url').placeholder = bountyKind === 'video' ? 'https://youtube.com/watch?v=…' : 'https://t.me/yourchannel/123';
     }));
-    document.getElementById('btn-share-ref').addEventListener('click', () => window.open(`https://t.me/share/url?url=${encodeURIComponent(document.getElementById('ref-link-box').value)}`, '_blank'));
+    // Telegram's own share list, in the same account (window.open could go through the browser and land in another account)
+    document.getElementById('btn-share-ref').addEventListener('click', () => {
+      const sym = currentLang === 'ar' ? iso(config.coinSym) : config.coinSym;
+      const u = `https://t.me/share/url?url=${encodeURIComponent(document.getElementById('ref-link-box').value)}&text=${encodeURIComponent(trx('share_text').replace('{coin}', sym))}`;
+      if (tg && tg.openTelegramLink) { try { tg.openTelegramLink(u); return; } catch (e) {} }
+      window.open(u, '_blank');
+    });
     document.querySelectorAll('.nav-item').forEach(i => i.addEventListener('click', () => switchTab(i.getAttribute('data-tab'))));
     document.getElementById('btn-close-admin').addEventListener('click', () => switchTab('mine'));
 
