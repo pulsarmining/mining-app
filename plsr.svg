@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B6BFF"/><stop offset=".5" stop-color="#5B21B6"/><stop offset="1" stop-color="#1E1B4B"/></linearGradient>
+  <linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4DCFF"/></linearGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#A5F3FC"/><stop offset=".65" stop-color="#22D3EE" stop-opacity=".45"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#0B0620" flood-opacity=".6"/></filter>
+  <radialGradient id="sheen" cx="30%" cy="22%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="256" cy="256" r="256" fill="url(#bg)"/>
+<circle cx="256" cy="256" r="256" fill="url(#sheen)"/>
+<circle cx="256" cy="256" r="234" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="3"/>
+<g transform="translate(-12 -6)">
+  <path fill="url(#pf)" fill-rule="evenodd" filter="url(#sh)" d="M176 124 H264 A100 100 0 0 1 264 324 H224 V380 Q224 396 208 396 H176 Q160 396 160 380 V140 Q160 124 176 124 Z M310 224 A42 42 0 1 0 226 224 A42 42 0 1 0 310 224 Z"/>
+  <circle cx="268" cy="224" r="40" fill="url(#glow)"/>
+  <circle cx="268" cy="224" r="14" fill="#fff"/>
+</g>
+</svg>
