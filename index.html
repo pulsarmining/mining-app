@@ -944,7 +944,7 @@
       </div>
 
       <div class="card-3d wd-card">
-        <div class="pn-head"><h4 class="wd-title"><span data-i18n="withdraw_title">Withdraw</span><span class="coin-sym">$VIKING</span></h4></div>
+        <div class="pn-head"><h4 class="wd-title"><span data-i18n="withdraw_title">Withdraw</span><span class="coin-sym">$PLSR</span></h4></div>
         <div class="amt-field">
           <input type="number" id="wd-input-amt" class="input-3d" value="5000" min="5000" step="500" inputmode="numeric" aria-label="Amount to withdraw">
           <button type="button" class="pill ghost" id="btn-wd-max" data-i18n="max_btn">Max</button>
@@ -1263,7 +1263,7 @@
     const tgUser = resolvedUser;
     const CURRENT_UID = String(tgUser.id);
     if (!tg || !tg.initData) { document.body.innerHTML = '<div style="padding:40px 20px;text-align:center;color:#fff">Please open this app from Telegram.</div>'; throw new Error("Open from Telegram"); }
-    const OFFICIAL_JETTON = "EQBah244kAnjZEDX9HOIit4BX3UoGFmvp-y013x-14U3PLpg";
+    const OFFICIAL_JETTON = "EQCj1cQKOFUiJXk2NRPiDKkpQbGLSfczyI2DmChtOyNlP7OL";
 
     if (localStorage.getItem('vk_banned_' + CURRENT_UID) === '1') {
       document.getElementById('boot-loader').style.display = 'none';
@@ -1412,14 +1412,14 @@
     }
 
     const defaultConfig = {
-      brandTitle: "PULSAR", coinSym: "$VIKING",
+      brandTitle: "PULSAR", coinSym: "$PLSR",
       lvl1PerDay: 300,
       adReward: 30, maxAdsPerDay: 10, taskReward: 250,
       refClaimPercent: 10, refMinHold: 200, refActBonus: 1000,
       minWithdraw: 5000, holdPercentReq: 25, withdrawFeePercent: 5,
       payoutWallet: "", adsgramBlockId: "", botToken: "", payoutChannel: "",
       adminChatId: "",
-      buySwapUrl: "https://app.ston.fi/swap?chartVisible=false&tt=EQBah244kAnjZEDX9HOIit4BX3UoGFmvp-y013x-14U3PLpg&ft=GRAM",
+      buySwapUrl: "https://app.ston.fi/swap?chartVisible=false&tt=EQCj1cQKOFUiJXk2NRPiDKkpQbGLSfczyI2DmChtOyNlP7OL&ft=GRAM",
       channel1: "", channel2: "", botUsername: ""
     };
     let config = Object.assign({}, defaultConfig);
@@ -2685,7 +2685,7 @@
     (async function loadPrice() {
       const el = document.getElementById('token-price'), card = document.getElementById('token-card');
       const show = (v) => { card.classList.remove('no-price'); el.innerText = '$' + (v >= 1 ? v.toFixed(2) : v >= 0.01 ? v.toFixed(4) : Number(v.toPrecision(3)).toString()); };
-      try { const c = JSON.parse(localStorage.getItem('pl_price') || 'null'); if (c && Date.now() - c.t < 300000 && c.v > 0) return show(c.v); } catch (e) {}
+      try { const c = JSON.parse(localStorage.getItem('pl_price_' + OFFICIAL_JETTON.slice(-6)) || 'null'); if (c && Date.now() - c.t < 300000 && c.v > 0) return show(c.v); } catch (e) {}
       card.classList.add('no-price');
       const getJson = async (url) => { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 7000);
         try { const r = await fetch(url, { signal: ctl.signal }); return r.ok ? await r.json() : null; } catch (e) { return null; } finally { clearTimeout(t); } };
@@ -2695,7 +2695,7 @@
       ];
       for (const src of sources) {
         const v = await src();
-        if (v > 0) { show(v); try { localStorage.setItem('pl_price', JSON.stringify({ t: Date.now(), v })); } catch (e) {} return; }
+        if (v > 0) { show(v); try { localStorage.setItem('pl_price_' + OFFICIAL_JETTON.slice(-6), JSON.stringify({ t: Date.now(), v })); } catch (e) {} return; }
       }
     })();
     document.getElementById('btn-collect-ref').addEventListener('click', collectReferralProfits);
