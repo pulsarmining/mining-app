@@ -2856,15 +2856,15 @@
     }
     function postTemplate(to) {
       const c = adminCfg || {}, sym = c.coinSym || '$PLSR', at = (to2) => { const w = postWhere(to2); return w.startsWith('@') ? w : ''; };
-      const pay = at('payouts'), news = at('news'), chat = at('chat');
+      const pay = at('payouts'), news = at('news'), chat = at('chat'), bot = chanName(c.botUsername), play = bot ? ['🚀 Play: @' + bot] : [];
       if (to === 'payouts') return ['💸 **PULSAR Payouts**', '', 'Every withdrawal the bot pays is posted here with a link to its transaction on TON, so anyone can check it ✅']
-        .concat(c.hotWallet ? ['', '💎 Payouts are sent from this wallet:', '`' + c.hotWallet + '`'] : []).join('\n');
+        .concat(c.hotWallet ? ['', '💎 Payouts are sent from this wallet:', '`' + c.hotWallet + '`'] : []).concat(play.length ? [''].concat(play) : []).join('\n');
       if (to === 'chat') return ['🧑‍🚀 **PULSAR Chat**', '', '1. Be respectful. No spam and no ads for other projects.',
         '2. The team will never DM you first or ask for your secret words, a seed phrase or a payment. Anyone who does is a scammer.',
-        '3. Questions about the game are welcome here.'].concat(news ? ['', '📢 News: ' + news] : []).join('\n');
+        '3. Questions about the game are welcome here.'].concat(news || play.length ? [''] : []).concat(play).concat(news ? ['📢 News: ' + news] : []).join('\n');
       return ['🌌 **Welcome to PULSAR**', '', 'PULSAR is a mining game on Telegram:', `⚡ Mine ${sym} every 24 hours`, '🛰️ Complete missions and claim daily rewards',
         `🔋 Level up by holding ${sym} in your wallet`, '🧑‍🚀 Invite friends and build your crew', '💸 Withdraw to your TON wallet']
-        .concat(pay || chat ? [''] : []).concat(pay ? ['📢 Payout proofs: ' + pay] : []).concat(chat ? ['🌠 Chat: ' + chat] : [])
+        .concat(pay || chat || play.length ? [''] : []).concat(play).concat(pay ? ['📢 Payout proofs: ' + pay] : []).concat(chat ? ['🌠 Chat: ' + chat] : [])
         .concat(['', "Trust only links posted here. The team will never DM you first or ask for your wallet's secret words."]).join('\n');
     }
     let postTpl = '';
