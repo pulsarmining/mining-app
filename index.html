@@ -126,6 +126,10 @@
     #adm-sub-set .adm-hint{font-size:11px;line-height:1.6;color:var(--m);margin:-3px 0 10px}
     #adm-sub-set .adm-preview{font-size:11.5px;line-height:1.75;margin:-3px 0 10px}
     #adm-sub-set .adm-preview:empty{display:none}
+    #adm-sub-set .adm-check{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:0 0 9px;color:var(--text)}
+    #adm-sub-set .adm-check input{width:17px;height:17px;accent-color:var(--violet);margin:0}
+    #adm-post-text{direction:ltr;text-align:left;font:13px/1.5 Inter,system-ui,sans-serif;resize:vertical;min-height:220px}
+    #adm-post-result a{color:var(--cyan2);word-break:break-all}
     .adm-tab{background:var(--card2);border:1px solid var(--line2);color:var(--m);padding:9px 4px;border-radius:10px;font-size:12px;font-weight:600;text-align:center;cursor:pointer}
     .adm-tab.active{background:var(--violet);border-color:var(--violet);color:#fff}
     .user-row-card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
@@ -1172,7 +1176,28 @@
               <div><label for="adm-news-url">لينك زرار News في /start</label><input type="text" id="adm-news-url" class="input-3d" style="direction:ltr;" placeholder="https://t.me/..."></div>
               <div><label for="adm-payouts-url">لينك زرار Payouts في /start</label><input type="text" id="adm-payouts-url" class="input-3d" style="direction:ltr;" placeholder="https://t.me/..."></div>
             </div>
+            <label for="adm-chat-url">لينك جروب الشات (زرار Chat في /start)</label><input type="text" id="adm-chat-url" class="input-3d" style="direction:ltr;" placeholder="https://t.me/...">
             <p class="adm-hint">🤖 توكن البوت محفوظ على السيرفر بس، ومش بيظهر هنا.</p>
+          </section>
+
+          <section class="adm-sec">
+            <h4>📌 بوست في القنوات</h4>
+            <p class="adm-hint">البوت بينشر البوست بنفسه، وإيموجي باقته (<span dir="ltr">🌌 ⚡ 🛰️ 🧑‍🚀 🚀 🌠 🔋 🌟 ✅ 💎 📢 💸</span>) بيظهر مميز. اكتب **الكلام** بين نجمتين عشان يبقى Bold. لازم البوت يكون أدمن في القناة، ولينكها محفوظ في الإعدادات.</p>
+            <div class="grid-2">
+              <div><label for="adm-post-to">فين</label><select id="adm-post-to" class="input-3d"><option value="news">📢 قناة التحديثات</option><option value="payouts">💸 قناة السحوبات</option><option value="chat">💬 جروب الشات</option></select></div>
+              <div><label for="adm-post-img">الصورة</label><select id="adm-post-img" class="input-3d"><option value="news">صورة التحديثات</option><option value="payouts">صورة السحوبات</option><option value="chat">صورة الشات</option><option value="">من غير صورة</option></select></div>
+            </div>
+            <div id="adm-post-where" class="adm-preview"></div>
+            <label for="adm-post-text">البوست</label>
+            <textarea id="adm-post-text" class="input-3d" rows="12" spellcheck="false"></textarea>
+            <div id="adm-post-count" class="adm-preview"></div>
+            <label class="adm-check"><input type="checkbox" id="adm-post-btn" checked> زرار «Start mining» تحت البوست</label>
+            <label class="adm-check"><input type="checkbox" id="adm-post-pin" checked> ثبّته في القناة</label>
+            <div class="grid-2">
+              <button type="button" class="btn-3d-dark" id="btn-adm-post-tpl" style="padding:10px;font-size:12px;">↺ النص الجاهز</button>
+              <button type="button" class="btn-3d-gold" id="btn-adm-post" style="padding:10px;font-size:12px;">📌 انشر</button>
+            </div>
+            <div id="adm-post-result" class="adm-preview" style="margin-top:8px;"></div>
           </section>
 
           <section class="adm-sec">
@@ -2363,7 +2388,7 @@
     async function loadAdminData() {
       const j = await api("adminState");
       usersDB = j.players || []; allWithdrawalsDB = j.withdrawals || []; adminCfg = j.config || null; autoPayInfo = j.autoPay || null;
-      renderAdminUsersList(); renderAdminWithdrawals(); renderAutoPayStatus();
+      renderAdminUsersList(); renderAdminWithdrawals(); renderAutoPayStatus(); postFill(false);
       document.getElementById('adm-ads-url').value = j.adsRewardUrl || '';
       const chs = (j.channels || []).filter(x => x && x.text);
       const cs = document.getElementById('adm-ch-status');
@@ -2551,7 +2576,7 @@
       }));
     }
 
-    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay' };
+    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-chat-url':'chatUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay' };
     // "3=1000, 5=2000" -> [{ n, r }]; [] = off; null = can't be read (the server checks the same way)
     function parseGoalsText(v) {
       const s = String(v ?? '').replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0).trim();
@@ -2772,7 +2797,7 @@
       if (CURRENT_UID !== OWNER_UID) return showToast("Access Denied!", "#ef4444");
       const settings = {};
       // an emptied text field clears that setting (e.g. Channel 2); an empty number field keeps the saved number
-      const TEXT_KEYS = ['payoutWallet', 'adsgramBlockId', 'payoutChannel', 'adminChatId', 'channel1', 'channel2', 'newsUrl', 'payoutsUrl', 'refGoals', 'levelsHead', 'hotWallet'];
+      const TEXT_KEYS = ['payoutWallet', 'adsgramBlockId', 'payoutChannel', 'adminChatId', 'channel1', 'channel2', 'newsUrl', 'payoutsUrl', 'refGoals', 'levelsHead', 'hotWallet', 'chatUrl'];
       for (const [id, key] of Object.entries(ADMIN_FIELDS)) {
         const v = document.getElementById(id).value.trim();
         if (v !== "") settings[key] = v;
@@ -2797,6 +2822,67 @@
       try { await navigator.clipboard.writeText(v); showToast("📋 Copied"); }
       catch (e) { const el = document.getElementById('adm-ads-url'); el.focus(); el.select(); showToast("Select and copy the link", "#0284c7"); }
     });
+    // posts in the channels: the bot posts them, and the emoji of its pack show as its custom emoji
+    const chanName = (v) => { const x = String(v || '').trim(); const m = /^@?([A-Za-z][A-Za-z0-9_]{3,31})$/.exec(x) || /^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/([A-Za-z][A-Za-z0-9_]{3,31})\/?$/i.exec(x); return m ? m[1] : ''; };
+    function postWhere(to) {
+      const c = adminCfg || {};
+      for (const v of ({ news: [c.newsUrl, c.channel1], payouts: [c.payoutChannel, c.payoutsUrl], chat: [c.chatUrl] }[to] || [])) {
+        const x = String(v || '').trim();
+        if (/^-100\d{5,15}$/.test(x)) return x;
+        const n = chanName(x); if (n) return '@' + n;
+      }
+      return '';
+    }
+    function postTemplate(to) {
+      const c = adminCfg || {}, sym = c.coinSym || '$PLSR', at = (to2) => { const w = postWhere(to2); return w.startsWith('@') ? w : ''; };
+      const pay = at('payouts'), news = at('news'), chat = at('chat');
+      if (to === 'payouts') return ['💸 **PULSAR Payouts**', '', 'Every withdrawal the bot pays is posted here with a link to its transaction on TON, so anyone can check it ✅']
+        .concat(c.hotWallet ? ['', '💎 Payouts are sent from this wallet:', '`' + c.hotWallet + '`'] : []).join('\n');
+      if (to === 'chat') return ['🧑‍🚀 **PULSAR Chat**', '', '1. Be respectful. No spam and no ads for other projects.',
+        '2. The team will never DM you first or ask for your secret words, a seed phrase or a payment. Anyone who does is a scammer.',
+        '3. Questions about the game are welcome here.'].concat(news ? ['', '📢 News: ' + news] : []).join('\n');
+      return ['🌌 **Welcome to PULSAR**', '', 'PULSAR is a mining game on Telegram:', `⚡ Mine ${sym} every 24 hours`, '🛰️ Complete missions and claim daily rewards',
+        `🔋 Level up by holding ${sym} in your wallet`, '🧑‍🚀 Invite friends and build your crew', '💸 Withdraw to your TON wallet']
+        .concat(pay || chat ? [''] : []).concat(pay ? ['📢 Payout proofs: ' + pay] : []).concat(chat ? ['🌠 Chat: ' + chat] : [])
+        .concat(['', "Trust only links posted here. The team will never DM you first or ask for your wallet's secret words."]).join('\n');
+    }
+    let postTpl = '';
+    function postInfo() {
+      const to = document.getElementById('adm-post-to').value, img = document.getElementById('adm-post-img').value, w = postWhere(to);
+      const where = document.getElementById('adm-post-where'), count = document.getElementById('adm-post-count');
+      where.style.color = w ? 'var(--m)' : '#f87171';
+      where.textContent = w ? 'هيتنشر في ' + iso(w) : '❌ ' + { news: 'حط لينك قناة التحديثات (زرار News أو القناة 1) واحفظ الأول', payouts: 'حط قناة إثباتات السحب واحفظ الأول', chat: 'حط لينك جروب الشات واحفظ الأول' }[to];
+      const n = document.getElementById('adm-post-text').value.trim().replace(/\*\*/g, '').replace(/`/g, '').length, max = img ? 1024 : 4096;
+      count.style.color = n > max ? '#f87171' : 'var(--m)';
+      count.textContent = `${n.toLocaleString('en-US')} من ${max.toLocaleString('en-US')} حرف${img ? ' (الحد مع صورة)' : ''}`;
+    }
+    function postFill(force) {
+      const to = document.getElementById('adm-post-to').value, ta = document.getElementById('adm-post-text');
+      if (force || !ta.value.trim() || ta.value === postTpl) { postTpl = postTemplate(to); ta.value = postTpl; }
+      postInfo();
+    }
+    document.getElementById('adm-post-to').addEventListener('change', (e) => { document.getElementById('adm-post-img').value = e.target.value; postFill(false); });
+    document.getElementById('adm-post-img').addEventListener('change', postInfo);
+    document.getElementById('adm-post-text').addEventListener('input', postInfo);
+    document.getElementById('btn-adm-post-tpl').addEventListener('click', () => postFill(true));
+    document.getElementById('btn-adm-post').addEventListener('click', async (ev) => {
+      const b = ev.currentTarget, out = document.getElementById('adm-post-result');
+      const to = document.getElementById('adm-post-to').value, w = postWhere(to);
+      if (!w) return showToast('❌ ' + document.getElementById('adm-post-where').textContent.replace(/^❌ /, ''), '#ef4444');
+      if (!confirm(`هتنشر البوست ده في ${iso(w)} دلوقتي؟`)) return;
+      const label = b.textContent; b.disabled = true; b.textContent = '⏳ بينشر…';
+      try {
+        const r = await api('adminPost', { to, image: document.getElementById('adm-post-img').value, text: document.getElementById('adm-post-text').value,
+          button: document.getElementById('adm-post-btn').checked, pin: document.getElementById('adm-post-pin').checked });
+        out.style.color = r.pinWhy ? '#fbbf24' : '#86EFAC';
+        out.innerHTML = esc(r.pinWhy ? '⚠️ ' + r.pinWhy : (r.pinned ? '✅ اتنشر واتثبّت' : '✅ اتنشر')) + (r.link ? `<br><a href="#" id="adm-post-open">${esc(r.link)}</a>` : '');
+        const a = document.getElementById('adm-post-open');
+        if (a) a.addEventListener('click', (e2) => { e2.preventDefault(); if (tg && tg.openTelegramLink) tg.openTelegramLink(r.link); else window.open(r.link, '_blank'); });
+        SoundFX.buySuccess();
+      } catch (err) { out.style.color = '#f87171'; out.textContent = '❌ ' + err.message; }
+      finally { b.disabled = false; b.textContent = label; }
+    });
+
     document.getElementById('btn-adm-emoji').addEventListener('click', async (ev) => {
       if (CURRENT_UID !== OWNER_UID) return showToast("Access Denied!", "#ef4444");
       const b = ev.currentTarget, label = b.textContent;
