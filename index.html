@@ -625,6 +625,18 @@
     .h-amt small{font-size:11px;color:var(--m);font-weight:500}
     .h-end{display:flex;align-items:center;gap:6px}
     .h-tx{height:22px;padding:0 8px;border-radius:999px;border:1px solid rgba(167,139,250,.38);background:rgba(124,58,237,.12);color:#DDD6FE;font:600 10.5px/1 Inter,system-ui,sans-serif;cursor:pointer}
+    /* recent payouts (Profile): everyone's paid withdrawals, each one opens its TON transaction */
+    .po-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 4px 9px}
+    .po-head .sec-title{margin:0}
+    .po-sum{font-size:11.5px;color:var(--m);white-space:nowrap}
+    .po-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.3);color:#A7F3D0;font:600 13px/1 var(--display)}
+    .po-who{display:flex;flex-direction:column;gap:4px;min-width:0}
+    .po-who b{font-size:13px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .po-who small{font-size:11px;color:var(--m)}
+    .po-amt{font:600 13.5px/1 var(--display);color:#34D399;direction:ltr;white-space:nowrap}
+    .po-amt small{font-size:10.5px;color:var(--m);font-weight:500}
+    .po-channel{margin-top:6px}
+    .po-channel[hidden]{display:none}
     /* crew milestones (Friends): hexagon badges on a line, gold = ready to claim, mint = claimed */
     .goal-card[hidden]{display:none}
     .goal-track{--n:6;position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin:2px 0 14px}
@@ -958,6 +970,12 @@
       <h3 class="sec-title" data-i18n="wd_hist_title">Withdrawal history</h3>
       <div class="card-3d list-card">
         <div id="wd-history-box" class="hist-list"></div>
+      </div>
+
+      <div class="po-head"><h3 class="sec-title" data-i18n="po_title">Recent payouts</h3><span class="po-sum" id="po-sum"></span></div>
+      <div class="card-3d list-card" id="po-card">
+        <div id="po-list" class="hist-list"></div>
+        <button type="button" class="pill ghost wide po-channel" id="btn-po-channel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4L3 11l6 2l2 6l3-4l5 4z"/><path d="M9 13l12-9"/></svg><span data-i18n="po_channel">Payouts channel</span></button>
       </div>
 
       <div class="card-3d list-card">
@@ -1304,7 +1322,7 @@
         hold_wallet_lbl:"Wallet hold", mine_wallet_lbl:"Mined balance",
         withdraw_title:"Withdraw", min_wd_lbl:"Minimum", wd_fee_lbl:"Fee", net_lbl:"You receive",
         hold_cond_lbl:"Hold required", your_hold_lbl:"Your hold", req_wd_btn:"Request withdrawal",
-        buy_hold_btn:"Buy on STON.fi to unlock", wd_hist_title:"Withdrawal history",
+        buy_hold_btn:"Buy on STON.fi to unlock", wd_hist_title:"Withdrawal history", po_title:"Recent payouts", po_sum:"Paid: {n} · {t}", po_none:"No payouts yet. Every payout will show here with a link to its TON transaction.", po_loading:"Loading payouts…", po_error:"Couldn't load the payouts. Open this page again in a minute.", po_channel:"Payouts channel", ago_now:"now", ago_m:"{n}m ago", ago_h:"{n}h ago", ago_d:"{n}d ago",
         nav_mine:"Mine", nav_tasks:"Tasks", nav_boost:"Boost", nav_friends:"Friends", nav_profile:"Profile",
         tank_full:"Tank full · collect now", tank_fill:"24h tank ·", st_active:"Active", st_turbo:"Turbo ×2 active", st_paused:"Paused · tank full",
         daily_login_title:"Daily login", claim_daily_btn:"Claim daily reward",
@@ -1328,7 +1346,7 @@
         hold_wallet_lbl:"رصيد المحفظة", mine_wallet_lbl:"رصيد التعدين",
         withdraw_title:"سحب", min_wd_lbl:"الحد الأدنى", wd_fee_lbl:"الرسوم", net_lbl:"الصافي",
         hold_cond_lbl:"المطلوب في المحفظة", your_hold_lbl:"رصيد محفظتك", req_wd_btn:"اطلب السحب",
-        buy_hold_btn:"اشترِ من STON.fi لفتح السحب", wd_hist_title:"سجل السحوبات",
+        buy_hold_btn:"اشترِ من STON.fi لفتح السحب", wd_hist_title:"سجل السحوبات", po_title:"آخر السحوبات", po_sum:"المدفوع: {n} · {t}", po_none:"لا توجد سحوبات مدفوعة بعد. كل سحب يُدفع سيظهر هنا مع رابط معاملته على شبكة TON.", po_loading:"جارٍ تحميل السحوبات…", po_error:"تعذّر تحميل السحوبات. افتح الصفحة مرة أخرى بعد دقيقة.", po_channel:"قناة إثباتات السحب", ago_now:"الآن", ago_m:"منذ {n} د", ago_h:"منذ {n} س", ago_d:"منذ {n} يوم",
         nav_mine:"التعدين", nav_tasks:"المهام", nav_boost:"السرعة", nav_friends:"الأصدقاء", nav_profile:"حسابي",
         tank_full:"الخزان ممتلئ · اجمع الآن", tank_fill:"خزان 24 ساعة ·", st_active:"نشط", st_turbo:"تيربو ×2 نشط", st_paused:"متوقف · الخزان ممتلئ",
         daily_login_title:"الدخول اليومي", claim_daily_btn:"استلم المكافأة اليومية",
@@ -1352,7 +1370,7 @@
         hold_wallet_lbl:"Холд в кошельке", mine_wallet_lbl:"Баланс майнинга",
         withdraw_title:"Вывод", min_wd_lbl:"Минимум", wd_fee_lbl:"Комиссия", net_lbl:"Вы получите",
         hold_cond_lbl:"Нужный холд", your_hold_lbl:"Ваш холд", req_wd_btn:"Запросить вывод",
-        buy_hold_btn:"Купить на STON.fi для вывода", wd_hist_title:"История выводов",
+        buy_hold_btn:"Купить на STON.fi для вывода", wd_hist_title:"История выводов", po_title:"Последние выплаты", po_sum:"Выплачено: {n} · {t}", po_none:"Выплат пока нет. Каждая выплата появится здесь со ссылкой на транзакцию в сети TON.", po_loading:"Загружаем выплаты…", po_error:"Не удалось загрузить выплаты. Откройте страницу снова через минуту.", po_channel:"Канал выплат", ago_now:"сейчас", ago_m:"{n} мин назад", ago_h:"{n} ч назад", ago_d:"{n} д назад",
         nav_mine:"Майнинг", nav_tasks:"Задания", nav_boost:"Буст", nav_friends:"Друзья", nav_profile:"Профиль",
         tank_full:"Бак полон · соберите", tank_fill:"Бак 24ч ·", st_active:"Активно", st_turbo:"Турбо ×2 активно", st_paused:"Пауза · бак полон",
         daily_login_title:"Ежедневный вход", claim_daily_btn:"Получить награду",
@@ -2266,6 +2284,40 @@
       box.querySelectorAll('.h-tx').forEach(b => b.addEventListener('click', () => { const u = b.getAttribute('data-url'); if (tg && tg.openLink) tg.openLink(u); else window.open(u, '_blank'); }));
     }
 
+    // recent payouts (Profile): the same list for everyone, asked again at most once a minute
+    let payoutsData = null, payoutsAt = 0, payoutsBusy = false, payoutsErr = false;
+    async function loadPayouts() {
+      if (payoutsBusy || (payoutsData && Date.now() - payoutsAt < 60000)) return renderPayouts();
+      payoutsBusy = true;
+      try { payoutsData = await api('payouts', {}); payoutsAt = Date.now(); payoutsErr = false; } catch (e) { payoutsErr = true; /* keeps the last list; asks again next time */ }
+      finally { payoutsBusy = false; }
+      renderPayouts();
+    }
+    function agoText(ts) {
+      const m = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+      if (m < 1) return trx('ago_now');
+      if (m < 60) return trx('ago_m').replace('{n}', m);
+      if (m < 1440) return trx('ago_h').replace('{n}', Math.floor(m / 60));
+      return trx('ago_d').replace('{n}', Math.floor(m / 1440));
+    }
+    function renderPayouts() {
+      const box = document.getElementById('po-list'), sum = document.getElementById('po-sum'), ch = document.getElementById('btn-po-channel');
+      if (!box) return;
+      const d = payoutsData;
+      if (!d) { box.innerHTML = `<div class="empty">${esc(trx(payoutsErr ? 'po_error' : 'po_loading'))}</div>`; sum.textContent = ''; ch.hidden = true; return; }
+      ch.hidden = !/^https:\/\/t\.me\//.test(d.channel || '');
+      ch.dataset.url = d.channel || '';
+      sum.textContent = d.count ? trx('po_sum').replace('{n}', iso(fmtR(d.count))).replace('{t}', iso(fmtBig(Number(d.total) || 0) + ' ' + config.coinSym)) : '';
+      const list = Array.isArray(d.list) ? d.list : [];
+      if (!list.length) { box.innerHTML = `<div class="empty">${esc(trx('po_none'))}</div>`; return; }
+      box.innerHTML = list.map(p => {
+        const name = String(p.name || '***'), tx = /^https:\/\/tonviewer\.com\//.test(p.tx || '') ? `<button type="button" class="h-tx" data-url="${esc(p.tx)}">${esc(trx('tx_btn'))}</button>` : '';
+        const when = Number(p.at) ? ' · ' + agoText(Number(p.at)) : '';
+        return `<div class="h-row"><span class="po-av" aria-hidden="true">${esc(Array.from(name)[0] || '•')}</span><span class="po-who"><b><bdi>${esc(name)}</bdi></b><small>${esc(iso('#' + (Number(p.n) || '')))}${esc(when)}</small></span><span class="h-end"><span class="po-amt">+${esc(fmtR(Number(p.net) || 0))} <small>${esc(config.coinSym)}</small></span>${tx}</span></div>`;
+      }).join('');
+      box.querySelectorAll('.h-tx').forEach(b => b.addEventListener('click', () => { const u = b.getAttribute('data-url'); if (tg && tg.openLink) tg.openLink(u); else window.open(u, '_blank'); }));
+    }
+
     // referrals opened on the inviter's own phone (players never see this mark, only the owner)
     function dupRefs(u) { return (u.referrals || []).filter(r => r.dup || String(r.status || '').includes('Duplicate')).length; }
     function isSuspect(u) { return usersDB.filter(x => x.deviceHash && x.deviceHash === u.deviceHash).length > 1 || dupRefs(u) > 0; }
@@ -2509,6 +2561,7 @@
       document.getElementById('page-' + id)?.classList.add('active');
       document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.getAttribute('data-tab') === id));
       if (id === 'tasks') loadBounties();
+      if (id === 'profile') loadPayouts();
     }
 
     // Event Listeners
@@ -2528,7 +2581,8 @@
     const showSound = () => { soundSwitch.classList.toggle('on', soundEnabled); soundSwitch.setAttribute('aria-checked', String(soundEnabled)); };
     showSound();
     soundSwitch.addEventListener('click', () => { soundEnabled = !soundEnabled; try { localStorage.setItem('pl_sound', soundEnabled ? '1' : '0'); } catch (e) {} showSound(); if (soundEnabled) SoundFX.click(); });
-    document.querySelectorAll('.lang-opt').forEach(o => o.addEventListener('click', e => { e.stopPropagation(); currentLang = o.getAttribute('data-lang'); localStorage.setItem('vk_lang', currentLang); applyUI(); updateLiveMining(); }));
+    document.querySelectorAll('.lang-opt').forEach(o => o.addEventListener('click', e => { e.stopPropagation(); currentLang = o.getAttribute('data-lang'); localStorage.setItem('vk_lang', currentLang); applyUI(); updateLiveMining(); renderPayouts(); }));
+    document.getElementById('btn-po-channel').addEventListener('click', () => { const u = document.getElementById('btn-po-channel').dataset.url; if (!u) return; if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, '_blank'); });
 
     let taps = 0, tapT = null;
     document.getElementById('ui-brand-title').addEventListener('click', () => { taps++; clearTimeout(tapT); if (taps >= 5) { taps = 0; openOwnerDashboard(); } else tapT = setTimeout(() => taps = 0, 1500); });
