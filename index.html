@@ -786,7 +786,7 @@
         <div class="row task-row" id="task-row-1">
           <span class="ico ico-cyan" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 4L3 11.2l6.3 2.2L11.6 20l3.2-4.3 4.6 3.3z"/><path d="M9.3 13.4L21 4"/></svg></span>
           <div class="row-body">
-            <div class="row-title" data-i18n="ch1_title">Official channel</div>
+            <div class="row-title" data-i18n="ch_news">Official channel</div>
             <div class="row-meta"><span class="chip">+<span class="ui-task-rew">50</span></span></div>
           </div>
           <div class="task-act">
@@ -798,12 +798,24 @@
         <div class="row task-row" id="task-row-2">
           <span class="ico ico-cyan" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 4L3 11.2l6.3 2.2L11.6 20l3.2-4.3 4.6 3.3z"/><path d="M9.3 13.4L21 4"/></svg></span>
           <div class="row-body">
-            <div class="row-title" data-i18n="ch2_title">Payouts &amp; community</div>
+            <div class="row-title" data-i18n="ch_chat">Community chat</div>
             <div class="row-meta"><span class="chip">+<span class="ui-task-rew">50</span></span></div>
           </div>
           <div class="task-act">
             <button type="button" class="pill ghost t-open" id="btn-open-ch2" data-i18n="open_grp">Join</button>
             <button type="button" class="pill primary t-check" id="ch-task-2-btn" data-i18n="verify_btn">Check</button>
+            <span class="pill done t-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="done_lbl">Done</span></span>
+          </div>
+        </div>
+        <div class="row task-row" id="task-row-3">
+          <span class="ico ico-cyan" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 4L3 11.2l6.3 2.2L11.6 20l3.2-4.3 4.6 3.3z"/><path d="M9.3 13.4L21 4"/></svg></span>
+          <div class="row-body">
+            <div class="row-title" data-i18n="ch_pay">Payout proofs</div>
+            <div class="row-meta"><span class="chip">+<span class="ui-task-rew">50</span></span></div>
+          </div>
+          <div class="task-act">
+            <button type="button" class="pill ghost t-open" id="btn-open-ch3" data-i18n="open_ch">Join</button>
+            <button type="button" class="pill primary t-check" id="ch-task-3-btn" data-i18n="verify_btn">Check</button>
             <span class="pill done t-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="done_lbl">Done</span></span>
           </div>
         </div>
@@ -1064,7 +1076,8 @@
               <div><label for="adm-ch1">القناة 1</label><input type="text" id="adm-ch1" class="input-3d" style="direction:ltr;" placeholder="https://t.me/name"></div>
               <div><label for="adm-ch2">القناة 2</label><input type="text" id="adm-ch2" class="input-3d" style="direction:ltr;" placeholder="https://t.me/name"></div>
             </div>
-            <p class="adm-hint">اكتب <bdi dir="ltr">@name</bdi> أو لينك القناة، وامسحها عشان تشيل المهمة. البوت لازم يكون مشرف (Admin) في القناة عشان يتأكد إن اللاعب اشترك.</p>
+            <label for="adm-ch3">القناة 3</label><input type="text" id="adm-ch3" class="input-3d" style="direction:ltr;" placeholder="https://t.me/name">
+            <p class="adm-hint">اكتب <bdi dir="ltr">@name</bdi> أو لينك القناة، وامسحها عشان تشيل المهمة. البوت لازم يكون مشرف (Admin) في القناة عشان يتأكد إن اللاعب اشترك. اسم المهمة عند اللاعب بيمشي مع اللينك: لينك قناة إثباتات السحب اسمها «Payout proofs»، ولينك جروب الشات «Community chat»، وغير كده «Official channel».</p>
             <div id="adm-ch-status" dir="rtl" style="font-size:11.5px;line-height:1.7;margin:-4px 0 10px;text-align:right;"></div>
           </section>
 
@@ -1346,7 +1359,7 @@
         streak_txt:"24h shift", streak_sub:"Collect every 24h to keep mining", turbo_btn:"Turbo ×2", turbo_sub:"Watch an ad",
         collect_btn:"Collect 24h mining", act_btn:"Activate mining", act_note:"One-time fee from your TON wallet · after that, collecting is free", act_connect:"Connect your TON wallet to activate mining", act_wait:"Payment sent · waiting for the network…", act_checking:"Confirming payment…", act_slow:"Not confirmed yet · tap again in a minute", act_done:"Mining activated!", act_cancel:"Payment cancelled", mining_ended:"Mining has ended", st_ended:"Ended", halving_next:"Next halving in", bounty_title:"Creator bounty", bounty_desc:"Post about us in your channel or make a video with your invite link. After review, you get paid.", bounty_r1:"Your invite link must be in the post or video", bounty_r2:"Public posts only · no bought views", bounty_r3:"Bigger reach and better videos earn more", bounty_post:"Channel post", bounty_video:"Video", bounty_note_ph:"Channel name · subscribers (optional)", bounty_copy_ref:"Copy invite link", bounty_send:"Send for review", bounty_sent:"Sent! We will review it soon", bounty_bad_url:"Paste the full link (https://…)", bounty_review:"Under review", bounty_no:"Not approved", bounty_mine:"Your links", bounty_copied:"Invite link copied", buy_btn:"Buy", levels_btn:"Levels 1–100",
         watch_ads_title:"Watch video ads", ads_today:"Watched today", watch_ad_btn:"Watch",
-        ch1_title:"Official channel", ch2_title:"Payouts & community",
+        ch_news:"Official channel", ch_chat:"Community chat", ch_pay:"Payout proofs", ch_other:"Telegram channel",
         open_ch:"Join", open_grp:"Join", verify_btn:"Check",
         wallet_hold:"Wallet hold", mined_app:"Mined in app",
         buy_upgrade_btn:"Buy on STON.fi to level up",
@@ -1370,7 +1383,7 @@
         streak_txt:"دورة 24 ساعة", streak_sub:"اجمع كل 24 ساعة ليستمر التعدين", turbo_btn:"تيربو ×2", turbo_sub:"شاهد إعلانًا",
         collect_btn:"اجمع تعدين 24 ساعة", act_btn:"فعّل التعدين", act_note:"رسوم لمرة واحدة من محفظة TON · بعدها التجميع مجاني", act_connect:"اربط محفظة TON لتفعيل التعدين", act_wait:"تم إرسال الدفع · في انتظار الشبكة…", act_checking:"جاري تأكيد الدفع…", act_slow:"لم يتأكد بعد · اضغط مرة أخرى بعد دقيقة", act_done:"تم تفعيل التعدين!", act_cancel:"تم إلغاء الدفع", mining_ended:"انتهى التعدين", st_ended:"انتهى", halving_next:"التنصيف القادم بعد", bounty_title:"مكافأة صُنّاع المحتوى", bounty_desc:"انشر عن البوت في قناتك أو اصنع فيديو فيه رابط دعوتك، وبعد المراجعة تحصل على مكافأتك.", bounty_r1:"يجب أن يحتوي المنشور أو الفيديو على رابط دعوتك", bounty_r2:"منشورات عامة فقط · بدون مشاهدات مشتراة", bounty_r3:"كلما زاد الوصول وجودة الفيديو زادت المكافأة", bounty_post:"منشور في قناة", bounty_video:"فيديو", bounty_note_ph:"اسم القناة · عدد المشتركين (اختياري)", bounty_copy_ref:"نسخ رابط الدعوة", bounty_send:"إرسال للمراجعة", bounty_sent:"تم الإرسال! ستتم المراجعة قريبًا", bounty_bad_url:"الصق الرابط كاملًا (https://…)", bounty_review:"قيد المراجعة", bounty_no:"لم تتم الموافقة", bounty_mine:"روابطك", bounty_copied:"تم نسخ رابط الدعوة", buy_btn:"شراء", levels_btn:"المستويات",
         watch_ads_title:"شاهد إعلانات الفيديو", ads_today:"شاهدت اليوم", watch_ad_btn:"شاهد",
-        ch1_title:"القناة الرسمية", ch2_title:"قناة السحوبات والمجتمع",
+        ch_news:"القناة الرسمية", ch_chat:"جروب الشات", ch_pay:"قناة إثباتات السحب", ch_other:"قناة تيليجرام",
         open_ch:"انضم", open_grp:"انضم", verify_btn:"تحقّق",
         wallet_hold:"رصيد المحفظة", mined_app:"رصيد التعدين",
         buy_upgrade_btn:"اشترِ من STON.fi لرفع مستواك",
@@ -1394,7 +1407,7 @@
         streak_txt:"Смена 24ч", streak_sub:"Собирайте каждые 24ч, чтобы майнинг шёл", turbo_btn:"Турбо ×2", turbo_sub:"Смотреть рекламу",
         collect_btn:"Собрать за 24ч", act_btn:"Активировать", act_note:"Разовый платёж из TON-кошелька · дальше сбор бесплатно", act_connect:"Подключите TON-кошелёк для активации", act_wait:"Платёж отправлен · ждём сеть…", act_checking:"Проверяем платёж…", act_slow:"Пока не подтверждено · нажмите снова через минуту", act_done:"Майнинг активирован!", act_cancel:"Платёж отменён", mining_ended:"Майнинг завершён", st_ended:"Завершён", halving_next:"Халвинг через", bounty_title:"Бонус для авторов", bounty_desc:"Опубликуйте пост о боте в своём канале или снимите видео с вашей ссылкой-приглашением. После проверки получите награду.", bounty_r1:"В посте или видео должна быть ваша ссылка-приглашение", bounty_r2:"Только публичные посты · без накрутки просмотров", bounty_r3:"Больше охват и лучше видео — выше награда", bounty_post:"Пост в канале", bounty_video:"Видео", bounty_note_ph:"Канал · подписчики (необязательно)", bounty_copy_ref:"Копировать ссылку", bounty_send:"Отправить на проверку", bounty_sent:"Отправлено! Скоро проверим", bounty_bad_url:"Вставьте полную ссылку (https://…)", bounty_review:"На проверке", bounty_no:"Не одобрено", bounty_mine:"Ваши ссылки", bounty_copied:"Ссылка скопирована", buy_btn:"Купить", levels_btn:"Уровни 1–100",
         watch_ads_title:"Видеореклама", ads_today:"Просмотрено сегодня", watch_ad_btn:"Смотреть",
-        ch1_title:"Официальный канал", ch2_title:"Выплаты и сообщество",
+        ch_news:"Официальный канал", ch_chat:"Чат сообщества", ch_pay:"Подтверждения выплат", ch_other:"Канал в Telegram",
         open_ch:"Вступить", open_grp:"Вступить", verify_btn:"Проверить",
         wallet_hold:"Холд в кошельке", mined_app:"Намайнено",
         buy_upgrade_btn:"Купить на STON.fi для нового уровня",
@@ -1445,7 +1458,7 @@
       payoutWallet: "", adsgramBlockId: "", botToken: "", payoutChannel: "",
       adminChatId: "",
       buySwapUrl: "https://app.ston.fi/swap?chartVisible=false&tt=EQCj1cQKOFUiJXk2NRPiDKkpQbGLSfczyI2DmChtOyNlP7OL&ft=GRAM",
-      channel1: "", channel2: "", botUsername: ""
+      channel1: "", channel2: "", channel3: "", botUsername: ""
     };
     let config = Object.assign({}, defaultConfig);
     delete config.botToken;
@@ -1458,9 +1471,9 @@
     let pendingRefComm = 0;
     let adsWatched = 0;
     let lastAdUtcDay = 0;
-    let task1Done = false, task2Done = false;
+    let task1Done = false, task2Done = false, task3Done = false;
     let holdRound = { at: 0, base: 0, wallet: '' }, isHolding = false; // hold task: the running 24h round (start time, coins at the start, wallet)
-    let chV = {1:false, 2:false}; // channel opened this session -> "Check" button
+    let chV = {1:false, 2:false, 3:false}; // channel opened this session -> "Check" button
     let linkedWalletAddr = localStorage.getItem('vksec_wallet_addr') || "";
     let refCommissionEarned = 0;
     let invitedById = null, refBonusPaid = false;
@@ -1717,6 +1730,7 @@
       holdRound = { at: Number(d.holdTaskAt) || 0, base: Number(d.holdTaskBase) || 0, wallet: d.holdTaskWallet || '' };
       task1Done = !!d.task1Done;
       task2Done = !!d.task2Done;
+      task3Done = !!d.task3Done;
       adsWatched = d.lastAdUtcDay === getUtcDay(Date.now()) ? (d.adsWatched || 0) : 0;
       wdHistory = (j.withdrawals || []).sort((a, b) => (b.wdNum || 0) - (a.wdNum || 0));
       renderWithdrawHistory();
@@ -1967,8 +1981,12 @@
 
       document.getElementById('ads-watched-txt').innerText = `${adsWatched}/${config.maxAdsPerDay}`;
       document.getElementById('ads-prog-bar').style.width = Math.min(100, (adsWatched / Math.max(1, config.maxAdsPerDay)) * 100) + "%";
-      [[1, task1Done], [2, task2Done]].forEach(([n, done]) => {
+      const kinds = Array.isArray(config.taskKinds) ? config.taskKinds : [];
+      [[1, task1Done], [2, task2Done], [3, task3Done]].forEach(([n, done]) => {
         const row = document.getElementById('task-row-' + n);
+        row.hidden = !String(config['channel' + n] || '').trim(); // no channel, no task
+        const title = row.querySelector('.row-title'), key = 'ch_' + (kinds[n - 1] || ['news', 'chat', 'pay'][n - 1]);
+        if (title.getAttribute('data-i18n') !== key) { title.setAttribute('data-i18n', key); title.textContent = trx(key); }
         row.classList.toggle('done', !!done);
         row.classList.toggle('opened', !done && !!chV[n]);
       });
@@ -2576,7 +2594,7 @@
       }));
     }
 
-    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-chat-url':'chatUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay' };
+    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-ch3':'channel3','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-chat-url':'chatUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay' };
     // "3=1000, 5=2000" -> [{ n, r }]; [] = off; null = can't be read (the server checks the same way)
     function parseGoalsText(v) {
       const s = String(v ?? '').replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0).trim();
@@ -2758,9 +2776,10 @@
 
     document.getElementById('btn-open-ch1').addEventListener('click', () => { chV[1] = true; document.getElementById('task-row-1').classList.add('opened'); openChannel(config.channel1); });
     document.getElementById('btn-open-ch2').addEventListener('click', () => { chV[2] = true; document.getElementById('task-row-2').classList.add('opened'); openChannel(config.channel2); });
-    [1, 2].forEach(n => document.getElementById(`ch-task-${n}-btn`).addEventListener('click', async e => {
+    document.getElementById('btn-open-ch3').addEventListener('click', () => { chV[3] = true; document.getElementById('task-row-3').classList.add('opened'); openChannel(config.channel3); });
+    [1, 2, 3].forEach(n => document.getElementById(`ch-task-${n}-btn`).addEventListener('click', async e => {
       if (!isHumanClick(e)) return;
-      if ((n === 1 && task1Done) || (n === 2 && task2Done)) return showToast("Already claimed!", "#f59e0b");
+      if ((n === 1 && task1Done) || (n === 2 && task2Done) || (n === 3 && task3Done)) return showToast("Already claimed!", "#f59e0b");
       if (!chV[n]) return showToast("❌ Open channel first!", "#ef4444");
       try { const r = await api("task", { n }); SoundFX.buySuccess(); showToast(`🎉 +${r.reward} ${config.coinSym}!`); await refreshState(); }
       catch (err) { showToast("❌ " + err.message, "#ef4444"); }
@@ -2797,7 +2816,7 @@
       if (CURRENT_UID !== OWNER_UID) return showToast("Access Denied!", "#ef4444");
       const settings = {};
       // an emptied text field clears that setting (e.g. Channel 2); an empty number field keeps the saved number
-      const TEXT_KEYS = ['payoutWallet', 'adsgramBlockId', 'payoutChannel', 'adminChatId', 'channel1', 'channel2', 'newsUrl', 'payoutsUrl', 'refGoals', 'levelsHead', 'hotWallet', 'chatUrl'];
+      const TEXT_KEYS = ['payoutWallet', 'adsgramBlockId', 'payoutChannel', 'adminChatId', 'channel1', 'channel2', 'channel3', 'newsUrl', 'payoutsUrl', 'refGoals', 'levelsHead', 'hotWallet', 'chatUrl'];
       for (const [id, key] of Object.entries(ADMIN_FIELDS)) {
         const v = document.getElementById(id).value.trim();
         if (v !== "") settings[key] = v;
