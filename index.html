@@ -1072,7 +1072,7 @@
             </div>
             <p class="adm-hint">المستوى 1 مجاني من غير عملات. لو خليته 0، التعدين كله بيقف.</p>
             <label for="adm-lvl-head">المستويات اللي بعده: العملات اللي لازم تفضل في المحفظة=الربح في اليوم</label>
-            <input type="text" id="adm-lvl-head" class="input-3d" style="direction:ltr;" placeholder="500=400, 1250=500, 2500=650, 5000=800" autocomplete="off">
+            <input type="text" id="adm-lvl-head" class="input-3d" style="direction:ltr;" placeholder="500=600, 1250=700, 2500=850, 5000=1000" autocomplete="off">
             <div class="grid-2">
               <div><label for="adm-lvl-step-hold">وبعدها كل كام عملة زيادة</label><input type="number" min="1" id="adm-lvl-step-hold" class="input-3d"></div>
               <div><label for="adm-lvl-step-day">تزوّد الربح كام في اليوم</label><input type="number" min="0" id="adm-lvl-step-day" class="input-3d"></div>
@@ -1497,7 +1497,7 @@
 
     const defaultConfig = {
       brandTitle: "PULSAR", coinSym: "$PLSR",
-      lvl1PerDay: 300,
+      lvl1PerDay: 500,
       adReward: 30, maxAdsPerDay: 10, taskReward: 250,
       refClaimPercent: 10, refMinHold: 200, refActBonus: 1000,
       minWithdraw: 5000, holdPercentReq: 25, withdrawFeePercent: 5,
@@ -1572,18 +1572,18 @@
     }
 
     // 100 levels sent by the server: [coins held in a verified wallet, speed ×, TH/s]. The server pays them; the app only shows them.
-    // This copy of the owner's table (300 a day at level 1, then 400, 500, 650, 800 and +150 for every 2,500 coins) shows until the server answers
+    // This copy of the owner's table (02-12-2026: 500 a day at level 1, then 600, 700, 850, 1,000 and +150 for every 2,500 coins) shows until the server answers
     const DEFAULT_LEVELS = (() => {
-      const t = [[0, 300], [500, 400], [1250, 500], [2500, 650], [5000, 800]];
+      const t = [[0, 500], [500, 600], [1250, 700], [2500, 850], [5000, 1000]];
       while (t.length < 100) { const [h, y] = t[t.length - 1]; t.push([h + 2500, y + 150]); }
-      return t.map(([h, y], i) => [h, y / 300, 10 + 5 * (i + 1)]);
+      return t.map(([h, y], i) => [h, y / 500, 10 + 5 * (i + 1)]);
     })();
     const STEP_MARK = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
     let LEVELS_DATA = [];
     function rebuildLevelsTable() {
       const lv = Array.isArray(config.levels) && config.levels.length ? config.levels : DEFAULT_LEVELS;
       const base = Number(config.lvl1PerDay);
-      const day = (Number.isFinite(base) ? base : 300) * rewardF(); // halving lowers every level
+      const day = (Number.isFinite(base) ? base : 500) * rewardF(); // halving lowers every level
       const names = String(trx('ranks')).split(',').map(n => n.trim());
       const steps = Math.min(STEP_MARK.length, Math.max(1, Math.ceil(lv.length / names.length))); // 100 levels = 10 ranks x 10 steps (the owner can set 1 to 200)
       LEVELS_DATA = lv.map(([req, x, s], i) => {
