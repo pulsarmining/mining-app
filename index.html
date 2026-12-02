@@ -643,6 +643,7 @@
     .hist-list .h-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0}
     .h-row+.h-row{border-top:1px solid rgba(124,58,237,.14)}
     .h-num{font:600 12px/1 var(--display);color:#A5B4FC}
+    .h-kind{display:block;margin-top:5px;font:600 10px/1 var(--display);color:#FBBF24;white-space:nowrap}
     .h-amt{font:600 14px/1 var(--display);color:#fff;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .h-amt small{font-size:11px;color:var(--m);font-weight:500}
     .h-end{display:flex;align-items:center;gap:6px}
@@ -841,7 +842,7 @@
 
       <div class="card-3d bounty-card" id="bounty-card">
         <div class="pn-head"><h4 data-i18n="bounty_title">Creator bounty</h4><span class="chip big">+<span id="bounty-range">500–10,000</span></span></div>
-        <p class="bounty-desc" data-i18n="bounty_desc">Post about us in your channel or make a video with your invite link. After review, you get paid.</p>
+        <p class="bounty-desc" data-i18n="bounty_desc">Post about us in your channel or make a video with your invite link. After review, the reward is sent straight to your TON wallet.</p>
         <ul class="bounty-rules">
           <li data-i18n="bounty_r1">Your invite link must be in the post or video</li>
           <li data-i18n="bounty_r2">Public posts only · no bought views</li>
@@ -1246,6 +1247,7 @@
         </div>
 
         <div id="adm-sub-bounty" style="display:none;">
+          <div class="sub-3d" style="font-size:11px;line-height:1.7;direction:rtl;text-align:right;margin-bottom:8px;">✅ الموافقة بتبعت المبلغ لمحفظة اللاعب على طول من محفظة السحب التلقائي، من غير رسوم ولا حد أدنى، وبينزل إثبات «Bounty Withdrawal» في قناة السحوبات. لو السحب التلقائي مقفول أو المبلغ أكبر من حده، السحب بيستنى في تاب 💸 السحوبات تدفعه من هناك. ولو اللاعب فك محفظته، المبلغ بيتضاف لرصيده في البوت.</div>
           <div class="sub-3d" id="adm-bounty-stats" style="font-size:11.5px;margin-bottom:8px;"></div>
           <div id="adm-bounty-list" style="max-height:520px;overflow-y:auto;"></div>
         </div>
@@ -1401,7 +1403,7 @@
       en: {
         mining_rate:"Mining rate", per_day:"/day", pilot_rank:"Rank", price_lbl:"Price", contract_lbl:"Official contract", daily_badge:"Daily", settings_title:"Settings", language_lbl:"Language", sound_lbl:"Sound effects", current_rank:"Wallet level", claimed_in_app:"Claimed in the app",
         streak_txt:"24h shift", streak_sub:"Collect every 24h to keep mining", turbo_btn:"Turbo ×2", turbo_sub:"Watch an ad",
-        collect_btn:"Collect 24h mining", act_btn:"Activate mining", act_note:"One-time fee from your TON wallet · after that, collecting is free", act_connect:"Connect your TON wallet to activate mining", act_wait:"Payment sent · waiting for the network…", act_checking:"Confirming payment…", act_slow:"Not confirmed yet · tap again in a minute", act_done:"Verified! Mining is on", act_cancel:"Payment cancelled", wallet_connected:"Wallet connected", act_sheet_txt:"Last step: a one-time fee of {fee} from your wallet turns on your reactor. After that, collecting is free.", act_pay:"Pay {fee}", act_later:"Later", act_failed:"The payment wasn't sent. If your wallet didn't show it, reconnect your wallet and try again.", act_reconnect:"Reconnect wallet", share_text:"Mine {coin} with me on PULSAR 🚀", mining_ended:"Mining has ended", st_ended:"Ended", halving_next:"Next halving in", bounty_title:"Creator bounty", bounty_desc:"Post about us in your channel or make a video with your invite link. After review, you get paid.", bounty_r1:"Your invite link must be in the post or video", bounty_r2:"Public posts only · no bought views", bounty_r3:"Bigger reach and better videos earn more", bounty_post:"Channel post", bounty_video:"Video", bounty_note_ph:"Channel name · subscribers (optional)", bounty_copy_ref:"Copy invite link", bounty_send:"Send for review", bounty_sent:"Sent! We will review it soon", bounty_bad_url:"Paste the full link (https://…)", bounty_review:"Under review", bounty_no:"Not approved", bounty_mine:"Your links", bounty_copied:"Invite link copied", buy_btn:"Buy", levels_btn:"Levels 1–100",
+        collect_btn:"Collect 24h mining", act_btn:"Activate mining", act_note:"One-time fee from your TON wallet · after that, collecting is free", act_connect:"Connect your TON wallet to activate mining", act_wait:"Payment sent · waiting for the network…", act_checking:"Confirming payment…", act_slow:"Not confirmed yet · tap again in a minute", act_done:"Verified! Mining is on", act_cancel:"Payment cancelled", wallet_connected:"Wallet connected", act_sheet_txt:"Last step: a one-time fee of {fee} from your wallet turns on your reactor. After that, collecting is free.", act_pay:"Pay {fee}", act_later:"Later", act_failed:"The payment wasn't sent. If your wallet didn't show it, reconnect your wallet and try again.", act_reconnect:"Reconnect wallet", share_text:"Mine {coin} with me on PULSAR 🚀", mining_ended:"Mining has ended", st_ended:"Ended", halving_next:"Next halving in", bounty_title:"Creator bounty", bounty_desc:"Post about us in your channel or make a video with your invite link. After review, the reward is sent straight to your TON wallet.", bounty_need_wallet:"Connect your TON wallet first: the reward is sent straight to it", wd_bounty:"Bounty", bounty_r1:"Your invite link must be in the post or video", bounty_r2:"Public posts only · no bought views", bounty_r3:"Bigger reach and better videos earn more", bounty_post:"Channel post", bounty_video:"Video", bounty_note_ph:"Channel name · subscribers (optional)", bounty_copy_ref:"Copy invite link", bounty_send:"Send for review", bounty_sent:"Sent! We will review it soon", bounty_bad_url:"Paste the full link (https://…)", bounty_review:"Under review", bounty_no:"Not approved", bounty_mine:"Your links", bounty_copied:"Invite link copied", buy_btn:"Buy", levels_btn:"Levels 1–100",
         watch_ads_title:"Watch video ads", ads_today:"Watched today", watch_ad_btn:"Watch",
         ch_news:"Official channel", ch_chat:"Community chat", ch_pay:"Payout proofs", ch_other:"Telegram channel",
         open_ch:"Join", open_grp:"Join", verify_btn:"Check",
@@ -1425,7 +1427,7 @@
       ar: {
         mining_rate:"سرعة التعدين", per_day:"يوميًا", pilot_rank:"الرتبة", price_lbl:"السعر", contract_lbl:"العقد الرسمي", daily_badge:"يومي", settings_title:"الإعدادات", language_lbl:"اللغة", sound_lbl:"المؤثرات الصوتية", current_rank:"مستوى المحفظة", claimed_in_app:"رصيدك في التطبيق",
         streak_txt:"دورة 24 ساعة", streak_sub:"اجمع كل 24 ساعة ليستمر التعدين", turbo_btn:"تيربو ×2", turbo_sub:"شاهد إعلانًا",
-        collect_btn:"اجمع تعدين 24 ساعة", act_btn:"فعّل التعدين", act_note:"رسوم لمرة واحدة من محفظة TON · بعدها التجميع مجاني", act_connect:"اربط محفظة TON لتفعيل التعدين", act_wait:"تم إرسال الدفع · في انتظار الشبكة…", act_checking:"جاري تأكيد الدفع…", act_slow:"لم يتأكد بعد · اضغط مرة أخرى بعد دقيقة", act_done:"تم التوثيق وتفعيل التعدين!", act_cancel:"تم إلغاء الدفع", wallet_connected:"تم ربط المحفظة", act_sheet_txt:"آخر خطوة: رسوم لمرة واحدة {fee} من محفظتك لتشغيل المفاعل، وبعدها التجميع مجاني.", act_pay:"ادفع {fee}", act_later:"لاحقًا", act_failed:"لم يُرسَل الدفع. إذا لم تعرض محفظتك طلب الدفع، أعد ربطها وحاول مرة أخرى.", act_reconnect:"أعد ربط المحفظة", share_text:"عدِّن {coin} معي في PULSAR 🚀", mining_ended:"انتهى التعدين", st_ended:"انتهى", halving_next:"التنصيف القادم بعد", bounty_title:"مكافأة صُنّاع المحتوى", bounty_desc:"انشر عن البوت في قناتك أو اصنع فيديو فيه رابط دعوتك، وبعد المراجعة تحصل على مكافأتك.", bounty_r1:"يجب أن يحتوي المنشور أو الفيديو على رابط دعوتك", bounty_r2:"منشورات عامة فقط · بدون مشاهدات مشتراة", bounty_r3:"كلما زاد الوصول وجودة الفيديو زادت المكافأة", bounty_post:"منشور في قناة", bounty_video:"فيديو", bounty_note_ph:"اسم القناة · عدد المشتركين (اختياري)", bounty_copy_ref:"نسخ رابط الدعوة", bounty_send:"إرسال للمراجعة", bounty_sent:"تم الإرسال! ستتم المراجعة قريبًا", bounty_bad_url:"الصق الرابط كاملًا (https://…)", bounty_review:"قيد المراجعة", bounty_no:"لم تتم الموافقة", bounty_mine:"روابطك", bounty_copied:"تم نسخ رابط الدعوة", buy_btn:"شراء", levels_btn:"المستويات",
+        collect_btn:"اجمع تعدين 24 ساعة", act_btn:"فعّل التعدين", act_note:"رسوم لمرة واحدة من محفظة TON · بعدها التجميع مجاني", act_connect:"اربط محفظة TON لتفعيل التعدين", act_wait:"تم إرسال الدفع · في انتظار الشبكة…", act_checking:"جاري تأكيد الدفع…", act_slow:"لم يتأكد بعد · اضغط مرة أخرى بعد دقيقة", act_done:"تم التوثيق وتفعيل التعدين!", act_cancel:"تم إلغاء الدفع", wallet_connected:"تم ربط المحفظة", act_sheet_txt:"آخر خطوة: رسوم لمرة واحدة {fee} من محفظتك لتشغيل المفاعل، وبعدها التجميع مجاني.", act_pay:"ادفع {fee}", act_later:"لاحقًا", act_failed:"لم يُرسَل الدفع. إذا لم تعرض محفظتك طلب الدفع، أعد ربطها وحاول مرة أخرى.", act_reconnect:"أعد ربط المحفظة", share_text:"عدِّن {coin} معي في PULSAR 🚀", mining_ended:"انتهى التعدين", st_ended:"انتهى", halving_next:"التنصيف القادم بعد", bounty_title:"مكافأة صُنّاع المحتوى", bounty_desc:"انشر عن البوت في قناتك أو اصنع فيديو فيه رابط دعوتك، وبعد المراجعة تُرسَل مكافأتك مباشرةً إلى محفظة TON الخاصة بك.", bounty_need_wallet:"اربط محفظة TON أولًا: المكافأة تُرسَل إليها مباشرةً", wd_bounty:"مكافأة محتوى", bounty_r1:"يجب أن يحتوي المنشور أو الفيديو على رابط دعوتك", bounty_r2:"منشورات عامة فقط · بدون مشاهدات مشتراة", bounty_r3:"كلما زاد الوصول وجودة الفيديو زادت المكافأة", bounty_post:"منشور في قناة", bounty_video:"فيديو", bounty_note_ph:"اسم القناة · عدد المشتركين (اختياري)", bounty_copy_ref:"نسخ رابط الدعوة", bounty_send:"إرسال للمراجعة", bounty_sent:"تم الإرسال! ستتم المراجعة قريبًا", bounty_bad_url:"الصق الرابط كاملًا (https://…)", bounty_review:"قيد المراجعة", bounty_no:"لم تتم الموافقة", bounty_mine:"روابطك", bounty_copied:"تم نسخ رابط الدعوة", buy_btn:"شراء", levels_btn:"المستويات",
         watch_ads_title:"شاهد إعلانات الفيديو", ads_today:"شاهدت اليوم", watch_ad_btn:"شاهد",
         ch_news:"القناة الرسمية", ch_chat:"جروب الشات", ch_pay:"قناة إثباتات السحب", ch_other:"قناة تيليجرام",
         open_ch:"انضم", open_grp:"انضم", verify_btn:"تحقّق",
@@ -1449,7 +1451,7 @@
       ru: {
         mining_rate:"Скорость", per_day:"/день", pilot_rank:"Ранг", price_lbl:"Цена", contract_lbl:"Контракт", daily_badge:"Бонус", settings_title:"Настройки", language_lbl:"Язык", sound_lbl:"Звуки", current_rank:"Уровень кошелька", claimed_in_app:"Собрано в приложении",
         streak_txt:"Смена 24ч", streak_sub:"Собирайте каждые 24ч, чтобы майнинг шёл", turbo_btn:"Турбо ×2", turbo_sub:"Смотреть рекламу",
-        collect_btn:"Собрать за 24ч", act_btn:"Активировать", act_note:"Разовый платёж из TON-кошелька · дальше сбор бесплатно", act_connect:"Подключите TON-кошелёк для активации", act_wait:"Платёж отправлен · ждём сеть…", act_checking:"Проверяем платёж…", act_slow:"Пока не подтверждено · нажмите снова через минуту", act_done:"Подтверждено! Майнинг включён", act_cancel:"Платёж отменён", wallet_connected:"Кошелёк подключён", act_sheet_txt:"Последний шаг: разовый платёж {fee} из вашего кошелька запускает реактор. Дальше сбор бесплатный.", act_pay:"Оплатить {fee}", act_later:"Позже", act_failed:"Платёж не отправлен. Если кошелёк не показал запрос, переподключите его и попробуйте снова.", act_reconnect:"Переподключить кошелёк", share_text:"Добывай {coin} вместе со мной в PULSAR 🚀", mining_ended:"Майнинг завершён", st_ended:"Завершён", halving_next:"Халвинг через", bounty_title:"Бонус для авторов", bounty_desc:"Опубликуйте пост о боте в своём канале или снимите видео с вашей ссылкой-приглашением. После проверки получите награду.", bounty_r1:"В посте или видео должна быть ваша ссылка-приглашение", bounty_r2:"Только публичные посты · без накрутки просмотров", bounty_r3:"Больше охват и лучше видео — выше награда", bounty_post:"Пост в канале", bounty_video:"Видео", bounty_note_ph:"Канал · подписчики (необязательно)", bounty_copy_ref:"Копировать ссылку", bounty_send:"Отправить на проверку", bounty_sent:"Отправлено! Скоро проверим", bounty_bad_url:"Вставьте полную ссылку (https://…)", bounty_review:"На проверке", bounty_no:"Не одобрено", bounty_mine:"Ваши ссылки", bounty_copied:"Ссылка скопирована", buy_btn:"Купить", levels_btn:"Уровни 1–100",
+        collect_btn:"Собрать за 24ч", act_btn:"Активировать", act_note:"Разовый платёж из TON-кошелька · дальше сбор бесплатно", act_connect:"Подключите TON-кошелёк для активации", act_wait:"Платёж отправлен · ждём сеть…", act_checking:"Проверяем платёж…", act_slow:"Пока не подтверждено · нажмите снова через минуту", act_done:"Подтверждено! Майнинг включён", act_cancel:"Платёж отменён", wallet_connected:"Кошелёк подключён", act_sheet_txt:"Последний шаг: разовый платёж {fee} из вашего кошелька запускает реактор. Дальше сбор бесплатный.", act_pay:"Оплатить {fee}", act_later:"Позже", act_failed:"Платёж не отправлен. Если кошелёк не показал запрос, переподключите его и попробуйте снова.", act_reconnect:"Переподключить кошелёк", share_text:"Добывай {coin} вместе со мной в PULSAR 🚀", mining_ended:"Майнинг завершён", st_ended:"Завершён", halving_next:"Халвинг через", bounty_title:"Бонус для авторов", bounty_desc:"Опубликуйте пост о боте в своём канале или снимите видео с вашей ссылкой-приглашением. После проверки награда придёт прямо на ваш TON-кошелёк.", bounty_need_wallet:"Сначала подключите TON-кошелёк: награда придёт прямо на него", wd_bounty:"Бонус автора", bounty_r1:"В посте или видео должна быть ваша ссылка-приглашение", bounty_r2:"Только публичные посты · без накрутки просмотров", bounty_r3:"Больше охват и лучше видео — выше награда", bounty_post:"Пост в канале", bounty_video:"Видео", bounty_note_ph:"Канал · подписчики (необязательно)", bounty_copy_ref:"Копировать ссылку", bounty_send:"Отправить на проверку", bounty_sent:"Отправлено! Скоро проверим", bounty_bad_url:"Вставьте полную ссылку (https://…)", bounty_review:"На проверке", bounty_no:"Не одобрено", bounty_mine:"Ваши ссылки", bounty_copied:"Ссылка скопирована", buy_btn:"Купить", levels_btn:"Уровни 1–100",
         watch_ads_title:"Видеореклама", ads_today:"Просмотрено сегодня", watch_ad_btn:"Смотреть",
         ch_news:"Официальный канал", ch_chat:"Чат сообщества", ch_pay:"Подтверждения выплат", ch_other:"Канал в Telegram",
         open_ch:"Вступить", open_grp:"Вступить", verify_btn:"Проверить",
@@ -1868,6 +1870,10 @@
     async function connectTonWallet(e) {
       if (!isHumanClick(e)) return;
       SoundFX.click();
+      await openWalletList();
+    }
+    // the wallet list for a player with no wallet on the server (also from "Send for review" in the bounty card)
+    async function openWalletList() {
       if (!tonConnectUI) initTonConnect();
       if (!tonConnectUI) return showToast("⚠️ " + trx('wallet_loading'), "#ef4444");
       // this button shows only when the server has no wallet for this player, so a session still kept here is stale:
@@ -2141,6 +2147,8 @@
       const urlEl = document.getElementById('bounty-url'), noteEl = document.getElementById('bounty-note');
       const url = urlEl.value.trim();
       if (!/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url)) { SoundFX.error(); return showToast("❌ " + trx('bounty_bad_url'), "#ef4444"); }
+      // the reward goes straight to the wallet: connect one first (the link stays typed in)
+      if (!linkedWalletAddr) { showToast("👛 " + trx('bounty_need_wallet'), "#d97706"); return openWalletList(); }
       bountyBusy = true;
       try {
         await api("bountySubmit", { url, kind: bountyKind, note: noteEl.value.trim() });
@@ -2421,7 +2429,7 @@
       box.innerHTML = list.map(w => {
         const s = String(w.status || ''), paid = s.includes('Paid'), rej = s.includes('Reject');
         const tx = paid && /^https:\/\/tonviewer\.com\//.test(w.txLink || '') ? `<button type="button" class="h-tx" data-url="${esc(w.txLink)}">${esc(trx('tx_btn'))}</button>` : '';
-        return `<div class="h-row"><span class="h-num">#${esc(w.wdNum || 1)}</span><span class="h-amt">${esc(fmtR(w.net))} <small>${esc(config.coinSym)}</small></span><span class="h-end">${tx}<span class="st ${paid ? 'ok' : (rej ? 'no' : '')}">${esc(trx(paid ? 'st_paid' : (rej ? 'st_rejected' : 'st_pending')))}</span></span></div>`;
+        return `<div class="h-row"><span class="h-num">#${esc(w.wdNum || 1)}${w.kind === 'bounty' ? `<span class="h-kind">${esc(trx('wd_bounty'))}</span>` : ''}</span><span class="h-amt">${esc(fmtR(w.net))} <small>${esc(config.coinSym)}</small></span><span class="h-end">${tx}<span class="st ${paid ? 'ok' : (rej ? 'no' : '')}">${esc(trx(paid ? 'st_paid' : (rej ? 'st_rejected' : 'st_pending')))}</span></span></div>`;
       }).join('');
       box.querySelectorAll('.h-tx').forEach(b => b.addEventListener('click', () => { const u = b.getAttribute('data-url'); if (tg && tg.openLink) tg.openLink(u); else window.open(u, '_blank'); }));
     }
@@ -2454,7 +2462,7 @@
       if (!list.length) { box.innerHTML = `<div class="empty">${esc(trx('po_none'))}</div>`; return; }
       box.innerHTML = list.map(p => {
         const name = String(p.name || '***'), tx = /^https:\/\/tonviewer\.com\//.test(p.tx || '') ? `<button type="button" class="h-tx" data-url="${esc(p.tx)}">${esc(trx('tx_btn'))}</button>` : '';
-        const when = Number(p.at) ? ' · ' + agoText(Number(p.at)) : '';
+        const when = (p.b ? ' · ' + trx('wd_bounty') : '') + (Number(p.at) ? ' · ' + agoText(Number(p.at)) : '');
         return `<div class="h-row"><span class="po-av" aria-hidden="true">${esc(Array.from(name)[0] || '•')}</span><span class="po-who"><b><bdi>${esc(name)}</bdi></b><small>${esc(iso('#' + (Number(p.n) || '')))}${esc(when)}</small></span><span class="h-end"><span class="po-amt">+${esc(fmtR(Number(p.net) || 0))} <small>${esc(config.coinSym)}</small></span>${tx}</span></div>`;
       }).join('');
       box.querySelectorAll('.h-tx').forEach(b => b.addEventListener('click', () => { const u = b.getAttribute('data-url'); if (tg && tg.openLink) tg.openLink(u); else window.open(u, '_blank'); }));
@@ -2525,7 +2533,7 @@
               <input type="text" class="input-3d adm-b-why" data-id="${esc(x.id)}" maxlength="200" placeholder="Reason if rejecting" style="margin:0;" aria-label="Reason">
             </div>
             <div class="grid-2">
-              <button type="button" class="btn-3d-gold adm-b-ok" data-id="${esc(x.id)}" style="padding:8px;font-size:11px;">✅ Approve</button>
+              <button type="button" class="btn-3d-gold adm-b-ok" data-id="${esc(x.id)}" style="padding:8px;font-size:11px;">✅ وافق وابعت</button>
               <button type="button" class="btn-3d-danger adm-b-no" data-id="${esc(x.id)}" style="padding:8px;font-size:11px;">❌ Reject</button>
             </div>
           </div>`).join('');
@@ -2533,13 +2541,22 @@
           const u = b.getAttribute('data-url');
           if (/^https:\/\/t\.me\//i.test(u) && tg.openTelegramLink) tg.openTelegramLink(u); else if (tg.openLink) tg.openLink(u); else window.open(u, '_blank');
         }));
-        const review = async (id, approve) => {
+        // approving sends the reward to the player's wallet right away (it can take up to a minute)
+        const review = async (id, approve, btn) => {
           const amount = Number(box.querySelector(`.adm-b-amt[data-id="${id}"]`).value);
           const reason = box.querySelector(`.adm-b-why[data-id="${id}"]`).value.trim();
-          try { await api("adminBounty", { id, approve, amount, reason }); showToast(approve ? `✅ +${fmtR(amount)} sent` : '❌ Rejected'); await loadAdminBounties(); }
-          catch (err) { showToast('❌ ' + err.message, '#ef4444'); }
+          if (approve && !confirm(`ابعت ${fmtR(amount)} ${config.coinSym} لمحفظة اللاعب دلوقتي؟`)) return;
+          const done = approve ? busyBtn(btn, '⏳ بيتبعت… استنى') : () => {};
+          try {
+            const r = await api("adminBounty", { id, approve, amount, reason });
+            if (!approve) showToast('❌ Rejected');
+            else bountyResultToast(r, amount);
+          } catch (err) { showToast('❌ ' + err.message, '#ef4444'); }
+          done();
+          await loadAdminBounties();
+          if (approve) loadAdminData().catch(() => {});
         };
-        box.querySelectorAll('.adm-b-ok').forEach(b => b.addEventListener('click', () => review(b.getAttribute('data-id'), true)));
+        box.querySelectorAll('.adm-b-ok').forEach(b => b.addEventListener('click', () => { if (!b.disabled) review(b.getAttribute('data-id'), true, b); }));
         box.querySelectorAll('.adm-b-no').forEach(b => b.addEventListener('click', () => review(b.getAttribute('data-id'), false)));
       } catch (err) { box.textContent = '❌ ' + err.message; }
     }
@@ -2582,6 +2599,15 @@
       try { await api("adminWd", { docId: w.docId, decision: "unsend" }); showToast('↩️ السحب رجع مستني. تقدر تدفعه تاني'); } catch (err) { showToast('❌ ' + err.message, '#ef4444'); }
       await loadAdminData().catch(() => {});
     }
+    function bountyResultToast(r, amount) {
+      if (r.to === 'balance') return showToast(`💰 اتضافت ${fmtR(amount)} لرصيده في البوت، لأنه مربطش محفظة`, '#d97706');
+      if (r.status === 'paid') {
+        if (r.posted === false) return showToast('✅ اتبعتت لمحفظته، بس الإثبات منزلش في قناة السحوبات (' + (r.postWhy || 'مفيش رد') + '). خلّي البوت مشرف هناك', '#d97706');
+        SoundFX.buySuccess(); return showToast('✅ اتبعتت لمحفظته ونزل الإثبات في قناة السحوبات');
+      }
+      if (r.status === 'sending') return showToast(`⏳ اتبعتت وبتستنى الشبكة. اضغط «تحقق» على السحب #${r.wdNum} في تاب السحوبات بعد دقيقة`, '#d97706');
+      showToast(`📌 السحب #${r.wdNum} مستني في تاب السحوبات: ${r.why || 'ادفعه من هناك'}`, '#d97706');
+    }
     function autoResultToast(r) {
       if (r.status === 'paid') {
         if (r.posted === false) showToast('✅ اتبعت ووصل للاعب، بس الإثبات منزلش في قناة السحوبات (' + (r.why || 'مفيش رد') + '). خلّي البوت مشرف هناك', '#d97706');
@@ -2596,7 +2622,7 @@
       try {
         const txHash = isReject ? "" : (prompt("Paste the TX hash or its tonviewer link (optional):") || "");
         const r = await api("adminWd", { docId: w.docId, decision: isReject ? "reject" : "pay", txHash });
-        if (isReject) { SoundFX.error(); showToast("❌ Withdrawal rejected & refunded."); }
+        if (isReject) { SoundFX.error(); showToast(w.kind === 'bounty' ? "↩️ اترفض، والمبلغ اتحط في رصيده في البوت" : "❌ Withdrawal rejected & refunded."); }
         else if (r.posted === false) showToast("⚠️ Paid, but the proof was not posted in the payout channel (" + (r.why || 'no answer') + "). Make the bot an admin there.", "#d97706");
         else { SoundFX.buySuccess(); showToast("✅ Payout confirmed!"); }
         await loadAdminData();
@@ -2620,12 +2646,13 @@
       box.innerHTML = allWithdrawalsDB.map(w => `
         <div class="user-row-card">
           <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-            <strong>🔢 #${esc(w.wdNum)} — ${esc(w.userName)}</strong>
+            <strong>🔢 #${esc(w.wdNum)} — ${esc(w.userName)}${w.kind === 'bounty' ? ' <span style="color:#FBBF24;">· 📣 بونتي</span>' : ''}</strong>
             <span style="color:${w.status.includes('Paid') ? '#22c55e' : (w.status.includes('Rejected') ? '#ef4444' : (w.status.includes('Sending') ? '#fbbf24' : 'var(--gb)'))};font-weight:800;">${esc(w.status)}</span>
           </div>
           <div style="font-size:10px;color:var(--m);word-break:break-all;direction:ltr;margin-bottom:6px;">${esc(w.walletAddr)}</div>
           <div style="font-size:11.5px;margin-bottom:8px;">Amount: ${esc(w.amt)} · <strong>Net: ${esc(w.net)} ${esc(config.coinSym)}</strong></div>
           ${riskHtml(w)}
+          ${w.kind === 'bounty' && w.status.includes('Pending') ? `<div style="font-size:10.5px;line-height:1.5;color:#FBBF24;direction:rtl;text-align:right;margin-bottom:8px;">📣 مكافأة بونتي وافقت عليها. الرفض بيحط المبلغ في رصيده في البوت بدل المحفظة.</div>` : ''}
           ${w.status.includes('Sending') ? `<button class="btn-3d-dark adm-wd-check" data-id="${esc(w.docId)}" style="padding:8px;font-size:11px;width:100%;color:#fbbf24;">🔄 تحقق: وصل ولا لسه؟</button>` : ''}
           ${w.status.includes('Sending') && sendStuck(w) ? `
           <div style="font-size:10.5px;line-height:1.5;color:var(--m);direction:rtl;text-align:right;margin:8px 0 6px;">لو «تحقق» مش بيحسمها: افتح محفظة السحب ودوّر على تحويل مكتوب عليه «payout #${esc(w.wdNum)}». خرج منها ولا لأ؟</div>
