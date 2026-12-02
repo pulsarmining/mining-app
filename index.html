@@ -2462,8 +2462,9 @@
       if (!list.length) { box.innerHTML = `<div class="empty">${esc(trx('po_none'))}</div>`; return; }
       box.innerHTML = list.map(p => {
         const name = String(p.name || '***'), tx = /^https:\/\/tonviewer\.com\//.test(p.tx || '') ? `<button type="button" class="h-tx" data-url="${esc(p.tx)}">${esc(trx('tx_btn'))}</button>` : '';
-        const when = (p.b ? ' · ' + trx('wd_bounty') : '') + (Number(p.at) ? ' · ' + agoText(Number(p.at)) : '');
-        return `<div class="h-row"><span class="po-av" aria-hidden="true">${esc(Array.from(name)[0] || '•')}</span><span class="po-who"><b><bdi>${esc(name)}</bdi></b><small>${esc(iso('#' + (Number(p.n) || '')))}${esc(when)}</small></span><span class="h-end"><span class="po-amt">+${esc(fmtR(Number(p.net) || 0))} <small>${esc(config.coinSym)}</small></span>${tx}</span></div>`;
+        // no withdrawal number here (02-12-2026): the kind and how long ago are enough
+        const meta = [p.b ? trx('wd_bounty') : '', Number(p.at) ? agoText(Number(p.at)) : ''].filter(Boolean).join(' · ');
+        return `<div class="h-row"><span class="po-av" aria-hidden="true">${esc(Array.from(name)[0] || '•')}</span><span class="po-who"><b><bdi>${esc(name)}</bdi></b>${meta ? `<small>${esc(meta)}</small>` : ''}</span><span class="h-end"><span class="po-amt">+${esc(fmtR(Number(p.net) || 0))} <small>${esc(config.coinSym)}</small></span>${tx}</span></div>`;
       }).join('');
       box.querySelectorAll('.h-tx').forEach(b => b.addEventListener('click', () => { const u = b.getAttribute('data-url'); if (tg && tg.openLink) tg.openLink(u); else window.open(u, '_blank'); }));
     }
