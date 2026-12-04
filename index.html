@@ -1288,8 +1288,8 @@
             <p class="adm-hint">البوت بينشر البوست بنفسه، وإيموجي باقته (<span dir="ltr">🌌 ⚡ 🛰️ 🧑‍🚀 🚀 🌠 🔋 🌟 ✅ 💎 📢 💸</span>) بيظهر مميز. اكتب **الكلام** بين نجمتين عشان يبقى Bold. لازم البوت يكون أدمن في القناة، ولينكها محفوظ في الإعدادات.</p>
             <p class="adm-hint">⚠️ تيليجرام بيسمح للبوت بالإيموجي المميز في الجروب بس، مش في القنوات. للقنوات دوس «📩 ابعتهولي»: البوست هيوصلك في شات البوت، حوّله (<bdi dir="ltr">Forward</bdi>) للقناة واختار <bdi dir="ltr" style="white-space:nowrap">«Hide sender name»</bdi>، والإيموجي المميز هيفضل.</p>
             <div class="grid-2">
-              <div><label for="adm-post-to">فين</label><select id="adm-post-to" class="input-3d"><option value="news">📢 قناة التحديثات: التعريف</option><option value="payouts">💸 قناة السحوبات</option><option value="chat">💬 جروب الشات: القواعد والأسئلة</option><option value="coin">🪙 قناة التحديثات: إطلاق العملة (بعد البول)</option></select></div>
-              <div><label for="adm-post-img">الصورة</label><select id="adm-post-img" class="input-3d"><option value="news">صورة التحديثات</option><option value="payouts">صورة السحوبات</option><option value="chat">صورة الشات</option><option value="">من غير صورة</option></select></div>
+              <div><label for="adm-post-to">فين</label><select id="adm-post-to" class="input-3d"><option value="news">📢 قناة التحديثات: التعريف</option><option value="payouts">💸 قناة السحوبات</option><option value="chat">💬 جروب الشات: القواعد والأسئلة</option><option value="coin">🪙 قناة التحديثات: إطلاق العملة (بعد البول)</option><option value="promo_ar">📣 منشور دعاية بالعربي (لقناتك)</option><option value="promo_en">📣 منشور دعاية بالإنجليزي (لقناتك)</option></select></div>
+              <div><label for="adm-post-img">الصورة</label><select id="adm-post-img" class="input-3d"><option value="news">صورة التحديثات</option><option value="payouts">صورة السحوبات</option><option value="chat">صورة الشات</option><option value="promo_ar">صورة الدعاية (عربي)</option><option value="promo_en">صورة الدعاية (إنجليزي)</option><option value="">من غير صورة</option></select></div>
             </div>
             <div id="adm-post-where" class="adm-preview"></div>
             <div id="adm-post-coin" class="adm-preview" hidden></div>
@@ -3207,8 +3207,10 @@
     // the ready posts (rewritten 04-12-2026): what PULSAR is (news), how payouts work (payouts), the rules and the questions
     // players ask most (chat), and the coin launch for the news channel once the pool is up. The numbers come from the saved
     // settings, so each post says what the bot really does; a line whose setting is off is left out.
-    const POST_TO = { news: 'news', payouts: 'payouts', chat: 'chat', coin: 'news' }; // the channel each post goes to
-    const POST_IMG = { news: 'news', payouts: 'payouts', chat: 'chat', coin: 'news' }; // its picture (each fits the 1,024 a picture allows)
+    // promo_ar / promo_en (04-12-2026): the promo post with the picture of the real app screens, for the owner's own channel
+    // ("📩 ابعتهولي", then forward it), or the news channel
+    const POST_TO = { news: 'news', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'news', promo_en: 'news' }; // the channel each post goes to
+    const POST_IMG = { news: 'news', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'promo_ar', promo_en: 'promo_en' }; // its picture (each fits the 1,024 a picture allows)
     function postTemplate(to) {
       const c = adminCfg || {}, sym = c.coinSym || '$PLSR', at = (to2) => { const w = postWhere(to2); return w.startsWith('@') ? w : ''; };
       const pay = at('payouts'), news = at('news'), chat = at('chat'), bot = chanName(c.botUsername), play = bot ? ['🚀 Play: @' + bot] : [];
@@ -3239,6 +3241,24 @@
         .concat(coinInfo && coinInfo.revoked && coinInfo.supply > 0 ? [`✅ Minting is closed: there will never be more than ${fmtBig(coinInfo.supply)} ${sym}.`, ''] : [])
         .concat([`🔋 Hold ${sym} in your verified wallet to level up and mine up to ${n(top[1])} a day.`, '', `🚀 Buy ${sym}:`, config.buySwapUrl || defaultConfig.buySwapUrl, '',
           `Buy only with this contract. Any other "${sym.replace(/^\$/, '')}" is fake.`]).join('\n');
+      const link = bot ? 't.me/' + bot : '', mil = (x) => (x % 1e6 === 0 ? x / 1e6 + ' مليون' : fmtBig(x));
+      const both = num(c.halvingEvery) > 0 && num(c.miningCap) > 0;
+      if (to === 'promo_ar') return ['🌌 **PULSAR: بوت تعدين جديد على تليجرام**', '', `عدّن عملة ${sym} كل يوم من موبايلك، واسحبها على محفظة TON بتاعتك.`, '',
+        `⚡ التعدين: ${n(lv[0][1])} ${sym} في اليوم من أول مستوى` + (act ? `، بعد رسوم تفعيل مرة واحدة ${act}` : ''),
+        `🔋 المستويات: احتفظ بـ ${sym} في محفظتك الموثّقة وعلّي سرعتك لحد ${n(top[1])} في اليوم`]
+        .concat(refP > 0 ? [`🧑‍🚀 الدعوات: خد ${refP}% من تعدين أصحابك` + (gl > 1 ? ` من أول ما يوصلوا المستوى ${gl}` : '')] : [])
+        .concat(num(c.bountyMax) > 0 ? [`📢 صناع المحتوى: بوست أو فيديو عن PULSAR بيجيبلك من ${n(c.bountyMin)} لـ ${n(c.bountyMax)} ${sym}`] : [])
+        .concat([`💸 السحب: من ${minWd}` + (feeP > 0 || holdP > 0 ? ' (' + [feeP > 0 ? `برسوم ${feeP}%` : '', holdP > 0 ? `ولازم يكون في محفظتك ${holdP}% من المبلغ` : ''].filter(Boolean).join('، ') + ')' : '') + '، وكل سحب بيتنشر في قناة السحوبات بلينك العملية'])
+        .concat(both ? ['', `🌠 المكافآت بتقل للنص كل ما ${mil(num(c.halvingEvery))} عملة تتعدّن، والتعدين بيقف عند ${mil(num(c.miningCap))}. يعني اللي يبدأ بدري بياخد أكتر.`] : [])
+        .concat(link ? ['', '🚀 ابدأ دلوقتي: ' + link] : []).concat(['', '✅ الفريق عمره ما هيكلمك الأول ولا هيطلب كلمات محفظتك.']).join('\n');
+      if (to === 'promo_en') return ['🌌 **PULSAR: a new mining bot on Telegram**', '', `Mine ${sym} every day from your phone and withdraw it to your TON wallet.`, '',
+        `⚡ Mine: ${n(lv[0][1])} ${sym} a day at Level 1` + (act ? `, after a one-time ${act} activation` : ''),
+        `🔋 Level up: hold ${sym} in your verified wallet to mine up to ${n(top[1])} a day`]
+        .concat(refP > 0 ? [`🧑‍🚀 Invite: earn ${refP}% of what your friends mine` + (gl > 1 ? ` once they reach Level ${gl}` : '')] : [])
+        .concat(num(c.bountyMax) > 0 ? [`📢 Create: a post or video about PULSAR earns ${n(c.bountyMin)}–${n(c.bountyMax)} ${sym}`] : [])
+        .concat([`💸 Withdraw: from ${minWd}` + (feeP > 0 || holdP > 0 ? ' (' + [feeP > 0 ? `${feeP}% fee` : '', holdP > 0 ? `${holdP}% of the amount held in your wallet` : ''].filter(Boolean).join(', ') + ')' : '') + '. Every payout is posted in our Payouts channel with its transaction link'])
+        .concat(both ? ['', `🌠 Rewards halve every ${fmtBig(num(c.halvingEvery))} ${sym} mined, and mining ends at ${fmtBig(num(c.miningCap))}. The earlier you start, the more you mine.`] : [])
+        .concat(link ? ['', '🚀 Start now: ' + link] : []).concat(['', "✅ The team will never DM you first or ask for your wallet's secret words."]).join('\n');
       return ['🌌 **Welcome to PULSAR**', '', `PULSAR is a mining game on Telegram. Mine ${sym} every day, level up, and withdraw to your TON wallet.`, '',
         `⚡ **Mine:** Level 1 mines ${n(lv[0][1])} ${sym} a day` + (act ? `, after a one-time ${act} activation` : '') + '. Collect at least once a day so your reactor never stops.',
         `🔋 **Level up:** hold ${sym} in your verified wallet to climb ${lv.length} levels, up to ${n(top[1])} a day.`]
@@ -3273,7 +3293,7 @@
       const to = document.getElementById('adm-post-to').value, img = document.getElementById('adm-post-img').value, w = postWhere(to);
       const where = document.getElementById('adm-post-where'), count = document.getElementById('adm-post-count');
       where.style.color = w ? 'var(--m)' : '#f87171';
-      where.textContent = w ? 'هيتنشر في ' + iso(w) : '❌ ' + { news: 'حط لينك قناة التحديثات (زرار News أو القناة 1) واحفظ الأول', payouts: 'حط قناة إثباتات السحب واحفظ الأول', chat: 'حط لينك جروب الشات واحفظ الأول' }[POST_TO[to] || to];
+      where.textContent = w ? 'هيتنشر في ' + iso(w) + (/^promo/.test(to) ? '. ولقناتك: دوس «📩 ابعتهولي» وحوّله (Forward) لها' : '') : '❌ ' + { news: 'حط لينك قناة التحديثات (زرار News أو القناة 1) واحفظ الأول', payouts: 'حط قناة إثباتات السحب واحفظ الأول', chat: 'حط لينك جروب الشات واحفظ الأول' }[POST_TO[to] || to];
       const n = document.getElementById('adm-post-text').value.trim().replace(/\*\*/g, '').replace(/`/g, '').length, max = img ? 1024 : 4096;
       count.style.color = n > max ? '#f87171' : 'var(--m)';
       count.textContent = `${n.toLocaleString('en-US')} من ${max.toLocaleString('en-US')} حرف${img ? ' (الحد مع صورة)' : ''}`;
