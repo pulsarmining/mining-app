@@ -1250,6 +1250,7 @@
               <div><label for="adm-post-img">الصورة</label><select id="adm-post-img" class="input-3d"><option value="news">صورة التحديثات</option><option value="payouts">صورة السحوبات</option><option value="chat">صورة الشات</option><option value="">من غير صورة</option></select></div>
             </div>
             <div id="adm-post-where" class="adm-preview"></div>
+            <div id="adm-post-coin" class="adm-preview" hidden></div>
             <label for="adm-post-text">البوست</label>
             <textarea id="adm-post-text" class="input-3d" rows="12" spellcheck="false"></textarea>
             <div id="adm-post-count" class="adm-preview"></div>
@@ -3102,10 +3103,12 @@
           '🛰️ **When do I get paid?** After the team reviews your request. ' + (pay ? `Every payout is posted in ${pay}.` : 'Every payout is posted in our Payouts channel.')])
         .concat(refP > 0 ? [`🌟 **Referrals?** You get ${refP}% of what a friend mines` + (gl > 1 ? ` once they reach Level ${gl}.` : '.')] : [])
         .concat(news || play.length ? [''] : []).concat(play).concat(news ? ['📢 News: ' + news] : []).join('\n');
-      if (to === 'coin') return [`🌟 **${sym} is live on STON.fi**`, '', '💎 Official contract:', '`' + OFFICIAL_JETTON + '`', '',
-        '🔒 Liquidity locked: ⟨paste the lock link⟩', `✅ Minting is closed: there will never be more than 200M ${sym}.`, '',
-        `🔋 Hold ${sym} in your verified wallet to level up and mine up to ${n(top[1])} a day.`, '', `🚀 Buy ${sym}:`, config.buySwapUrl || defaultConfig.buySwapUrl, '',
-        `Buy only with this contract. Any other "${sym.replace(/^\$/, '')}" is fake.`].join('\n');
+      // 04-12-2026: no line about locked liquidity (the owner isn't locking it yet), and "minting is closed" only once the
+      // blockchain shows the Revoke, with the supply the blockchain has
+      if (to === 'coin') return [`🌟 **${sym} is live on STON.fi**`, '', '💎 Official contract:', '`' + OFFICIAL_JETTON + '`', '']
+        .concat(coinInfo && coinInfo.revoked && coinInfo.supply > 0 ? [`✅ Minting is closed: there will never be more than ${fmtBig(coinInfo.supply)} ${sym}.`, ''] : [])
+        .concat([`🔋 Hold ${sym} in your verified wallet to level up and mine up to ${n(top[1])} a day.`, '', `🚀 Buy ${sym}:`, config.buySwapUrl || defaultConfig.buySwapUrl, '',
+          `Buy only with this contract. Any other "${sym.replace(/^\$/, '')}" is fake.`]).join('\n');
       return ['🌌 **Welcome to PULSAR**', '', `PULSAR is a mining game on Telegram. Mine ${sym} every day, level up, and withdraw to your TON wallet.`, '',
         `⚡ **Mine:** Level 1 mines ${n(lv[0][1])} ${sym} a day` + (act ? `, after a one-time ${act} activation` : '') + '. Collect at least once a day so your reactor never stops.',
         `🔋 **Level up:** hold ${sym} in your verified wallet to climb ${lv.length} levels, up to ${n(top[1])} a day.`]
@@ -3117,6 +3120,25 @@
         .concat(['', "The team will never DM you first or ask for your wallet's secret words."]).join('\n');
     }
     let postTpl = '';
+    // the coin on the blockchain for the coin launch post: has the owner pressed Revoke (minter.ton.org), and the supply
+    let coinInfo = null, coinAsk = 0;
+    async function loadCoin() {
+      const el = document.getElementById('adm-post-coin'), my = ++coinAsk;
+      el.hidden = false; el.style.color = 'var(--m)'; el.textContent = '⏳ بشوف العملة على البلوكتشين…';
+      try {
+        const r = await api('adminCoin', {});
+        if (my !== coinAsk) return;
+        coinInfo = { revoked: r.revoked === true, supply: Number(r.supply) || 0 };
+        el.style.color = coinInfo.revoked ? '#86EFAC' : '#fbbf24';
+        el.textContent = coinInfo.revoked ? `✅ العملة متعملها Revoke: البوست بيقول إن مفيش عملات جديدة هتتعمل (الموجود كله ${fmtBig(coinInfo.supply)}).`
+          : '🔓 العملة لسه متعملهاش Revoke، فالبوست من غير سطر «Minting is closed». لو عملت Revoke من minter.ton.org، دوس «↺ النص الجاهز».';
+      } catch (err) {
+        if (my !== coinAsk) return;
+        coinInfo = null; el.style.color = '#f87171';
+        el.textContent = '⚠️ مقدرتش أشوف العملة على البلوكتشين دلوقتي (' + err.message + ')، فالبوست من غير سطر «Minting is closed». دوس «↺ النص الجاهز» كمان دقيقة.';
+      }
+      if (document.getElementById('adm-post-to').value === 'coin') postFill(false);
+    }
     function postInfo() {
       const to = document.getElementById('adm-post-to').value, img = document.getElementById('adm-post-img').value, w = postWhere(to);
       const where = document.getElementById('adm-post-where'), count = document.getElementById('adm-post-count');
@@ -3131,10 +3153,13 @@
       if (force || !ta.value.trim() || ta.value === postTpl) { postTpl = postTemplate(to); ta.value = postTpl; }
       postInfo();
     }
-    document.getElementById('adm-post-to').addEventListener('change', (e) => { document.getElementById('adm-post-img').value = POST_IMG[e.target.value] ?? ''; postFill(false); });
+    document.getElementById('adm-post-to').addEventListener('change', (e) => {
+      document.getElementById('adm-post-img').value = POST_IMG[e.target.value] ?? ''; postFill(false);
+      if (e.target.value === 'coin') loadCoin(); else { coinAsk++; document.getElementById('adm-post-coin').hidden = true; }
+    });
     document.getElementById('adm-post-img').addEventListener('change', postInfo);
     document.getElementById('adm-post-text').addEventListener('input', postInfo);
-    document.getElementById('btn-adm-post-tpl').addEventListener('click', () => postFill(true));
+    document.getElementById('btn-adm-post-tpl').addEventListener('click', () => { postFill(true); if (document.getElementById('adm-post-to').value === 'coin') loadCoin(); });
     const openTgLink = (u) => { if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, '_blank'); };
     async function sendPost(ev, toMe) {
       const b = ev.currentTarget, out = document.getElementById('adm-post-result');
