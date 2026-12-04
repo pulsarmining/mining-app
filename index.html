@@ -1644,6 +1644,7 @@
     let refCommissionEarned = 0;
     let invitedById = null, refBonusPaid = false;
     let refGoalN = 0, refGoalsDone = {}, isClaimingGoal = false; // crew milestones: friends counted (server decides how), milestones claimed
+    let wdTyped = false; // the player changed the withdraw amount: refreshes leave it alone
     let wdHistory = [], myReferrals = [], usersDB = [], allWithdrawalsDB = [], currentUserFilter = 'all';
     let dailyStreak = 0;
     let lastDailyCheckIn = 0;
@@ -1928,6 +1929,10 @@
       localStorage.removeItem('vk_banned_' + CURRENT_UID);
       document.getElementById('banned-screen').style.display = 'none';
       config = Object.assign({}, defaultConfig, j.settings || {});
+      { // the withdraw field starts at the owner's minimum (until the player types in it or taps Max)
+        const wi = document.getElementById('wd-input-amt'), mw = Math.max(0, Math.floor(Number(config.minWithdraw) || 0));
+        if (wi && mw) { wi.min = mw; if (!wdTyped && Number(wi.value) !== mw) wi.value = mw; }
+      }
       if (j.emission) emission = j.emission;
       needsActivation = !!d.needsActivation;
       document.body.classList.toggle('acct-verified', d.activated === true); // paid the activation: the verified seal
@@ -3161,6 +3166,7 @@
     document.getElementById('btn-wd-max').addEventListener('click', () => {
       const inp = document.getElementById('wd-input-amt');
       inp.value = Math.max(Number(config.minWithdraw) || 0, Math.floor(minedInApp));
+      wdTyped = true;
       updateWdCalculation();
     });
     document.getElementById('btn-close-settings').addEventListener('click', closeSettings);
@@ -3214,7 +3220,7 @@
     document.getElementById('btn-boost-wallet').addEventListener('click', (e) => (linkedWalletAddr ? verifyWallet(e) : connectTonWallet(e)));
     document.getElementById('btn-sync-hold').addEventListener('click', () => syncOnChainJettonHold(true));
     document.getElementById('btn-disconnect-wallet').addEventListener('click', disconnectTonWallet);
-    document.getElementById('wd-input-amt').addEventListener('input', updateWdCalculation);
+    document.getElementById('wd-input-amt').addEventListener('input', () => { wdTyped = true; updateWdCalculation(); });
     document.getElementById('btn-request-wd').addEventListener('click', requestWithdrawal);
 
     document.getElementById('btn-watch-ad').addEventListener('click', e => {
