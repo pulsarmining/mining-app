@@ -742,6 +742,26 @@
     .goal-track.dense .gnode .hex b{font-size:11px}
     .goal-track.dense .gnode span{font-size:9.5px}
     .goal-note{margin:9px 4px 0;font-size:11.5px;line-height:1.4;color:var(--m);text-align:center}
+    /* weekly invite contest (Friends, 04-12-2026): the prizes on a podium, this week's top 10, the player's own points */
+    .story-btn{margin-top:8px}
+    .story-btn[hidden],.contest-card[hidden]{display:none}
+    .ct-prizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:7px;margin:0 0 12px}
+    .ct-pz{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px 8px;border-radius:12px;background:var(--card2);border:1px solid var(--line2)}
+    .ct-pz span{font-size:18px;line-height:1}
+    .ct-pz b{font:700 14px/1 var(--display);color:#fff;font-variant-numeric:tabular-nums}
+    .ct-pz.p1{border-color:rgba(252,211,77,.55);background:linear-gradient(180deg,rgba(252,211,77,.16),rgba(252,211,77,.03))}
+    .ct-pz.p1 b{color:#FCD34D}
+    .ct-pz.p2{border-color:rgba(203,213,225,.4)}
+    .ct-pz.p3{border-color:rgba(217,119,6,.45)}
+    .ct-list{list-style:none;margin:0;padding:0}
+    .ct-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 6px;border-radius:10px;font-size:13px;color:#E2E8F0}
+    .ct-row+.ct-row{border-top:1px solid rgba(124,58,237,.12)}
+    .ct-row.me{background:rgba(124,58,237,.16);border-top-color:transparent}
+    .ct-r{font:600 13px/1 var(--display);color:var(--m);text-align:center;font-variant-numeric:tabular-nums}
+    .ct-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+    .ct-n{font:700 13px/1 var(--display);color:#C4B5FD;font-variant-numeric:tabular-nums}
+    .ct-empty{font-size:12.5px;color:var(--m);text-align:center;padding:10px 0}
+    .ct-mine{margin:10px 0 0;font-size:12.5px;font-weight:600;color:#DDD6FE;text-align:center}
     @media (prefers-reduced-motion: reduce){.dnode.active b::after,.gnode.ready .hex{animation:none}.lr-fill,.row-bar i{transition:none}}
     /* light mode (weak phones, see the script in <head>): nothing moves on its own, the big blurs go; taps and sheets still animate */
     html.lite *,html.lite *::before,html.lite *::after{animation:none!important}
@@ -980,6 +1000,7 @@
           <button type="button" class="pill primary wide" id="btn-copy-ref"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span data-i18n="copy_btn">Copy link</span></button>
           <button type="button" class="pill ghost wide" id="btn-share-ref"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5l5 5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span data-i18n="share_btn">Share</span></button>
         </div>
+        <button type="button" class="pill ghost wide story-btn" id="btn-story-ref" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3.2 2.4"/><path d="M12 8.5v7M8.5 12h7"/></svg><span data-i18n="story_btn">Share to story</span></button>
       </div>
 
       <div class="strip strip-card">
@@ -1000,6 +1021,17 @@
         <div class="goal-track" id="goal-track" role="list"></div>
         <button type="button" class="btn-3d-gold daily-claim" id="btn-claim-goal">Claim</button>
         <p class="goal-note" id="goal-note">Counts friends who activate mining from your link</p>
+      </div>
+
+      <div class="card-3d contest-card" id="contest-card" hidden>
+        <div class="pn-head">
+          <h4 data-i18n="ct_title">Weekly invite contest</h4>
+          <span class="pn-meta" id="ct-left"></span>
+        </div>
+        <div class="ct-prizes" id="ct-prizes"></div>
+        <ol class="ct-list" id="ct-list"></ol>
+        <p class="ct-mine" id="ct-mine"></p>
+        <p class="goal-note" id="ct-note"></p>
       </div>
 
       <div class="card-3d list-card">
@@ -1207,6 +1239,13 @@
             <div id="adm-goals-preview" style="font-size:11px;line-height:1.5;margin:-4px 0 8px;"></div>
             <label for="adm-ref-goal-lvl">مستوى الصاحب النشط: صاحب الرابط بياخد النسبة من تجميعات صاحبه وهو في المستوى ده أو أعلى، والصاحب بيتحسب في الإنجازات من أول ما يوصله (1 = الدفع لوحده يكفي)</label>
             <input type="number" min="1" max="200" step="1" id="adm-ref-goal-lvl" class="input-3d">
+            <label for="adm-contest-prizes">🏆 جوايز مسابقة الدعوات الأسبوعية: الأول، التاني، التالت… (فاضية = مقفولة)</label>
+            <input type="text" id="adm-contest-prizes" class="input-3d" style="direction:ltr;" placeholder="10000, 5000, 2500" autocomplete="off">
+            <p class="adm-hint">كل صاحب بيوصل «مستوى الصاحب النشط» في الأسبوع بيدّي اللي دعاه نقطة، والنقط بتتحسب بس والمسابقة شغالة. الأسبوع من الاتنين لحد الحد بتوقيت القاهرة. اللاعيبة بيشوفوا الترتيب في صفحة الأصدقاء. لما الأسبوع يخلص، الفايزين بيظهروا تحت، وانت بتدفعلهم: الجايزة بتتضاف لرصيدهم، وبتوصلهم رسالة. كل أسبوع بيتدفع بالجوايز اللي كانت عليه، حتى لو غيّرتها أو قفلت المسابقة بعدها.</p>
+            <details class="adm-po" id="adm-ct" dir="rtl">
+              <summary>🏆 نتيجة المسابقة والفايزين</summary>
+              <div id="adm-ct-body"></div>
+            </details>
           </section>
 
           <section class="adm-sec">
@@ -1495,7 +1534,7 @@
         nav_mine:"Mine", nav_tasks:"Tasks", nav_boost:"Boost", nav_friends:"Friends", nav_profile:"Profile",
         tank_full:"Tank full · collect now", tank_fill:"24h tank ·", st_active:"Active", st_turbo:"Turbo ×2 active", st_paused:"Paused · tank full",
         daily_login_title:"Daily login", claim_daily_btn:"Claim daily reward",
-        day:"Day", claimed:"Claimed", no_refs_yet:"No invited friends yet.", day_of:"Day {n} of 7", daily_next:"Next reward in {t}", claim_today:"Claim {n}", earn_more:"More ways to earn", done_lbl:"Done", level_lbl:"Level", boost_need:"Hold {n} more {coin} in your wallet to reach level {l}", boost_max:"You reached the top level", lvl_cur:"Current", lvl_open:"Unlocked", lvl_hold:"Hold {n}", ref_rule_1:"A friend becomes active after holding {n}+ coins in a connected wallet", ref_rule_2:"You get {p}% of everything an active friend collects", ref_rule_2l:"You get {p}% of everything a friend collects at Level {l} or higher", ref_rule_lv:"A friend turns Active at Level {l}: {n}+ coins in a verified wallet", wallet_on:"Connected", wallet_off:"Not connected", wallet_none:"No wallet connected yet", max_btn:"Max", wd_ok:"Withdrawal unlocked", wd_lock:"Hold {p}% ({n} {coin}) in a connected wallet to withdraw", wd_none:"No withdrawals yet", wd_wait:"Next withdrawal in {t}", bounty_wait:"Next link in {t}", bounty_r4:"One link every 24 hours", settings_sub:"Language and sound", st_pending:"Pending", st_paid:"Paid", st_rejected:"Rejected", ref_st_active:"Active", ref_st_pending:"Pending", tx_btn:"TX", ranks:"Cadet,Pilot,Navigator,Engineer,Commander,Captain,Major,Colonel,Admiral,Pulsar", levels_title:"Levels", lvl_rule:"Your speed counts only the coins that stayed in your wallet since your last collect.", lvl_soon:"Next collect", lvl_next_collect:"Level {l} starts from your next collect", lvl_connect:"Connect a TON wallet and hold {coin} to mine faster", lvl_verify:"Verify your wallet so your coins count for levels", wverify_btn:"Verify wallet", wallet_verified:"Wallet verified", verify_failed:"Wallet connected but not verified. Tap Verify wallet to try again", wallet_ver:"Verified", wallet_unver:"Not verified", ref_rule_act:"You get {n} coins when a friend activates mining", wallet_loading:"The wallet is still loading, try again", goal_title:"Crew milestones", goal_meta:"{n} activated", goal_note:"Counts friends who activate mining from your link", goal_all:"All milestones reached", goal_meta_lvl:"{n} at Level {l}+", goal_note_lvl:"Counts friends from your link who reach Level {l}", lv_chip:"Lv {l}", lvl_all:"All {n} levels", lvl_less:"Show fewer", lt_hold:"Hold", lt_day:"Per day", hold_title:"Hold {coin}", hold_verify:"Verify your wallet to earn {p} a day", hold_activate:"Activate mining first", hold_start_sub:"{p} a day on coins you keep 24h", hold_need:"Keep {n}+ {coin} in your wallet to start", hold_count:"Counting {n} {coin}", hold_ready:"24 hours done", hold_start_btn:"Start", hold_claim_btn:"Claim", hold_verify_btn:"Verify", hold_act_btn:"Activate", hold_started:"Round started: keep {n} {coin} for 24 hours", hold_got:"{n} {coin} for holding!", hold_none:"No reward: less than {n} {coin} stayed in your wallet the whole 24 hours"
+        day:"Day", claimed:"Claimed", no_refs_yet:"No invited friends yet.", day_of:"Day {n} of 7", daily_next:"Next reward in {t}", claim_today:"Claim {n}", earn_more:"More ways to earn", done_lbl:"Done", level_lbl:"Level", boost_need:"Hold {n} more {coin} in your wallet to reach level {l}", boost_max:"You reached the top level", lvl_cur:"Current", lvl_open:"Unlocked", lvl_hold:"Hold {n}", ref_rule_1:"A friend becomes active after holding {n}+ coins in a connected wallet", ref_rule_2:"You get {p}% of everything an active friend collects", ref_rule_2l:"You get {p}% of everything a friend collects at Level {l} or higher", ref_rule_lv:"A friend turns Active at Level {l}: {n}+ coins in a verified wallet", wallet_on:"Connected", wallet_off:"Not connected", wallet_none:"No wallet connected yet", max_btn:"Max", wd_ok:"Withdrawal unlocked", wd_lock:"Hold {p}% ({n} {coin}) in a connected wallet to withdraw", wd_none:"No withdrawals yet", wd_wait:"Next withdrawal in {t}", bounty_wait:"Next link in {t}", bounty_r4:"One link every 24 hours", settings_sub:"Language and sound", st_pending:"Pending", st_paid:"Paid", st_rejected:"Rejected", ref_st_active:"Active", ref_st_pending:"Pending", tx_btn:"TX", ranks:"Cadet,Pilot,Navigator,Engineer,Commander,Captain,Major,Colonel,Admiral,Pulsar", levels_title:"Levels", lvl_rule:"Your speed counts only the coins that stayed in your wallet since your last collect.", lvl_soon:"Next collect", lvl_next_collect:"Level {l} starts from your next collect", lvl_connect:"Connect a TON wallet and hold {coin} to mine faster", lvl_verify:"Verify your wallet so your coins count for levels", wverify_btn:"Verify wallet", wallet_verified:"Wallet verified", verify_failed:"Wallet connected but not verified. Tap Verify wallet to try again", wallet_ver:"Verified", wallet_unver:"Not verified", ref_rule_act:"You get {n} coins when a friend activates mining", wallet_loading:"The wallet is still loading, try again", goal_title:"Crew milestones", goal_meta:"{n} activated", goal_note:"Counts friends who activate mining from your link", goal_all:"All milestones reached", goal_meta_lvl:"{n} at Level {l}+", goal_note_lvl:"Counts friends from your link who reach Level {l}", lv_chip:"Lv {l}", lvl_all:"All {n} levels", lvl_less:"Show fewer", lt_hold:"Hold", lt_day:"Per day", hold_title:"Hold {coin}", hold_verify:"Verify your wallet to earn {p} a day", hold_activate:"Activate mining first", hold_start_sub:"{p} a day on coins you keep 24h", hold_need:"Keep {n}+ {coin} in your wallet to start", hold_count:"Counting {n} {coin}", hold_ready:"24 hours done", hold_start_btn:"Start", hold_claim_btn:"Claim", hold_verify_btn:"Verify", hold_act_btn:"Activate", hold_started:"Round started: keep {n} {coin} for 24 hours", hold_got:"{n} {coin} for holding!", hold_none:"No reward: less than {n} {coin} stayed in your wallet the whole 24 hours", story_btn:"Share to story", story_text:"⛏️ I'm mining {coin} on PULSAR. Join my crew: {link}", story_fail:"Your Telegram can't post stories from here yet", ct_title:"Weekly invite contest", ct_left:"{t} left", ct_mine:"Your points this week: {n}", ct_mine_r:"Your points this week: {n} · place {r}", ct_note:"A point for each friend from your link who reaches Level {l} this week. Prizes go to your balance.", ct_empty:"No points yet this week. Be the first!"
       },
       ar: {
         mining_rate:"سرعة التعدين", per_day:"يوميًا", pilot_rank:"الرتبة", price_lbl:"السعر", contract_lbl:"العقد الرسمي", daily_badge:"يومي", settings_title:"الإعدادات", language_lbl:"اللغة", sound_lbl:"المؤثرات الصوتية", current_rank:"مستوى المحفظة", claimed_in_app:"رصيدك في التطبيق",
@@ -1519,7 +1558,7 @@
         nav_mine:"التعدين", nav_tasks:"المهام", nav_boost:"السرعة", nav_friends:"الأصدقاء", nav_profile:"حسابي",
         tank_full:"الخزان ممتلئ · اجمع الآن", tank_fill:"خزان 24 ساعة ·", st_active:"نشط", st_turbo:"تيربو ×2 نشط", st_paused:"متوقف · الخزان ممتلئ",
         daily_login_title:"الدخول اليومي", claim_daily_btn:"استلم المكافأة اليومية",
-        day:"يوم", claimed:"تم الاستلام", no_refs_yet:"لا يوجد أصدقاء مدعوون حتى الآن.", day_of:"اليوم {n} من 7", daily_next:"المكافأة التالية بعد {t}", claim_today:"استلم {n}", earn_more:"طرق أخرى للربح", done_lbl:"تم", level_lbl:"المستوى", boost_need:"احتفظ بـ {n} {coin} إضافية في محفظتك للوصول إلى المستوى {l}", boost_max:"وصلت إلى أعلى مستوى", lvl_cur:"الحالي", lvl_open:"مفتوح", lvl_hold:"احتفظ بـ {n}", ref_rule_1:"يصبح صديقك مفعّلًا عندما يمتلك {n}+ عملة في محفظة مربوطة", ref_rule_2:"تحصل على {p}% من كل ما يجمعه صديقك المفعّل", ref_rule_2l:"تحصل على {p}% من كل ما يجمعه صديقك وهو في المستوى {l} أو أعلى", ref_rule_lv:"يصبح صديقك مفعّلًا عند المستوى {l}: {n}+ عملة في محفظة موثّقة", wallet_on:"مربوطة", wallet_off:"غير مربوطة", wallet_none:"لم تربط محفظة بعد", max_btn:"الكل", wd_ok:"السحب متاح", wd_lock:"احتفظ بـ {p}% ({n} {coin}) في محفظة مربوطة لتتمكن من السحب", wd_none:"لا توجد سحوبات بعد", wd_wait:"السحب التالي بعد {t}", bounty_wait:"الرابط التالي بعد {t}", bounty_r4:"رابط واحد كل 24 ساعة", settings_sub:"اللغة والصوت", st_pending:"قيد المراجعة", st_paid:"تم الدفع", st_rejected:"مرفوض", ref_st_active:"مفعّل", ref_st_pending:"معلّق", tx_btn:"العملية", ranks:"متدرّب,طيّار,ملّاح,مهندس,قائد,كابتن,رائد,عقيد,أدميرال,بولسار", levels_title:"المستويات", lvl_rule:"تُحسب سرعتك بالعملات التي بقيت في محفظتك منذ آخر جمع فقط.", lvl_soon:"من الجمع القادم", lvl_next_collect:"المستوى {l} يبدأ من الجمع القادم", lvl_connect:"اربط محفظة TON واحتفظ بـ {coin} لتعدّن أسرع", lvl_verify:"وثّق محفظتك لتُحتسب عملاتك في المستويات", wverify_btn:"توثيق المحفظة", wallet_verified:"تم توثيق المحفظة", verify_failed:"تم ربط المحفظة دون توثيق. اضغط «توثيق المحفظة» للمحاولة مرة أخرى", wallet_ver:"موثّقة", wallet_unver:"غير موثّقة", ref_rule_act:"تحصل على {n} عملة عندما يفعّل صديقك التعدين", wallet_loading:"المحفظة ما زالت تُحمَّل، حاول مرة أخرى", goal_title:"إنجازات الطاقم", goal_meta:"فعّلوا التعدين: {n}", goal_note:"يُحتسب الأصدقاء الذين يفعّلون التعدين من رابطك", goal_all:"حققت كل الإنجازات", goal_meta_lvl:"وصلوا للمستوى {l}: {n}", goal_note_lvl:"يُحتسب أصدقاؤك من رابطك عندما يصلون للمستوى {l}", lv_chip:"مستوى {l}", lvl_all:"كل المستويات ({n})", lvl_less:"عرض أقل", lt_hold:"الاحتفاظ", lt_day:"في اليوم", hold_title:"احتفظ بـ {coin}", hold_verify:"وثّق محفظتك لتربح {p} يوميًا", hold_activate:"فعّل التعدين أولًا", hold_start_sub:"{p} يوميًا على العملات التي تحتفظ بها 24 ساعة", hold_need:"احتفظ بـ {n}+ {coin} في محفظتك للبدء", hold_count:"يُحتسب {n} {coin}", hold_ready:"اكتملت 24 ساعة", hold_start_btn:"ابدأ", hold_claim_btn:"استلم", hold_verify_btn:"وثّق", hold_act_btn:"فعّل", hold_started:"بدأ العدّ: احتفظ بـ {n} {coin} لمدة 24 ساعة", hold_got:"{n} {coin} مكافأة الاحتفاظ!", hold_none:"لا مكافأة: بقي في محفظتك أقل من {n} {coin} خلال الـ 24 ساعة"
+        day:"يوم", claimed:"تم الاستلام", no_refs_yet:"لا يوجد أصدقاء مدعوون حتى الآن.", day_of:"اليوم {n} من 7", daily_next:"المكافأة التالية بعد {t}", claim_today:"استلم {n}", earn_more:"طرق أخرى للربح", done_lbl:"تم", level_lbl:"المستوى", boost_need:"احتفظ بـ {n} {coin} إضافية في محفظتك للوصول إلى المستوى {l}", boost_max:"وصلت إلى أعلى مستوى", lvl_cur:"الحالي", lvl_open:"مفتوح", lvl_hold:"احتفظ بـ {n}", ref_rule_1:"يصبح صديقك مفعّلًا عندما يمتلك {n}+ عملة في محفظة مربوطة", ref_rule_2:"تحصل على {p}% من كل ما يجمعه صديقك المفعّل", ref_rule_2l:"تحصل على {p}% من كل ما يجمعه صديقك وهو في المستوى {l} أو أعلى", ref_rule_lv:"يصبح صديقك مفعّلًا عند المستوى {l}: {n}+ عملة في محفظة موثّقة", wallet_on:"مربوطة", wallet_off:"غير مربوطة", wallet_none:"لم تربط محفظة بعد", max_btn:"الكل", wd_ok:"السحب متاح", wd_lock:"احتفظ بـ {p}% ({n} {coin}) في محفظة مربوطة لتتمكن من السحب", wd_none:"لا توجد سحوبات بعد", wd_wait:"السحب التالي بعد {t}", bounty_wait:"الرابط التالي بعد {t}", bounty_r4:"رابط واحد كل 24 ساعة", settings_sub:"اللغة والصوت", st_pending:"قيد المراجعة", st_paid:"تم الدفع", st_rejected:"مرفوض", ref_st_active:"مفعّل", ref_st_pending:"معلّق", tx_btn:"العملية", ranks:"متدرّب,طيّار,ملّاح,مهندس,قائد,كابتن,رائد,عقيد,أدميرال,بولسار", levels_title:"المستويات", lvl_rule:"تُحسب سرعتك بالعملات التي بقيت في محفظتك منذ آخر جمع فقط.", lvl_soon:"من الجمع القادم", lvl_next_collect:"المستوى {l} يبدأ من الجمع القادم", lvl_connect:"اربط محفظة TON واحتفظ بـ {coin} لتعدّن أسرع", lvl_verify:"وثّق محفظتك لتُحتسب عملاتك في المستويات", wverify_btn:"توثيق المحفظة", wallet_verified:"تم توثيق المحفظة", verify_failed:"تم ربط المحفظة دون توثيق. اضغط «توثيق المحفظة» للمحاولة مرة أخرى", wallet_ver:"موثّقة", wallet_unver:"غير موثّقة", ref_rule_act:"تحصل على {n} عملة عندما يفعّل صديقك التعدين", wallet_loading:"المحفظة ما زالت تُحمَّل، حاول مرة أخرى", goal_title:"إنجازات الطاقم", goal_meta:"فعّلوا التعدين: {n}", goal_note:"يُحتسب الأصدقاء الذين يفعّلون التعدين من رابطك", goal_all:"حققت كل الإنجازات", goal_meta_lvl:"وصلوا للمستوى {l}: {n}", goal_note_lvl:"يُحتسب أصدقاؤك من رابطك عندما يصلون للمستوى {l}", lv_chip:"مستوى {l}", lvl_all:"كل المستويات ({n})", lvl_less:"عرض أقل", lt_hold:"الاحتفاظ", lt_day:"في اليوم", hold_title:"احتفظ بـ {coin}", hold_verify:"وثّق محفظتك لتربح {p} يوميًا", hold_activate:"فعّل التعدين أولًا", hold_start_sub:"{p} يوميًا على العملات التي تحتفظ بها 24 ساعة", hold_need:"احتفظ بـ {n}+ {coin} في محفظتك للبدء", hold_count:"يُحتسب {n} {coin}", hold_ready:"اكتملت 24 ساعة", hold_start_btn:"ابدأ", hold_claim_btn:"استلم", hold_verify_btn:"وثّق", hold_act_btn:"فعّل", hold_started:"بدأ العدّ: احتفظ بـ {n} {coin} لمدة 24 ساعة", hold_got:"{n} {coin} مكافأة الاحتفاظ!", hold_none:"لا مكافأة: بقي في محفظتك أقل من {n} {coin} خلال الـ 24 ساعة", story_btn:"شارك في الستوري", story_text:"⛏️ أعدّن {coin} على PULSAR. انضم إلى طاقمي: {link}", story_fail:"تيليجرام عندك لا يدعم نشر الستوري من هنا بعد", ct_title:"مسابقة الدعوات الأسبوعية", ct_left:"باقي {t}", ct_mine:"نقاطك هذا الأسبوع: {n}", ct_mine_r:"نقاطك هذا الأسبوع: {n} · المركز {r}", ct_note:"نقطة لكل صديق من رابطك يصل إلى المستوى {l} هذا الأسبوع. الجوائز تُضاف إلى رصيدك.", ct_empty:"لا توجد نقاط بعد هذا الأسبوع. كن الأول!"
       },
       ru: {
         mining_rate:"Скорость", per_day:"/день", pilot_rank:"Ранг", price_lbl:"Цена", contract_lbl:"Контракт", daily_badge:"Бонус", settings_title:"Настройки", language_lbl:"Язык", sound_lbl:"Звуки", current_rank:"Уровень кошелька", claimed_in_app:"Собрано в приложении",
@@ -1543,10 +1582,11 @@
         nav_mine:"Майнинг", nav_tasks:"Задания", nav_boost:"Буст", nav_friends:"Друзья", nav_profile:"Профиль",
         tank_full:"Бак полон · соберите", tank_fill:"Бак 24ч ·", st_active:"Активно", st_turbo:"Турбо ×2 активно", st_paused:"Пауза · бак полон",
         daily_login_title:"Ежедневный вход", claim_daily_btn:"Получить награду",
-        day:"День", claimed:"Получено", no_refs_yet:"Пока нет приглашённых друзей.", day_of:"День {n} из 7", daily_next:"Следующая награда через {t}", claim_today:"Забрать {n}", earn_more:"Ещё способы заработать", done_lbl:"Готово", level_lbl:"Уровень", boost_need:"Держите ещё {n} {coin} в кошельке, чтобы открыть уровень {l}", boost_max:"Вы достигли максимального уровня", lvl_cur:"Текущий", lvl_open:"Открыт", lvl_hold:"Нужно {n}", ref_rule_1:"Друг становится активным, когда держит {n}+ монет в подключённом кошельке", ref_rule_2:"Вы получаете {p}% от всего, что собирает активный друг", ref_rule_2l:"Вы получаете {p}% от всего, что собирает друг на уровне {l} и выше", ref_rule_lv:"Друг становится активным на уровне {l}: {n}+ монет в подтверждённом кошельке", wallet_on:"Подключён", wallet_off:"Не подключён", wallet_none:"Кошелёк ещё не подключён", max_btn:"Макс", wd_ok:"Вывод доступен", wd_lock:"Держите {p}% ({n} {coin}) в подключённом кошельке для вывода", wd_none:"Выводов пока нет", wd_wait:"Следующий вывод через {t}", bounty_wait:"Следующая ссылка через {t}", bounty_r4:"Одна ссылка раз в 24 часа", settings_sub:"Язык и звук", st_pending:"В обработке", st_paid:"Выплачено", st_rejected:"Отклонено", ref_st_active:"Активен", ref_st_pending:"Ожидание", tx_btn:"TX", ranks:"Кадет,Пилот,Штурман,Инженер,Командир,Капитан,Майор,Полковник,Адмирал,Пульсар", levels_title:"Уровни", lvl_rule:"Скорость считается только по монетам, которые оставались в кошельке с последнего сбора.", lvl_soon:"Со след. сбора", lvl_next_collect:"Уровень {l} начнётся со следующего сбора", lvl_connect:"Подключите кошелёк TON и держите {coin}, чтобы майнить быстрее", lvl_verify:"Подтвердите кошелёк, чтобы монеты учитывались для уровней", wverify_btn:"Подтвердить кошелёк", wallet_verified:"Кошелёк подтверждён", verify_failed:"Кошелёк подключён, но не подтверждён. Нажмите «Подтвердить кошелёк» ещё раз", wallet_ver:"Подтверждён", wallet_unver:"Не подтверждён", ref_rule_act:"Вы получаете {n} монет, когда друг активирует майнинг", wallet_loading:"Кошелёк ещё загружается, попробуйте снова", goal_title:"Цели экипажа", goal_meta:"Активировали: {n}", goal_note:"Считаются друзья, активировавшие майнинг по вашей ссылке", goal_all:"Все цели достигнуты", goal_meta_lvl:"Уровень {l}+: {n}", goal_note_lvl:"Считаются друзья по вашей ссылке, достигшие уровня {l}", lv_chip:"Ур. {l}", lvl_all:"Все уровни ({n})", lvl_less:"Свернуть", lt_hold:"Холд", lt_day:"В день", hold_title:"Держите {coin}", hold_verify:"Подтвердите кошелёк, чтобы получать {p} в день", hold_activate:"Сначала активируйте майнинг", hold_start_sub:"{p} в день за монеты, которые лежат 24 ч", hold_need:"Держите {n}+ {coin} в кошельке, чтобы начать", hold_count:"Учитывается {n} {coin}", hold_ready:"24 часа прошли", hold_start_btn:"Начать", hold_claim_btn:"Забрать", hold_verify_btn:"Подтвердить", hold_act_btn:"Активировать", hold_started:"Отсчёт начался: держите {n} {coin} 24 часа", hold_got:"{n} {coin} за холд!", hold_none:"Без награды: в кошельке было меньше {n} {coin} за эти 24 часа"
+        day:"День", claimed:"Получено", no_refs_yet:"Пока нет приглашённых друзей.", day_of:"День {n} из 7", daily_next:"Следующая награда через {t}", claim_today:"Забрать {n}", earn_more:"Ещё способы заработать", done_lbl:"Готово", level_lbl:"Уровень", boost_need:"Держите ещё {n} {coin} в кошельке, чтобы открыть уровень {l}", boost_max:"Вы достигли максимального уровня", lvl_cur:"Текущий", lvl_open:"Открыт", lvl_hold:"Нужно {n}", ref_rule_1:"Друг становится активным, когда держит {n}+ монет в подключённом кошельке", ref_rule_2:"Вы получаете {p}% от всего, что собирает активный друг", ref_rule_2l:"Вы получаете {p}% от всего, что собирает друг на уровне {l} и выше", ref_rule_lv:"Друг становится активным на уровне {l}: {n}+ монет в подтверждённом кошельке", wallet_on:"Подключён", wallet_off:"Не подключён", wallet_none:"Кошелёк ещё не подключён", max_btn:"Макс", wd_ok:"Вывод доступен", wd_lock:"Держите {p}% ({n} {coin}) в подключённом кошельке для вывода", wd_none:"Выводов пока нет", wd_wait:"Следующий вывод через {t}", bounty_wait:"Следующая ссылка через {t}", bounty_r4:"Одна ссылка раз в 24 часа", settings_sub:"Язык и звук", st_pending:"В обработке", st_paid:"Выплачено", st_rejected:"Отклонено", ref_st_active:"Активен", ref_st_pending:"Ожидание", tx_btn:"TX", ranks:"Кадет,Пилот,Штурман,Инженер,Командир,Капитан,Майор,Полковник,Адмирал,Пульсар", levels_title:"Уровни", lvl_rule:"Скорость считается только по монетам, которые оставались в кошельке с последнего сбора.", lvl_soon:"Со след. сбора", lvl_next_collect:"Уровень {l} начнётся со следующего сбора", lvl_connect:"Подключите кошелёк TON и держите {coin}, чтобы майнить быстрее", lvl_verify:"Подтвердите кошелёк, чтобы монеты учитывались для уровней", wverify_btn:"Подтвердить кошелёк", wallet_verified:"Кошелёк подтверждён", verify_failed:"Кошелёк подключён, но не подтверждён. Нажмите «Подтвердить кошелёк» ещё раз", wallet_ver:"Подтверждён", wallet_unver:"Не подтверждён", ref_rule_act:"Вы получаете {n} монет, когда друг активирует майнинг", wallet_loading:"Кошелёк ещё загружается, попробуйте снова", goal_title:"Цели экипажа", goal_meta:"Активировали: {n}", goal_note:"Считаются друзья, активировавшие майнинг по вашей ссылке", goal_all:"Все цели достигнуты", goal_meta_lvl:"Уровень {l}+: {n}", goal_note_lvl:"Считаются друзья по вашей ссылке, достигшие уровня {l}", lv_chip:"Ур. {l}", lvl_all:"Все уровни ({n})", lvl_less:"Свернуть", lt_hold:"Холд", lt_day:"В день", hold_title:"Держите {coin}", hold_verify:"Подтвердите кошелёк, чтобы получать {p} в день", hold_activate:"Сначала активируйте майнинг", hold_start_sub:"{p} в день за монеты, которые лежат 24 ч", hold_need:"Держите {n}+ {coin} в кошельке, чтобы начать", hold_count:"Учитывается {n} {coin}", hold_ready:"24 часа прошли", hold_start_btn:"Начать", hold_claim_btn:"Забрать", hold_verify_btn:"Подтвердить", hold_act_btn:"Активировать", hold_started:"Отсчёт начался: держите {n} {coin} 24 часа", hold_got:"{n} {coin} за холд!", hold_none:"Без награды: в кошельке было меньше {n} {coin} за эти 24 часа", story_btn:"В историю", story_text:"⛏️ Майню {coin} в PULSAR. Присоединяйся к моему экипажу: {link}", story_fail:"Ваш Telegram пока не умеет публиковать истории отсюда", ct_title:"Еженедельный конкурс приглашений", ct_left:"Осталось {t}", ct_mine:"Ваши очки за неделю: {n}", ct_mine_r:"Ваши очки за неделю: {n} · место {r}", ct_note:"Очко за каждого друга по вашей ссылке, достигшего уровня {l} на этой неделе. Призы зачисляются на баланс.", ct_empty:"На этой неделе очков пока нет. Будьте первым!"
       }
     };
-    let currentLang = localStorage.getItem('vk_lang') || 'en';
+    // the player's choice, else their Telegram language (04-12-2026: Arabic players opened the app in English)
+    let currentLang = localStorage.getItem('vk_lang') || (() => { const lc = String((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || '').toLowerCase(); return lc.startsWith('ar') ? 'ar' : lc.startsWith('ru') ? 'ru' : 'en'; })();
     function applyTranslations() {
       const d = I18N[currentLang] || I18N.en;
       document.getElementById('cur-lang-label').innerText = currentLang.toUpperCase();
@@ -1873,8 +1913,8 @@
       return j;
     }
 
-    async function refreshState() {
-      const j = await api("state", { deviceHash: deviceFingerprint, fp: FP });
+    async function refreshState(tick) {
+      const j = await api("state", { deviceHash: deviceFingerprint, fp: FP, lang: currentLang, ...(tick === true ? { tick: 1 } : {}) });
       const d = j.player || {};
       IS_OWNER = j.owner === true;
       if (Number(j.now) > 0) srvOff = Number(j.now) - Date.now();
@@ -1925,7 +1965,7 @@
       try { await refreshState(); }
       catch (err) { applyUI(); finishBoot(); showToast("⚠️ " + err.message, "#ef4444"); }
       let lastPoll = Date.now();
-      const poll = () => { lastPoll = Date.now(); refreshState().catch(() => {}); };
+      const poll = () => { lastPoll = Date.now(); refreshState(true).catch(() => {}); };
       setInterval(() => { if (!document.hidden) poll(); }, 30000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastPoll > 15000) poll(); });
     }
@@ -2122,6 +2162,49 @@
             <div class="ref-right"><div class="ref-tags">${lvChip}<span class="st ${isVer ? 'ok' : ''}">${esc(trx(isVer ? 'ref_st_active' : 'ref_st_pending'))}</span></div>${r.profit ? `<span class="ref-profit">+${esc(fmtR(r.profit))}</span>` : ''}</div>
           </div>`;
       }).join('');
+    }
+
+    // weekly invite contest (04-12-2026): this week's top 10 from the server, the prizes the owner set, time left
+    let contestData = null, contestAt = 0;
+    const contestOn = () => Array.isArray(config.contest) && config.contest.length > 0;
+    function leftFmt(ms) { // "2d 4h", "5h 12m", "12m" in the app's language
+      const m = Math.max(1, Math.ceil(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+      const u = currentLang === 'ar' ? [' يوم', ' ساعة', ' دقيقة'] : currentLang === 'ru' ? [' д', ' ч', ' мин'] : ['d', 'h', 'm'];
+      return d ? `${d}${u[0]}` + (h ? ` ${h}${u[1]}` : '') : h ? `${h}${u[1]}` + (mm ? ` ${mm}${u[2]}` : '') : `${mm}${u[2]}`;
+    }
+    async function loadContest(force) {
+      if (!contestOn()) { document.getElementById('contest-card').hidden = true; return; }
+      if (force || !contestData || Date.now() - contestAt > 60000 || (contestData.endsAt && Date.now() + srvOff >= contestData.endsAt)) {
+        try { contestData = await api('contest'); contestAt = Date.now(); } catch (e) { return; }
+      }
+      renderContest();
+    }
+    function renderContest() {
+      const d = contestData, card = document.getElementById('contest-card');
+      if (!d || !d.on || !contestOn()) { card.hidden = true; return; }
+      card.hidden = false;
+      const medal = ['🥇', '🥈', '🥉'];
+      document.getElementById('ct-prizes').innerHTML = d.prizes.map((p, i) => `<div class="ct-pz${i < 3 ? ' p' + (i + 1) : ''}"><span aria-hidden="true">${i < 3 ? medal[i] : esc('#' + (i + 1))}</span><b dir="ltr">${esc(fmtBig(Number(p) || 0))}</b></div>`).join('');
+      document.getElementById('ct-list').innerHTML = (d.top || []).length
+        ? d.top.map(x => `<li class="ct-row${x.me ? ' me' : ''}"><span class="ct-r">${x.r <= 3 ? medal[x.r - 1] : esc(x.r)}</span><span class="ct-name"><bdi>${esc(x.name)}</bdi></span><b class="ct-n" dir="ltr">${esc(fmtR(x.n))}</b></li>`).join('')
+        : `<li class="ct-empty">${esc(trx('ct_empty'))}</li>`;
+      const mine = d.mine || { n: 0, rank: 0 };
+      document.getElementById('ct-mine').textContent = trx(mine.rank ? 'ct_mine_r' : 'ct_mine').replace('{n}', fmtR(mine.n)).replace('{r}', mine.rank);
+      document.getElementById('ct-note').textContent = trx('ct_note').replace('{l}', d.level || goalLvl());
+      document.getElementById('ct-left').textContent = trx('ct_left').replace('{t}', leftFmt(Number(d.endsAt) - (Date.now() + srvOff)));
+    }
+    setInterval(() => { if (contestData && !document.hidden && document.getElementById('page-friends').classList.contains('active')) loadContest(); }, 30000);
+    // share to story (Telegram 7.8+): the story picture in the player's language, the invite link in the caption; a link
+    // sticker for Premium only (Telegram's rule)
+    const storyImg = () => 'posts/story_' + (['ar', 'ru'].includes(currentLang) ? currentLang : 'en') + '.jpg?v=1';
+    const storyOk = () => !!(tg && typeof tg.shareToStory === 'function' && tg.isVersionAtLeast && tg.isVersionAtLeast('7.8'));
+    function shareStory() {
+      const link = document.getElementById('ref-link-box').value;
+      if (!storyOk() || !link) return showToast(trx('story_fail'), '#ef4444');
+      const premium = !!(tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.is_premium);
+      try {
+        tg.shareToStory(new URL(storyImg(), location.href).href, { text: trx('story_text').replace('{coin}', config.coinSym || '$PLSR').replace('{link}', link).slice(0, 200), ...(premium ? { widget_link: { url: link, name: config.brandTitle || 'PULSAR' } } : {}) });
+      } catch (e) { showToast(trx('story_fail'), '#ef4444'); }
     }
 
     // crew milestones from the server: [{ n: friends who paid the activation, r: coins }], claimed ones in refGoalsDone (n3, n5...)
@@ -2709,6 +2792,35 @@
       if (el) el.textContent = st ? `✅ اتفعّل: ${Number(st.activations || 0).toLocaleString()} لاعب · ${fmtR(st.activationTon)} GRAM — ⛏️ اتعدّن: ${fmtBig(st.mined || 0)}${st.cap ? ' من ' + fmtBig(st.cap) : ''} — المكافآت ×${st.factor} — 📣 بونتي: ${fmtR(st.bountyPaid || 0)}` : '';
     }
 
+    // owner: the weekly invite contest, this week so far and last week's winners to pay (to their balance, once each)
+    let admContest = null;
+    async function loadAdminContest() {
+      const box = document.getElementById('adm-ct-body');
+      box.textContent = '⏳';
+      try { admContest = await api('adminContest', {}); renderAdminContest(); }
+      catch (err) { box.textContent = '❌ ' + err.message; }
+    }
+    function renderAdminContest() {
+      const d = admContest || {}, box = document.getElementById('adm-ct-body'), pz = Array.isArray(d.prizes) ? d.prizes : [];
+      const lpz = d.last && Array.isArray(d.last.prizes) ? d.last.prizes : pz; // last week pays the prizes it ran with
+      const row = (x, week, P) => `<div class="adm-po-row"><div><b><bdi dir="ltr">#${esc(x.r)}</bdi> <bdi>${esc(x.name || '—')}</bdi></b> · <bdi dir="ltr">${esc(x.id)}</bdi> · ${esc(fmtR(x.n))} نقطة${x.r <= P.length ? ` · 🏆 <bdi dir="ltr">${esc(fmtR(P[x.r - 1]))} ${esc(config.coinSym)}</bdi>` : ''}</div>` +
+        (week === undefined || x.r > P.length ? '' : x.paid ? '<span class="adm-po-b">✅ اتدفعت</span>' : `<button type="button" class="btn-3d-dark adm-ct-pay" data-id="${esc(x.id)}" data-week="${esc(week)}">💎 ادفع</button>`) + '</div>';
+      const now = Array.isArray(d.now) ? d.now : [], last = (d.last && Array.isArray(d.last.list)) ? d.last.list : [];
+      box.innerHTML = (pz.length ? '' : '<p class="adm-po-note">المسابقة مقفولة ومفيش نقط بتتحسب: اكتب الجوايز فوق واحفظ عشان تبدأ.</p>') +
+        `<p class="adm-po-note">الأسبوع ده${d.endsAt ? ' (بيخلص بعد ' + esc(leftFmtAr(Number(d.endsAt) - (Date.now() + srvOff))) + ')' : ''}:</p>` +
+        (now.length ? now.map(x => row(x, undefined, pz)).join('') : '<div class="empty">لسه مفيش نقط.</div>') +
+        '<p class="adm-po-note">الأسبوع اللي فات (ادفع للفايزين بعد ما تراجع إنهم مش حسابات وهمية):</p>' +
+        (last.length ? last.map(x => row(x, d.last.week, lpz)).join('') : '<div class="empty">مفيش فايزين.</div>');
+      box.querySelectorAll('.adm-ct-pay').forEach(b => b.addEventListener('click', async (e) => {
+        const btn = e.currentTarget, id = btn.getAttribute('data-id');
+        if (!confirm('تضيف الجايزة لرصيد اللاعب ' + id + '؟')) return;
+        btn.disabled = true;
+        try { const r = await api('adminContest', { pay: { week: Number(btn.getAttribute('data-week')), id } }); showToast(`✅ ${fmtR(r.prize)} ${config.coinSym} للمركز ${r.rank}`); await loadAdminContest(); }
+        catch (err) { showToast('❌ ' + err.message, '#ef4444'); btn.disabled = false; }
+      }));
+    }
+    const leftFmtAr = (ms) => { const m = Math.max(1, Math.ceil(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; return d ? `${d} يوم` + (h ? ` و${h} ساعة` : '') : h ? `${h} ساعة` + (mm ? ` و${mm} دقيقة` : '') : `${mm} دقيقة`; };
+
     // owner: the payouts the players see in Recent payouts, and taking some (or all) out, like the test payouts before the launch
     let admPayouts = null;
     async function loadAdminPayouts() {
@@ -2938,7 +3050,7 @@
       }));
     }
 
-    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-ch3':'channel3','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-chat-url':'chatUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay' };
+    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-ch3':'channel3','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-chat-url':'chatUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-contest-prizes':'contestPrizes','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay' };
     // "3=1000, 5=2000" -> [{ n, r }]; [] = off; null = can't be read (the server checks the same way)
     function parseGoalsText(v) {
       const s = String(v ?? '').replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0).trim();
@@ -3035,6 +3147,7 @@
       document.getElementById('page-' + id)?.classList.add('active');
       document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.getAttribute('data-tab') === id));
       if (id === 'tasks') loadBounties();
+      if (id === 'friends') loadContest();
       if (id === 'profile') loadPayouts();
       if (id === 'boost' || id === 'profile') idle(loadTonConnect, 300); // the wallet buttons are on these two
     }
@@ -3131,6 +3244,8 @@
     }));
 
 
+    document.getElementById('btn-story-ref').hidden = !storyOk();
+    document.getElementById('btn-story-ref').addEventListener('click', () => { SoundFX.click(); shareStory(); });
     document.getElementById('btn-copy-ref').addEventListener('click', () => { navigator.clipboard.writeText(document.getElementById('ref-link-box').value); showToast("📋 Link Copied!"); });
     document.getElementById('btn-bounty-ref').addEventListener('click', () => {
       const v = document.getElementById('ref-link-box').value;
@@ -3158,6 +3273,7 @@
       if (t === 'bounty') loadAdminBounties();
     }));
     document.getElementById('adm-po').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminPayouts(); });
+    document.getElementById('adm-ct').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminContest(); });
     document.getElementById('btn-adm-po-all').addEventListener('click', (e) => hidePayout('all', e.currentTarget));
     document.getElementById('adm-user-search').addEventListener('input', renderAdminUsersList);
     document.getElementById('adm-ref-goals').addEventListener('input', previewGoals);
@@ -3169,7 +3285,7 @@
       if (!IS_OWNER) return showToast("Access Denied!", "#ef4444");
       const settings = {};
       // an emptied text field clears that setting (e.g. Channel 2); an empty number field keeps the saved number
-      const TEXT_KEYS = ['payoutWallet', 'adsgramBlockId', 'payoutChannel', 'adminChatId', 'channel1', 'channel2', 'channel3', 'newsUrl', 'payoutsUrl', 'refGoals', 'levelsHead', 'hotWallet', 'chatUrl'];
+      const TEXT_KEYS = ['payoutWallet', 'adsgramBlockId', 'payoutChannel', 'adminChatId', 'channel1', 'channel2', 'channel3', 'newsUrl', 'payoutsUrl', 'refGoals', 'levelsHead', 'hotWallet', 'chatUrl', 'contestPrizes'];
       for (const [id, key] of Object.entries(ADMIN_FIELDS)) {
         const v = document.getElementById(id).value.trim();
         if (v !== "") settings[key] = v;
