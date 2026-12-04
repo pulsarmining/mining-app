@@ -3280,9 +3280,12 @@
         const r = await api('adminCoin', {});
         if (my !== coinAsk) return;
         coinInfo = { revoked: r.revoked === true, supply: Number(r.supply) || 0 };
+        // who the blockchain says is still the admin, and whether that came from an index that can lag behind a Revoke
+        const adm = String(r.admin || ''), who = adm ? ' (الأدمن: \u2066' + (adm.length > 14 ? adm.slice(0, 6) + '…' + adm.slice(-4) : adm) + '\u2069)' : '';
         el.style.color = coinInfo.revoked ? '#86EFAC' : '#fbbf24';
         el.textContent = coinInfo.revoked ? `✅ العملة متعملها Revoke: البوست بيقول إن مفيش عملات جديدة هتتعمل (الموجود كله ${fmtBig(coinInfo.supply)}).`
-          : '🔓 العملة لسه متعملهاش Revoke، فالبوست من غير سطر «Minting is closed». لو عملت Revoke من minter.ton.org، دوس «↺ النص الجاهز».';
+          : '🔓 العملة لسه متعملهاش Revoke' + who + '، فالبوست من غير سطر «Minting is closed». لو عملت Revoke من minter.ton.org، دوس «↺ النص الجاهز».'
+            + (r.live === false ? ' القراية دي جت من فهرس بيتأخر شوية بعد الـRevoke، جرّب كمان دقيقة.' : '');
       } catch (err) {
         if (my !== coinAsk) return;
         coinInfo = null; el.style.color = '#f87171';
