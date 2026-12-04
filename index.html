@@ -1297,6 +1297,7 @@
             <textarea id="adm-post-text" class="input-3d" rows="12" spellcheck="false"></textarea>
             <div id="adm-post-count" class="adm-preview"></div>
             <label class="adm-check"><input type="checkbox" id="adm-post-btn" checked> زرار «Start mining» تحت البوست</label>
+            <label class="adm-check"><input type="checkbox" id="adm-post-buy" checked> زرار «Buy $PLSR» تحته (لينك الشراء من STON.fi)</label>
             <label class="adm-check"><input type="checkbox" id="adm-post-pin" checked> ثبّته في القناة</label>
             <div class="grid-3">
               <button type="button" class="btn-3d-dark" id="btn-adm-post-tpl" style="padding:10px 4px;font-size:11.5px;">↺ النص الجاهز</button>
@@ -3321,7 +3322,7 @@
       const label = b.textContent; b.disabled = true; b.textContent = '⏳';
       try {
         const r = await api('adminPost', { to, image: document.getElementById('adm-post-img').value, text: document.getElementById('adm-post-text').value,
-          button: document.getElementById('adm-post-btn').checked, pin: !toMe && document.getElementById('adm-post-pin').checked, toMe });
+          button: document.getElementById('adm-post-btn').checked, buy: document.getElementById('adm-post-buy').checked, pin: !toMe && document.getElementById('adm-post-pin').checked, toMe });
         const bot = chanName(adminCfg && adminCfg.botUsername);
         let msg, color = '#86EFAC', link = r.link || '';
         if (r.toMe) {
