@@ -1237,7 +1237,7 @@
             <p class="adm-hint">البوت بينشر البوست بنفسه، وإيموجي باقته (<span dir="ltr">🌌 ⚡ 🛰️ 🧑‍🚀 🚀 🌠 🔋 🌟 ✅ 💎 📢 💸</span>) بيظهر مميز. اكتب **الكلام** بين نجمتين عشان يبقى Bold. لازم البوت يكون أدمن في القناة، ولينكها محفوظ في الإعدادات.</p>
             <p class="adm-hint">⚠️ تيليجرام بيسمح للبوت بالإيموجي المميز في الجروب بس، مش في القنوات. للقنوات دوس «📩 ابعتهولي»: البوست هيوصلك في شات البوت، حوّله (<bdi dir="ltr">Forward</bdi>) للقناة واختار <bdi dir="ltr" style="white-space:nowrap">«Hide sender name»</bdi>، والإيموجي المميز هيفضل.</p>
             <div class="grid-2">
-              <div><label for="adm-post-to">فين</label><select id="adm-post-to" class="input-3d"><option value="news">📢 قناة التحديثات</option><option value="payouts">💸 قناة السحوبات</option><option value="chat">💬 جروب الشات</option></select></div>
+              <div><label for="adm-post-to">فين</label><select id="adm-post-to" class="input-3d"><option value="news">📢 قناة التحديثات: التعريف</option><option value="payouts">💸 قناة السحوبات</option><option value="chat">💬 جروب الشات: القواعد والأسئلة</option><option value="coin">🪙 قناة التحديثات: إطلاق العملة (بعد البول)</option></select></div>
               <div><label for="adm-post-img">الصورة</label><select id="adm-post-img" class="input-3d"><option value="news">صورة التحديثات</option><option value="payouts">صورة السحوبات</option><option value="chat">صورة الشات</option><option value="">من غير صورة</option></select></div>
             </div>
             <div id="adm-post-where" class="adm-preview"></div>
@@ -3055,32 +3055,62 @@
     const chanName = (v) => { const x = String(v || '').trim(); const m = /^@?([A-Za-z][A-Za-z0-9_]{3,31})$/.exec(x) || /^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/([A-Za-z][A-Za-z0-9_]{3,31})\/?$/i.exec(x); return m ? m[1] : ''; };
     function postWhere(to) {
       const c = adminCfg || {};
-      for (const v of ({ news: [c.newsUrl, c.channel1], payouts: [c.payoutChannel, c.payoutsUrl], chat: [c.chatUrl] }[to] || [])) {
+      for (const v of ({ news: [c.newsUrl, c.channel1], payouts: [c.payoutChannel, c.payoutsUrl], chat: [c.chatUrl] }[POST_TO[to] || to] || [])) {
         const x = String(v || '').trim();
         if (/^-100\d{5,15}$/.test(x)) return x;
         const n = chanName(x); if (n) return '@' + n;
       }
       return '';
     }
+    // the ready posts (rewritten 04-12-2026): what PULSAR is (news), how payouts work (payouts), the rules and the questions
+    // players ask most (chat), and the coin launch for the news channel once the pool is up. The numbers come from the saved
+    // settings, so each post says what the bot really does; a line whose setting is off is left out.
+    const POST_TO = { news: 'news', payouts: 'payouts', chat: 'chat', coin: 'news' }; // the channel each post goes to
+    const POST_IMG = { news: 'news', payouts: 'payouts', chat: 'chat', coin: 'news' }; // its picture (each fits the 1,024 a picture allows)
     function postTemplate(to) {
       const c = adminCfg || {}, sym = c.coinSym || '$PLSR', at = (to2) => { const w = postWhere(to2); return w.startsWith('@') ? w : ''; };
       const pay = at('payouts'), news = at('news'), chat = at('chat'), bot = chanName(c.botUsername), play = bot ? ['🚀 Play: @' + bot] : [];
-      if (to === 'payouts') return ['💸 **PULSAR Payouts**', '', 'Every withdrawal the bot pays is posted here with a link to its transaction on TON, so anyone can check it ✅']
-        .concat(c.hotWallet ? ['', '💎 Payouts are sent from this wallet:', '`' + c.hotWallet + '`'] : []).concat(play.length ? [''].concat(play) : []).join('\n');
-      if (to === 'chat') return ['🧑‍🚀 **PULSAR Chat**', '', '1. Be respectful. No spam and no ads for other projects.',
-        '2. The team will never DM you first or ask for your secret words, a seed phrase or a payment. Anyone who does is a scammer.',
-        '3. Questions about the game are welcome here.'].concat(news || play.length ? [''] : []).concat(play).concat(news ? ['📢 News: ' + news] : []).join('\n');
-      return ['🌌 **Welcome to PULSAR**', '', 'PULSAR is a mining game on Telegram:', `⚡ Mine ${sym} every 24 hours`, '🛰️ Complete missions and claim daily rewards',
-        `🔋 Level up by holding ${sym} in your wallet`, '🧑‍🚀 Invite friends and build your crew', '💸 Withdraw to your TON wallet']
-        .concat(pay || chat || play.length ? [''] : []).concat(play).concat(pay ? ['📢 Payout proofs: ' + pay] : []).concat(chat ? ['🌠 Chat: ' + chat] : [])
-        .concat(['', "Trust only links posted here. The team will never DM you first or ask for your wallet's secret words."]).join('\n');
+      const n = (x) => fmtR(Number(x) || 0), num = (x) => Number(x) || 0;
+      const lv = buildLevelsText(num(c.lvl1PerDay), String(c.levelsHead || ''), num(c.levelStepHold), num(c.levelStepDay), num(c.levelCount)).levels || [[0, num(c.lvl1PerDay)]];
+      const top = lv[lv.length - 1], act = num(c.activationFee) > 0 ? num(c.activationFee) + ' GRAM' : '';
+      const minWd = n(c.minWithdraw) + ' ' + sym, holdP = num(c.holdPercentReq), feeP = num(c.withdrawFeePercent), refP = num(c.refClaimPercent), gl = Math.max(1, num(c.refGoalLevel));
+      const wdNeed = [minWd].concat(holdP > 0 ? [holdP + '% of the amount in your connected wallet'] : []).concat(['24 hours since your last request']);
+      if (to === 'payouts') return ['💸 **PULSAR Payouts**', '', 'Every withdrawal PULSAR pays is posted here, with a button to its transaction on the TON blockchain. Anyone can check it ✅']
+        .concat(c.hotWallet ? ['', '💎 Automatic payouts are sent from this wallet:', '`' + c.hotWallet + '`'] : [])
+        .concat(['', '**How withdrawals work**', `⚡ From ${minWd}` + (feeP > 0 ? `, with a ${feeP}% fee` : '')])
+        .concat(holdP > 0 ? [`🔋 Hold ${holdP}% of the amount in your connected wallet`] : [])
+        .concat(['🛰️ One request every 24 hours', '✅ The team reviews each request, then the coins go to your wallet'])
+        .concat(num(c.bountyMax) > 0 ? ['', '📢 Bounty payouts for posts and videos about PULSAR are posted here too.'] : [])
+        .concat(play.length ? [''].concat(play) : []).join('\n');
+      if (to === 'chat') return ['🧑‍🚀 **Welcome to PULSAR Chat**', '', '**Rules**', '1. Be respectful. No spam and no links to other projects.',
+        '2. One account per person. Extra accounts get banned and their withdrawals rejected.',
+        '3. The team never DMs you first and never asks for your secret words or a payment. Anyone who does is a scammer.', '', '**Quick answers**']
+        .concat(act ? [`⚡ **Why ${act}?** A one-time fee that turns mining on for your account and keeps fake accounts out.`] : [])
+        .concat([`🔋 **Bought ${sym} but no new level?** Levels count the coins that stayed in your verified wallet since your last collect. Collect once after adding coins, and you mine at the new level from then on.`,
+          `💸 **Can't withdraw yet?** You need ${wdNeed.slice(0, -1).join(', ')} and ${wdNeed[wdNeed.length - 1]}.`,
+          '🛰️ **When do I get paid?** After the team reviews your request. ' + (pay ? `Every payout is posted in ${pay}.` : 'Every payout is posted in our Payouts channel.')])
+        .concat(refP > 0 ? [`🌟 **Referrals?** You get ${refP}% of what a friend mines` + (gl > 1 ? ` once they reach Level ${gl}.` : '.')] : [])
+        .concat(news || play.length ? [''] : []).concat(play).concat(news ? ['📢 News: ' + news] : []).join('\n');
+      if (to === 'coin') return [`🌟 **${sym} is live on STON.fi**`, '', '💎 Official contract:', '`' + OFFICIAL_JETTON + '`', '',
+        '🔒 Liquidity locked: ⟨paste the lock link⟩', `✅ Minting is closed: there will never be more than 200M ${sym}.`, '',
+        `🔋 Hold ${sym} in your verified wallet to level up and mine up to ${n(top[1])} a day.`, '', `🚀 Buy ${sym}:`, config.buySwapUrl || defaultConfig.buySwapUrl, '',
+        `Buy only with this contract. Any other "${sym.replace(/^\$/, '')}" is fake.`].join('\n');
+      return ['🌌 **Welcome to PULSAR**', '', `PULSAR is a mining game on Telegram. Mine ${sym} every day, level up, and withdraw to your TON wallet.`, '',
+        `⚡ **Mine:** Level 1 mines ${n(lv[0][1])} ${sym} a day` + (act ? `, after a one-time ${act} activation` : '') + '. Collect at least once a day so your reactor never stops.',
+        `🔋 **Level up:** hold ${sym} in your verified wallet to climb ${lv.length} levels, up to ${n(top[1])} a day.`]
+        .concat(refP > 0 ? [`🧑‍🚀 **Invite:** earn ${refP}% of what your friends mine` + (gl > 1 ? ` from Level ${gl}` : '') + ', plus crew rewards.'] : [])
+        .concat(num(c.bountyMax) > 0 ? [`📢 **Create:** a post or video about PULSAR earns ${n(c.bountyMin)}–${n(c.bountyMax)} ${sym}, sent to your wallet.`] : [])
+        .concat([`💸 **Withdraw:** from ${minWd}` + (pay ? `. Every payout is posted in ${pay}.` : '.')])
+        .concat(num(c.halvingEvery) > 0 || num(c.miningCap) > 0 ? ['', '🌠 ' + [num(c.halvingEvery) > 0 ? `Rewards halve every ${fmtBig(num(c.halvingEvery))} ${sym} mined` : '', num(c.miningCap) > 0 ? `mining ends at ${fmtBig(num(c.miningCap))}` : ''].filter(Boolean).join(', and ') + '. The earlier you start, the more you mine.'] : [])
+        .concat(play.length || chat ? [''] : []).concat(play).concat(chat ? ['🌟 Chat: ' + chat] : [])
+        .concat(['', "The team will never DM you first or ask for your wallet's secret words."]).join('\n');
     }
     let postTpl = '';
     function postInfo() {
       const to = document.getElementById('adm-post-to').value, img = document.getElementById('adm-post-img').value, w = postWhere(to);
       const where = document.getElementById('adm-post-where'), count = document.getElementById('adm-post-count');
       where.style.color = w ? 'var(--m)' : '#f87171';
-      where.textContent = w ? 'هيتنشر في ' + iso(w) : '❌ ' + { news: 'حط لينك قناة التحديثات (زرار News أو القناة 1) واحفظ الأول', payouts: 'حط قناة إثباتات السحب واحفظ الأول', chat: 'حط لينك جروب الشات واحفظ الأول' }[to];
+      where.textContent = w ? 'هيتنشر في ' + iso(w) : '❌ ' + { news: 'حط لينك قناة التحديثات (زرار News أو القناة 1) واحفظ الأول', payouts: 'حط قناة إثباتات السحب واحفظ الأول', chat: 'حط لينك جروب الشات واحفظ الأول' }[POST_TO[to] || to];
       const n = document.getElementById('adm-post-text').value.trim().replace(/\*\*/g, '').replace(/`/g, '').length, max = img ? 1024 : 4096;
       count.style.color = n > max ? '#f87171' : 'var(--m)';
       count.textContent = `${n.toLocaleString('en-US')} من ${max.toLocaleString('en-US')} حرف${img ? ' (الحد مع صورة)' : ''}`;
@@ -3090,14 +3120,16 @@
       if (force || !ta.value.trim() || ta.value === postTpl) { postTpl = postTemplate(to); ta.value = postTpl; }
       postInfo();
     }
-    document.getElementById('adm-post-to').addEventListener('change', (e) => { document.getElementById('adm-post-img').value = e.target.value; postFill(false); });
+    document.getElementById('adm-post-to').addEventListener('change', (e) => { document.getElementById('adm-post-img').value = POST_IMG[e.target.value] ?? ''; postFill(false); });
     document.getElementById('adm-post-img').addEventListener('change', postInfo);
     document.getElementById('adm-post-text').addEventListener('input', postInfo);
     document.getElementById('btn-adm-post-tpl').addEventListener('click', () => postFill(true));
     const openTgLink = (u) => { if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, '_blank'); };
     async function sendPost(ev, toMe) {
       const b = ev.currentTarget, out = document.getElementById('adm-post-result');
-      const to = document.getElementById('adm-post-to').value, w = postWhere(to);
+      const pick = document.getElementById('adm-post-to').value, to = POST_TO[pick] || pick, w = postWhere(pick);
+      const gap = /⟨[^⟩]*⟩/.exec(document.getElementById('adm-post-text').value); // a part of the ready post left for the owner to fill
+      if (gap) return showToast('✍️ كمّل الجزء اللي بين ⟨ ⟩ في البوست الأول: ' + gap[0], '#d97706');
       if (!toMe && !w) return showToast('❌ ' + document.getElementById('adm-post-where').textContent.replace(/^❌ /, ''), '#ef4444');
       if (!toMe && !confirm(`هتنشر البوست ده في ${iso(w)} دلوقتي؟`)) return;
       const label = b.textContent; b.disabled = true; b.textContent = '⏳';
