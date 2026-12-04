@@ -1191,7 +1191,7 @@
 
           <section class="adm-sec">
             <h4>⚡ السحب التلقائي</h4>
-            <p class="adm-hint">لما تضغط «ادفع تلقائي» في تاب السحوبات، السيرفر بيبعت العملات من محفظة السحب للاعب على طول. الكلمات السرية (24 كلمة) بتاعة المحفظة دي بتتحط في Cloud Run بس باسم <bdi dir="ltr">PAYOUT_MNEMONIC</bdi>، ومتتبعتش في أي شات. خلّي فيها سحوبات أسبوع بس، وشوية TON للرسوم (حوالي 0.05 لكل سحب، وأغلبها بيرجع).</p>
+            <p class="adm-hint">لما تضغط «ادفع تلقائي» في تاب السحوبات، السيرفر بيبعت العملات من محفظة السحب للاعب على طول. الكلمات السرية (24 كلمة) بتاعة المحفظة دي بتتحط في Cloud Run بس باسم <bdi dir="ltr">PAYOUT_MNEMONIC</bdi>، ومتتبعتش في أي شات. خلّي فيها سحوبات أسبوع بس، وشوية GRAM للرسوم (حوالي 0.05 لكل سحب، وأغلبها بيرجع).</p>
             <label for="adm-hot-wallet">عنوان محفظة السحب</label>
             <input type="text" id="adm-hot-wallet" class="input-3d" placeholder="UQ..." style="direction:ltr;" autocomplete="off">
             <div class="grid-2">
@@ -1204,7 +1204,7 @@
           <section class="adm-sec">
             <h4>🔥 التفعيل والتنصيف</h4>
             <div class="grid-3">
-              <div><label for="adm-act-fee">رسوم التفعيل (TON)</label><input type="number" step="0.01" min="0" id="adm-act-fee" class="input-3d"></div>
+              <div><label for="adm-act-fee">رسوم التفعيل (GRAM)</label><input type="number" step="0.01" min="0" id="adm-act-fee" class="input-3d"></div>
               <div><label for="adm-halving">التنصيف كل (عملة)</label><input type="number" min="0" id="adm-halving" class="input-3d" style="font-size:13px;padding-left:8px;padding-right:8px;"></div>
               <div><label for="adm-cap">سقف التعدين (عملة)</label><input type="number" min="0" id="adm-cap" class="input-3d" style="font-size:13px;padding-left:8px;padding-right:8px;"></div>
             </div>
@@ -2222,7 +2222,7 @@
     function applyMiningState() {
       const lbl = document.getElementById('collect-label'), note = document.getElementById('act-note');
       const f = rewardF(), fee = Number(config.activationFee) || 0;
-      if (!isActivating) lbl.textContent = needsActivation ? `${trx('act_btn')} · ${fmtR(fee)} TON` : (f <= 0 ? trx('mining_ended') : trx('collect_btn'));
+      if (!isActivating) lbl.textContent = needsActivation ? `${trx('act_btn')} · ${fmtR(fee)} GRAM` : (f <= 0 ? trx('mining_ended') : trx('collect_btn'));
       note.textContent = trx('act_note');
       note.hidden = !needsActivation;
       document.getElementById('btn-collect-main').classList.toggle('act', needsActivation);
@@ -2316,7 +2316,7 @@
     // the wallet just connected and mining isn't active yet: the activation sheet asks for the one-time fee
     function openActSheet(kind) {
       const sh = document.getElementById('act-sheet'), w = document.getElementById('act-sheet-wallet');
-      const amt = iso(fmtR(Number(config.activationFee) || 0) + ' TON');
+      const amt = iso(fmtR(Number(config.activationFee) || 0) + ' GRAM'); // the coin's name since June 2026 (wallets show GRAM)
       w.className = 'act-wallet' + (kind === 'unverified' || kind === 'failed' ? ' warn' : '');
       w.textContent = kind === 'verified' ? '✅ ' + trx('wallet_verified') : kind === 'unverified' ? '⚠️ ' + trx('verify_failed') : kind === 'failed' ? '⚠️ ' + trx('act_failed') : '👛 ' + trx('wallet_connected');
       document.getElementById('btn-act-recon').hidden = kind !== 'failed';
@@ -2575,7 +2575,7 @@
       const cs = document.getElementById('adm-ch-status');
       cs.innerHTML = chs.map(x => `<div style="color:${x.ok ? '#22c55e' : (x.ok === false ? '#f87171' : 'var(--m)')};">قناة ${esc(x.n)}: ${esc(x.text)}</div>`).join('');
       const st = j.stats, el = document.getElementById('adm-econ-stats');
-      if (el) el.textContent = st ? `✅ اتفعّل: ${Number(st.activations || 0).toLocaleString()} لاعب · ${fmtR(st.activationTon)} TON — ⛏️ اتعدّن: ${fmtBig(st.mined || 0)}${st.cap ? ' من ' + fmtBig(st.cap) : ''} — المكافآت ×${st.factor} — 📣 بونتي: ${fmtR(st.bountyPaid || 0)}` : '';
+      if (el) el.textContent = st ? `✅ اتفعّل: ${Number(st.activations || 0).toLocaleString()} لاعب · ${fmtR(st.activationTon)} GRAM — ⛏️ اتعدّن: ${fmtBig(st.mined || 0)}${st.cap ? ' من ' + fmtBig(st.cap) : ''} — المكافآت ×${st.factor} — 📣 بونتي: ${fmtR(st.bountyPaid || 0)}` : '';
     }
 
     // owner: the payouts the players see in Recent payouts, and taking some (or all) out, like the test payouts before the launch
@@ -2667,7 +2667,7 @@
       if (!el) return;
       const a = autoPayInfo;
       if (!a || (!a.ready && !a.error && !a.wallet)) { el.style.color = 'var(--m)'; el.textContent = '➖ السحب التلقائي مش متظبط'; return; }
-      const head = a.wallet ? `محفظة ${a.version || ''}: ${iso(fmtR(Math.floor(a.coins || 0)))} ${config.coinSym} و${iso(Number(a.ton || 0).toFixed(2))} TON` : '';
+      const head = a.wallet ? `محفظة ${a.version || ''}: ${iso(fmtR(Math.floor(a.coins || 0)))} ${config.coinSym} و${iso(Number(a.ton || 0).toFixed(2))} GRAM` : '';
       const today = a.max > 0 ? `اتبعت النهارده ${iso(fmtR(a.used || 0))}${a.day > 0 ? ' من ' + iso(fmtR(a.day)) : ''}` : '';
       el.style.color = a.ready ? '#86EFAC' : '#f87171';
       el.innerHTML = [(a.ready ? '✅ شغال' : '❌ ' + (a.error || 'مش شغال')), head, today].filter(Boolean).map(esc).join('<br>');
