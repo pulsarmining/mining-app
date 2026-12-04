@@ -10,12 +10,26 @@
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <!-- the fonts load without holding up the first paint (the text shows in the phone's font for a moment) -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"></noscript>
+  <script>
+  // 04-12-2026: light mode for weak phones: nothing moves on its own and the big blurs go, so the phone has time for the game.
+  // Set before the first paint: Android with 4 cores or fewer, 2 GB of memory or less (3 GB reports 2), "reduce motion", or a
+  // slow phone found by the app itself in the last 14 days (it watches the frames once after the app shows: pl_lite).
+  (function () {
+    try {
+      var n = navigator, mem = n.deviceMemory, cores = n.hardwareConcurrency, android = /Android/i.test(n.userAgent || '');
+      var lite = (mem && mem <= 2) || (android && cores && cores <= 4) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      var saved = String(localStorage.getItem('pl_lite') || '').split(':');
+      if (saved[0] === '1' && Date.now() - Number(saved[1] || 0) < 14 * 864e5) lite = true;
+      if (lite) document.documentElement.classList.add('lite');
+    } catch (e) {}
+  })();
+  </script>
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <!-- wallet and ads libraries load in the background so the loading screen shows at once -->
-  <script defer src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
-  <script async src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <!-- the wallet library (TON Connect) and the ads library load from the app script, after the app shows and only when needed -->
   
   
   
@@ -137,7 +151,7 @@
     .user-row-card.banned{border-color:#EF4444;opacity:.85}
     /* loading screen: animated pulsar, beams sweep, rings pulse */
     #boot-loader{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#050816;color:#F1F5FF;
-      background:radial-gradient(120% 70% at 50% 0%,#0E1640 0%,#070B1F 55%,#03050E 100%);transition:opacity .5s ease,transform .5s ease}
+      background:radial-gradient(120% 70% at 50% 0%,#0E1640 0%,#070B1F 55%,#03050E 100%);transition:opacity .3s ease,transform .3s ease}
     #boot-loader.bl-out{opacity:0;transform:scale(1.04);pointer-events:none}
     #boot-loader .bl-neb{position:absolute;border-radius:50%;filter:blur(40px);opacity:.9}
     #boot-loader .n1{width:95vw;height:60vh;left:-10vw;top:2vh;background:radial-gradient(closest-side,rgba(124,58,237,.55),rgba(91,33,182,.22) 55%,transparent)}
@@ -224,7 +238,10 @@
     .app-logo svg{width:24px;height:24px;filter:drop-shadow(0 0 6px rgba(124,58,237,.8))}
     .app-logo .brand-logo-3d{pointer-events:auto;font-size:21px;letter-spacing:.24em;margin-right:-.24em;color:transparent;
       background:linear-gradient(100deg,#C4B5FD 0%,#fff 32%,#A5F3FC 50%,#fff 68%,#C4B5FD 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;
-      filter:drop-shadow(0 0 10px rgba(124,58,237,.75));animation:bl-shine 6s ease-in-out infinite}
+      filter:drop-shadow(0 0 10px rgba(124,58,237,.75))}
+    /* the logo's light sweeps once every 10 seconds (the app adds .shine), instead of being redrawn on every frame all the time */
+    .app-logo .brand-logo-3d.shine{animation:logo-shine 3.6s ease-in-out 1}
+    @keyframes logo-shine{from{background-position:100% 0}to{background-position:0 0}}
     /* player card (all pages) */
     .hud-profile{flex:none;display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:7px 8px 7px 7px;border-radius:20px;direction:ltr;
       background:var(--glass) padding-box,var(--base) padding-box,linear-gradient(90deg,rgba(167,139,250,.6),rgba(34,211,238,.3) 60%,rgba(167,139,250,.12)) border-box;border:1px solid transparent;box-shadow:0 8px 22px rgba(0,0,0,.35)}
@@ -299,8 +316,25 @@
     .hs-wave{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(196,181,253,.7);box-shadow:0 0 16px rgba(124,58,237,.5);transform:translate(-50%,-50%) scale(.3);opacity:0;animation:bl-wave 2.8s cubic-bezier(.2,.6,.3,1) infinite}
     .hs-wave.w2{animation-delay:1.4s}
     .hs-orbits{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-    .hs-dots{transform-origin:0 0;animation:bl-spin 40s linear infinite}
-    .hs-cr{animation:bl-float 4.5s ease-in-out infinite}.hs-cr.c2{animation-duration:5.5s;animation-delay:-1.5s}.hs-cr.c3{animation-duration:6.5s;animation-delay:-3s}
+    /* 04-12-2026: every moving part of the reactor is its own element moved with transform, so the phone's graphics chip moves it
+       (inside one SVG they were redrawn by the main thread on every frame). The dots go round their ellipses as two sine waves. */
+    .hs-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:bl-spin 40s linear infinite}
+    .hs-orb,.hs-orb i{position:absolute;inset:0;display:block}
+    .hs-orb svg{position:absolute;left:50%;top:50%;overflow:visible}
+    .hs-orb.o1{transform:rotate(-18deg)}.hs-orb.o2{transform:rotate(14deg)}
+    .hs-orb.o1>i{transform:translateX(44%);animation:o1x 4.5s cubic-bezier(.37,0,.63,1) infinite alternate}
+    .hs-orb.o1>i>i{transform:none;animation:o1y 4.5s cubic-bezier(.37,0,.63,1) -2.25s infinite alternate}
+    .hs-orb.o2>i{transform:translateX(-27%);animation:o2x 2.75s cubic-bezier(.37,0,.63,1) infinite alternate}
+    .hs-orb.o2>i>i{transform:none;animation:o2y 2.75s cubic-bezier(.37,0,.63,1) -1.375s infinite alternate}
+    .hs-orb.o1 svg{width:7%;margin:-3.5% 0 0 -3.5%}.hs-orb.o2 svg{width:3%;margin:-1.5% 0 0 -1.5%}
+    @keyframes o1x{from{transform:translateX(44%)}to{transform:translateX(-44%)}}
+    @keyframes o1y{from{transform:translateY(-14%)}to{transform:translateY(14%)}}
+    @keyframes o2x{from{transform:translateX(-27%)}to{transform:translateX(27%)}}
+    @keyframes o2y{from{transform:translateY(8.75%)}to{transform:translateY(-8.75%)}}
+    .hs-cr{position:absolute;width:12.5%;margin:-6.25% 0 0 -6.25%;overflow:visible;animation:hs-float 4.5s ease-in-out infinite}
+    .hs-cr.c2{animation-duration:5.5s;animation-delay:-1.5s}.hs-cr.c3{animation-duration:6.5s;animation-delay:-3s}
+    .hs-cr.p1{left:87.5%;top:73%}.hs-cr.p2{left:10.5%;top:65%}.hs-cr.p3{left:79.5%;top:15.5%}.hs-cr.p4{left:22%;top:20.5%}
+    @keyframes hs-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18%)}}
     .hs-core{position:absolute;left:50%;top:50%;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff 52%,#F5F3FF 70%,#C4B5FD);box-shadow:0 0 24px 9px rgba(237,233,254,.6),0 0 80px 30px rgba(124,58,237,.5)}
     .hud-tl,.hud-tr{position:absolute;top:10px;z-index:5;display:flex;gap:6px}
     .hud-tl{left:10px}.hud-tr{right:10px}
@@ -341,12 +375,13 @@
     .collect-btn .cb-in{position:absolute;inset:3px;display:flex;align-items:center;justify-content:center;gap:10px;clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%);
       background:linear-gradient(180deg,#9F7AEA 0%,#7C3AED 40%,#5B21B6 75%,#4C1D95 100%);color:#fff;font:700 16px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;text-shadow:0 2px 6px rgba(0,0,0,.45)}
     .collect-btn .cb-in::before{content:"";position:absolute;left:0;right:0;top:0;height:48%;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.02))}
-    .collect-btn .cb-in::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:cb-shine 3.2s ease-in-out infinite}
+    .collect-btn .cb-in::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:0;transform:translateX(-150%);background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:cb-shine 3.2s ease-in-out infinite}
     .collect-btn .cb-in>*{position:relative;z-index:1}
-    .collect-btn.ready{animation:cb-glow 1.6s ease-in-out infinite}
+    .collect-btn::after{content:"";position:absolute;inset:2px 6px;border-radius:28px;box-shadow:0 0 28px 8px rgba(34,211,238,.8),0 0 64px 12px rgba(34,211,238,.32);opacity:0;pointer-events:none;z-index:-1}
+    .collect-btn.ready::after{animation:cb-glow 1.6s ease-in-out infinite}
     .collect-btn:active{transform:scale(.98)}
-    @keyframes cb-shine{0%,55%{left:-60%}100%{left:130%}}
-    @keyframes cb-glow{0%,100%{filter:drop-shadow(0 6px 14px rgba(124,58,237,.55))}50%{filter:drop-shadow(0 0 26px rgba(34,211,238,.9))}}
+    @keyframes cb-shine{0%,55%{transform:translateX(-150%)}100%{transform:translateX(325%)}} /* moved, not re-laid out, on every frame */
+    @keyframes cb-glow{0%,100%{opacity:0}50%{opacity:1}}
     .token-card{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 10px 10px 14px;border-radius:20px;direction:ltr;
       background:var(--glass) padding-box,var(--base) padding-box,linear-gradient(90deg,rgba(252,211,77,.45),rgba(167,139,250,.35),rgba(252,211,77,.25)) border-box;border:1px solid transparent}
     .tc-price strong{display:block;margin-top:4px;font:700 17px/1 var(--display);color:#fff}
@@ -510,14 +545,15 @@
     .daily-orbit::before{inset-inline-end:calc(100% / 14);background:rgba(124,58,237,.25)}
     .daily-orbit::after{width:calc((100% - 100% / 7) * var(--p, 0));background:linear-gradient(90deg,#34D399,#22D3EE);box-shadow:0 0 8px rgba(52,211,153,.5)}
     .dnode{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:7px}
-    .dnode b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 13px/1 var(--display);color:#8F9BCB;background:#0B1033;border:1px solid rgba(124,58,237,.4)}
+    .dnode b{position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 13px/1 var(--display);color:#8F9BCB;background:#0B1033;border:1px solid rgba(124,58,237,.4)}
     .dnode b svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
     .dnode span{font:600 11px/1 var(--display);color:#8F9BCB;direction:ltr}
     .dnode.claimed b{background:linear-gradient(145deg,#34D399,#047857);border-color:rgba(110,231,183,.6)}
     .dnode.claimed span{color:#6EE7B7}
-    .dnode.active b{color:#fff;background:radial-gradient(circle at 50% 38%,#A78BFA,#6D28D9);border-color:#C4B5FD;box-shadow:0 0 0 4px rgba(124,58,237,.2),0 0 16px rgba(167,139,250,.7);animation:dn-pulse 2.4s ease-in-out infinite}
+    .dnode.active b{color:#fff;background:radial-gradient(circle at 50% 38%,#A78BFA,#6D28D9);border-color:#C4B5FD;box-shadow:0 0 0 4px rgba(124,58,237,.2),0 0 16px rgba(167,139,250,.7)}
+    .dnode.active b::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 7px rgba(124,58,237,.1),0 0 22px rgba(167,139,250,.85);opacity:0;pointer-events:none;animation:dn-pulse 2.4s ease-in-out infinite}
     .dnode.active span{color:#FCD34D}
-    @keyframes dn-pulse{50%{box-shadow:0 0 0 7px rgba(124,58,237,.1),0 0 22px rgba(167,139,250,.85)}}
+    @keyframes dn-pulse{50%{opacity:1}}
     .daily-claim{min-height:46px}
     .daily-claim:disabled{background:rgba(124,58,237,.1);border:1px solid rgba(167,139,250,.25);box-shadow:none;color:#A5B4FC;text-shadow:none;font-weight:600;letter-spacing:0;opacity:1!important}
     .daily-claim:disabled::after{display:none}
@@ -706,7 +742,13 @@
     .goal-track.dense .gnode .hex b{font-size:11px}
     .goal-track.dense .gnode span{font-size:9.5px}
     .goal-note{margin:9px 4px 0;font-size:11.5px;line-height:1.4;color:var(--m);text-align:center}
-    @media (prefers-reduced-motion: reduce){.dnode.active b,.gnode.ready .hex{animation:none}.lr-fill,.row-bar i{transition:none}}
+    @media (prefers-reduced-motion: reduce){.dnode.active b::after,.gnode.ready .hex{animation:none}.lr-fill,.row-bar i{transition:none}}
+    /* light mode (weak phones, see the script in <head>): nothing moves on its own, the big blurs go; taps and sheets still animate */
+    html.lite *,html.lite *::before,html.lite *::after{animation:none!important}
+    html.lite #space-bg i,html.lite #boot-loader .bl-neb{filter:none}
+    html.lite .hs-beams i.soft,html.lite #boot-loader .bl-beams i.soft{filter:none;opacity:.2}
+    html.lite #boot-loader .bl-dust{display:none}
+    html.lite #boot-loader{transition-duration:.15s}
   </style>
 </head>
 <body oncontextmenu="return false;">
@@ -732,7 +774,7 @@
   <div id="boot-loader" role="status" aria-label="Loading PULSAR">
     <div class="bl-neb n1"></div><div class="bl-neb n2"></div><div class="bl-neb n3"></div>
     <div class="bl-stars s1"></div><div class="bl-stars s2"></div><div class="bl-stars s3"></div><i class="bl-dust" style="--x:12%;--d:7s;--w:-1s"></i><i class="bl-dust" style="--x:26%;--d:9s;--w:-4s"></i><i class="bl-dust" style="--x:41%;--d:8s;--w:-6s"></i><i class="bl-dust" style="--x:58%;--d:10s;--w:-2s"></i><i class="bl-dust" style="--x:70%;--d:7.5s;--w:-5s"></i><i class="bl-dust" style="--x:83%;--d:9.5s;--w:-3s"></i><i class="bl-dust" style="--x:91%;--d:8.5s;--w:-7s"></i><i class="bl-dust" style="--x:5%;--d:10.5s;--w:-8s"></i>
-    <div class="bl-hero"><div class="bl-beams"><i class="soft"></i><i></i><i class="soft b2"></i><i class="b2"></i></div><div class="bl-halo"></div><i class="bl-wave"></i><i class="bl-wave w2"></i><svg class="bl-orbits" viewBox="-200 -200 400 400" aria-hidden="true"><defs><linearGradient id="blc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ECFEFF"/><stop offset="1" stop-color="#0891B2"/></linearGradient><linearGradient id="blc2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"/><stop offset="1" stop-color="#155E75"/></linearGradient><linearGradient id="blv1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EDE9FE"/><stop offset="1" stop-color="#6D28D9"/></linearGradient><linearGradient id="blv2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#3B0764"/></linearGradient></defs><g class="bl-dots"><circle r="132" fill="none" stroke="#A78BFA" stroke-opacity=".32" stroke-width="2" stroke-dasharray="1.5 10" stroke-linecap="round"/></g><g transform="rotate(-18)"><ellipse rx="176" ry="56" fill="none" stroke="#7C3AED" stroke-width="9" opacity=".22"/><ellipse rx="176" ry="56" fill="none" stroke="#8B5CF6" stroke-width="2.4"/><g><circle r="13" fill="#22D3EE" opacity=".35"/><circle r="8" fill="#22D3EE" stroke="#ECFEFF" stroke-width="2"/><animateMotion dur="9s" repeatCount="indefinite" path="M176 0 A176 56 0 1 1 -176 0 A176 56 0 1 1 176 0"/></g></g><g transform="rotate(14)"><ellipse rx="108" ry="35" fill="none" stroke="#A78BFA" stroke-width="10" opacity=".22"/><ellipse rx="108" ry="35" fill="none" stroke="#C4B5FD" stroke-width="3"/><circle r="5" fill="#F0ABFC"><animateMotion dur="5.5s" repeatCount="indefinite" path="M-108 0 A108 35 0 1 1 108 0 A108 35 0 1 1 -108 0"/></circle></g><g transform="translate(150 92) rotate(18)"><g class="bl-cr c1"><polygon points="0,-20 -8.4,-10.0 -8.4,11.0 0,20" fill="url(#blc1)"/><polygon points="0,-20 8.4,-10.0 8.4,11.0 0,20" fill="url(#blc2)"/><polygon points="0,-20 -8.4,-10.0 0,-6.4 8.4,-10.0" fill="#fff" opacity=".6"/></g></g><g transform="translate(-158 60) rotate(-22)"><g class="bl-cr c2"><polygon points="0,-15 -6.3,-7.5 -6.3,8.2 0,15" fill="url(#blv1)"/><polygon points="0,-15 6.3,-7.5 6.3,8.2 0,15" fill="url(#blv2)"/><polygon points="0,-15 -6.3,-7.5 0,-4.8 6.3,-7.5" fill="#fff" opacity=".6"/></g></g><g transform="translate(118 -138) rotate(28)"><g class="bl-cr c3"><polygon points="0,-10 -4.2,-5.0 -4.2,5.5 0,10" fill="url(#blv1)"/><polygon points="0,-10 4.2,-5.0 4.2,5.5 0,10" fill="url(#blv2)"/><polygon points="0,-10 -4.2,-5.0 0,-3.2 4.2,-5.0" fill="#fff" opacity=".6"/></g></g><g transform="translate(-112 -118) rotate(-14)"><g class="bl-cr c1"><polygon points="0,-8 -3.4,-4.0 -3.4,4.4 0,8" fill="url(#blc1)"/><polygon points="0,-8 3.4,-4.0 3.4,4.4 0,8" fill="url(#blc2)"/><polygon points="0,-8 -3.4,-4.0 0,-2.6 3.4,-4.0" fill="#fff" opacity=".6"/></g></g></svg><div class="bl-core"></div></div>
+    <div class="bl-hero"><div class="bl-beams"><i class="soft"></i><i></i><i class="soft b2"></i><i class="b2"></i></div><div class="bl-halo"></div><i class="bl-wave"></i><i class="bl-wave w2"></i><svg class="bl-orbits" viewBox="-200 -200 400 400" aria-hidden="true"><defs><linearGradient id="blc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ECFEFF"/><stop offset="1" stop-color="#0891B2"/></linearGradient><linearGradient id="blc2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"/><stop offset="1" stop-color="#155E75"/></linearGradient><linearGradient id="blv1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EDE9FE"/><stop offset="1" stop-color="#6D28D9"/></linearGradient><linearGradient id="blv2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#3B0764"/></linearGradient></defs><g class="bl-dots"><circle r="132" fill="none" stroke="#A78BFA" stroke-opacity=".32" stroke-width="2" stroke-dasharray="1.5 10" stroke-linecap="round"/></g><g transform="rotate(-18)"><ellipse rx="176" ry="56" fill="none" stroke="#7C3AED" stroke-width="9" opacity=".22"/><ellipse rx="176" ry="56" fill="none" stroke="#8B5CF6" stroke-width="2.4"/><g transform="translate(176 0)"><circle r="13" fill="#22D3EE" opacity=".35"/><circle r="8" fill="#22D3EE" stroke="#ECFEFF" stroke-width="2"/></g></g><g transform="rotate(14)"><ellipse rx="108" ry="35" fill="none" stroke="#A78BFA" stroke-width="10" opacity=".22"/><ellipse rx="108" ry="35" fill="none" stroke="#C4B5FD" stroke-width="3"/><circle r="5" cx="-108" fill="#F0ABFC"/></g><g transform="translate(150 92) rotate(18)"><g class="bl-cr c1"><polygon points="0,-20 -8.4,-10.0 -8.4,11.0 0,20" fill="url(#blc1)"/><polygon points="0,-20 8.4,-10.0 8.4,11.0 0,20" fill="url(#blc2)"/><polygon points="0,-20 -8.4,-10.0 0,-6.4 8.4,-10.0" fill="#fff" opacity=".6"/></g></g><g transform="translate(-158 60) rotate(-22)"><g class="bl-cr c2"><polygon points="0,-15 -6.3,-7.5 -6.3,8.2 0,15" fill="url(#blv1)"/><polygon points="0,-15 6.3,-7.5 6.3,8.2 0,15" fill="url(#blv2)"/><polygon points="0,-15 -6.3,-7.5 0,-4.8 6.3,-7.5" fill="#fff" opacity=".6"/></g></g><g transform="translate(118 -138) rotate(28)"><g class="bl-cr c3"><polygon points="0,-10 -4.2,-5.0 -4.2,5.5 0,10" fill="url(#blv1)"/><polygon points="0,-10 4.2,-5.0 4.2,5.5 0,10" fill="url(#blv2)"/><polygon points="0,-10 -4.2,-5.0 0,-3.2 4.2,-5.0" fill="#fff" opacity=".6"/></g></g><g transform="translate(-112 -118) rotate(-14)"><g class="bl-cr c1"><polygon points="0,-8 -3.4,-4.0 -3.4,4.4 0,8" fill="url(#blc1)"/><polygon points="0,-8 3.4,-4.0 3.4,4.4 0,8" fill="url(#blc2)"/><polygon points="0,-8 -3.4,-4.0 0,-2.6 3.4,-4.0" fill="#fff" opacity=".6"/></g></g></svg><div class="bl-core"></div></div>
     <div class="bl-brand"><div class="bl-word">PULSAR</div><div class="bl-tag"><span>MINE THE STARS</span></div></div>
     <div class="bl-load"><div class="bl-bar"><div id="boot-progress" class="bl-fill"></div></div><div class="bl-pct" id="boot-pct">0%</div><div class="bl-status" id="boot-status">Powering up the reactor</div></div>
   </div>
@@ -758,7 +800,7 @@
       <div class="hero">
         <button type="button" class="hero-scene" id="coin-3d-trigger" aria-label="Collect mining">
           <span class="hs-stars"></span>
-          <span class="hs-c"><span class="hs-beams"><i class="soft"></i><i></i><i class="soft b2"></i><i class="b2"></i></span><span class="hs-halo"></span><i class="hs-wave"></i><i class="hs-wave w2"></i><svg class="hs-orbits" viewBox="-200 -200 400 400" aria-hidden="true"><g class="hs-dots"><circle r="132" fill="none" stroke="#A78BFA" stroke-opacity=".32" stroke-width="2" stroke-dasharray="1.5 10" stroke-linecap="round"/></g><g transform="rotate(-18)"><ellipse rx="176" ry="56" fill="none" stroke="#7C3AED" stroke-width="9" opacity=".22"/><ellipse rx="176" ry="56" fill="none" stroke="#8B5CF6" stroke-width="2.4"/><g><circle r="13" fill="#22D3EE" opacity=".35"/><circle r="8" fill="#22D3EE" stroke="#ECFEFF" stroke-width="2"/><animateMotion dur="9s" repeatCount="indefinite" path="M176 0A176 56 0 1 1-176 0A176 56 0 1 1 176 0"/></g></g><g transform="rotate(14)"><ellipse rx="108" ry="35" fill="none" stroke="#A78BFA" stroke-width="10" opacity=".22"/><ellipse rx="108" ry="35" fill="none" stroke="#C4B5FD" stroke-width="3"/><circle r="5" fill="#F0ABFC"><animateMotion dur="5.5s" repeatCount="indefinite" path="M-108 0A108 35 0 1 1 108 0A108 35 0 1 1-108 0"/></circle></g><g transform="translate(150 92) rotate(18)"><g class="hs-cr c1"><polygon points="0,-20 -8.4,-10.0 -8.4,11.0 0,20" fill="url(#pg-c1)"/><polygon points="0,-20 8.4,-10.0 8.4,11.0 0,20" fill="url(#pg-c2)"/><polygon points="0,-20 -8.4,-10.0 0,-6.4 8.4,-10.0" fill="#fff" opacity=".6"/></g></g><g transform="translate(-158 60) rotate(-22)"><g class="hs-cr c2"><polygon points="0,-15 -6.3,-7.5 -6.3,8.2 0,15" fill="url(#pg-v1)"/><polygon points="0,-15 6.3,-7.5 6.3,8.2 0,15" fill="url(#pg-v2)"/><polygon points="0,-15 -6.3,-7.5 0,-4.8 6.3,-7.5" fill="#fff" opacity=".6"/></g></g><g transform="translate(118 -138) rotate(28)"><g class="hs-cr c3"><polygon points="0,-10 -4.2,-5.0 -4.2,5.5 0,10" fill="url(#pg-v1)"/><polygon points="0,-10 4.2,-5.0 4.2,5.5 0,10" fill="url(#pg-v2)"/><polygon points="0,-10 -4.2,-5.0 0,-3.2 4.2,-5.0" fill="#fff" opacity=".6"/></g></g><g transform="translate(-112 -118) rotate(-14)"><g class="hs-cr c1"><polygon points="0,-8 -3.4,-4.0 -3.4,4.4 0,8" fill="url(#pg-c1)"/><polygon points="0,-8 3.4,-4.0 3.4,4.4 0,8" fill="url(#pg-c2)"/><polygon points="0,-8 -3.4,-4.0 0,-2.6 3.4,-4.0" fill="#fff" opacity=".6"/></g></g></svg><span class="hs-core"></span></span>
+          <span class="hs-c"><span class="hs-beams"><i class="soft"></i><i></i><i class="soft b2"></i><i class="b2"></i></span><span class="hs-halo"></span><i class="hs-wave"></i><i class="hs-wave w2"></i><svg class="hs-ring" viewBox="-200 -200 400 400" aria-hidden="true"><circle r="132" fill="none" stroke="#A78BFA" stroke-opacity=".32" stroke-width="2" stroke-dasharray="1.5 10" stroke-linecap="round"/></svg><svg class="hs-orbits" viewBox="-200 -200 400 400" aria-hidden="true"><g transform="rotate(-18)"><ellipse rx="176" ry="56" fill="none" stroke="#7C3AED" stroke-width="9" opacity=".22"/><ellipse rx="176" ry="56" fill="none" stroke="#8B5CF6" stroke-width="2.4"/></g><g transform="rotate(14)"><ellipse rx="108" ry="35" fill="none" stroke="#A78BFA" stroke-width="10" opacity=".22"/><ellipse rx="108" ry="35" fill="none" stroke="#C4B5FD" stroke-width="3"/></g></svg><span class="hs-orb o1" aria-hidden="true"><i><i><svg viewBox="-14 -14 28 28"><circle r="13" fill="#22D3EE" opacity=".35"/><circle r="8" fill="#22D3EE" stroke="#ECFEFF" stroke-width="2"/></svg></i></i></span><span class="hs-orb o2" aria-hidden="true"><i><i><svg viewBox="-6 -6 12 12"><circle r="5" fill="#F0ABFC"/></svg></i></i></span><svg class="hs-cr c1 p1" viewBox="-25 -25 50 50" aria-hidden="true"><g transform="rotate(18)"><polygon points="0,-20 -8.4,-10.0 -8.4,11.0 0,20" fill="url(#pg-c1)"/><polygon points="0,-20 8.4,-10.0 8.4,11.0 0,20" fill="url(#pg-c2)"/><polygon points="0,-20 -8.4,-10.0 0,-6.4 8.4,-10.0" fill="#fff" opacity=".6"/></g></svg><svg class="hs-cr c2 p2" viewBox="-25 -25 50 50" aria-hidden="true"><g transform="rotate(-22)"><polygon points="0,-15 -6.3,-7.5 -6.3,8.2 0,15" fill="url(#pg-v1)"/><polygon points="0,-15 6.3,-7.5 6.3,8.2 0,15" fill="url(#pg-v2)"/><polygon points="0,-15 -6.3,-7.5 0,-4.8 6.3,-7.5" fill="#fff" opacity=".6"/></g></svg><svg class="hs-cr c3 p3" viewBox="-25 -25 50 50" aria-hidden="true"><g transform="rotate(28)"><polygon points="0,-10 -4.2,-5.0 -4.2,5.5 0,10" fill="url(#pg-v1)"/><polygon points="0,-10 4.2,-5.0 4.2,5.5 0,10" fill="url(#pg-v2)"/><polygon points="0,-10 -4.2,-5.0 0,-3.2 4.2,-5.0" fill="#fff" opacity=".6"/></g></svg><svg class="hs-cr c1 p4" viewBox="-25 -25 50 50" aria-hidden="true"><g transform="rotate(-14)"><polygon points="0,-8 -3.4,-4.0 -3.4,4.4 0,8" fill="url(#pg-c1)"/><polygon points="0,-8 3.4,-4.0 3.4,4.4 0,8" fill="url(#pg-c2)"/><polygon points="0,-8 -3.4,-4.0 0,-2.6 3.4,-4.0" fill="#fff" opacity=".6"/></g></svg><span class="hs-core"></span></span>
         </button>
         <button type="button" class="daily-badge" id="btn-daily-badge" aria-label="Daily reward"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="3" fill="url(#pg-v1)" stroke="#EDE9FE" stroke-width="1"/><rect x="3.5" y="9" width="25" height="6" rx="2" fill="url(#pg-v2)" stroke="#EDE9FE" stroke-width="1"/><rect x="14" y="9" width="4" height="19" fill="url(#pg-c1)"/><path d="M16 9C13 3 7.5 4.5 9.5 8c1 1.5 4.5 1 6.5 1s5.5.5 6.5-1C24.5 4.5 19 3 16 9z" fill="url(#pg-c1)" stroke="#ECFEFF" stroke-width=".8"/></svg><span data-i18n="daily_badge">Daily</span></button>
         <div class="hero-live"><span class="hl"></span><span class="live-counter">+<span id="live-mined-num">0.000000</span></span><span class="hl"></span></div>
@@ -1351,7 +1393,7 @@
     const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{23E9}-\u{23FA}\u{FE0F}\u{20E3}]/gu;
     const stripEmoji = v => String(v ?? '').replace(EMOJI_RE, '').replace(/\s{2,}/g, ' ').trim();
 
-    const OWNER_UID = "123456789"; 
+    let IS_OWNER = false; // the server says so (state.owner): the owner's Telegram ID is not in this public code
     
     let resolvedUser = tg?.initDataUnsafe?.user;
     if (!resolvedUser || !resolvedUser.id) {
@@ -1582,17 +1624,28 @@
     // loading screen: smooth progress that creeps while the server answers, at least ~1.8s so the intro is seen
     const BOOT_T0 = Date.now();
     const BOOT_STATUS = [[0, 'Powering up the reactor'], [30, 'Syncing your miner'], [60, 'Aligning the beams'], [85, 'Almost there'], [100, 'Ready for launch']];
-    let bootShown = 0, bootDone = false;
+    // 04-12-2026: the bar finishes in a fixed 0.26 s once the data is in (it used to ease a little every frame, which took a second
+    // or more on a slow phone), and the loading screen stays at least 0.9 s (0.3 s in light mode) instead of 1.8 s
+    const LITE = document.documentElement.classList.contains('lite');
+    const BOOT_MIN = LITE ? 300 : 900;
+    let bootShown = 0, bootDone = false, bootEndAt = 0, bootFrom = 0;
     function bootFrame() {
-      const goal = bootDone ? 100 : Math.min(90, 16 + (Date.now() - BOOT_T0) / 1000 * 24);
-      bootShown += (goal - bootShown) * (bootDone ? 0.2 : 0.08);
-      if (Math.abs(goal - bootShown) < 0.4) bootShown = goal;
+      const now = Date.now();
+      if (bootDone) {
+        if (!bootEndAt) { bootEndAt = now; bootFrom = bootShown; }
+        const k = Math.min(1, (now - bootEndAt) / 260);
+        bootShown = k >= 1 ? 100 : bootFrom + (100 - bootFrom) * (1 - Math.pow(1 - k, 3));
+      } else {
+        const goal = Math.min(90, 16 + (now - BOOT_T0) / 1000 * 40);
+        bootShown += (goal - bootShown) * 0.08;
+        if (Math.abs(goal - bootShown) < 0.4) bootShown = goal;
+      }
       const v = Math.round(bootShown);
       const fill = document.getElementById('boot-progress'), pct = document.getElementById('boot-pct'), st = document.getElementById('boot-status');
       if (fill) fill.style.width = bootShown + '%';
       if (pct) pct.textContent = v + '%';
       if (st) { const label = BOOT_STATUS.filter((x) => v >= x[0]).pop()[1]; if (st.textContent !== label) st.textContent = label; }
-      if (bootDone && v >= 100) return setTimeout(hideBoot, 220);
+      if (bootDone && bootShown >= 100) return setTimeout(hideBoot, 120);
       requestAnimationFrame(bootFrame);
     }
     requestAnimationFrame(bootFrame);
@@ -1600,12 +1653,52 @@
       const loader = document.getElementById('boot-loader');
       const app = document.getElementById('main-app-shell');
       if (app && document.getElementById('banned-screen').style.display !== 'flex') app.style.display = 'flex';
-      if (loader) { loader.classList.add('bl-out'); setTimeout(() => { loader.style.display = 'none'; }, 520); }
+      if (loader) { loader.classList.add('bl-out'); setTimeout(() => { loader.style.display = 'none'; afterBoot(); }, LITE ? 170 : 320); }
+    }
+    const isLite = () => document.documentElement.classList.contains('lite');
+    let bootFinished = false;
+    function afterBoot() {
+      if (bootFinished) return;
+      bootFinished = true;
+      if (!linkedWalletAddr || needsActivation) idle(loadTonConnect, 800);
+      if (config.adsgramBlockId && String(config.adsgramBlockId).trim()) idle(loadAdsgram, 2500);
+      if (!isLite()) { startLogoShine(); idle(probeFrames, 1500); }
+    }
+    // one look at 2 s of frames on the home screen: a phone that can't keep up (under 25 frames a second, or a quarter of the
+    // frames late) switches to light mode now, and keeps it for 14 days (pl_lite, read by the script in <head>)
+    function probeFrames() {
+      if (isLite() || document.hidden || !document.getElementById('page-mine').classList.contains('active')) return;
+      let t0 = 0, last = 0, n = 0, late = 0;
+      const f = (t) => {
+        if (last && t - last > 1000) return; // paused (another app, or a dialog): not a slow phone
+        if (!t0) t0 = t; else { n++; if (t - last > 50) late++; }
+        last = t;
+        if (t - t0 < 2000) return requestAnimationFrame(f);
+        if (n >= 3 && ((t - t0) / n > 40 || late / n > 0.25)) {
+          document.documentElement.classList.add('lite');
+          lsSet('pl_lite', '1:' + Date.now());
+          stopLogoShine();
+        }
+      };
+      requestAnimationFrame(f);
+    }
+    let shineT = 0;
+    function startLogoShine() {
+      const el = document.querySelector('.app-logo .brand-logo-3d');
+      if (!el || shineT) return;
+      el.addEventListener('animationend', () => el.classList.remove('shine'));
+      const go = () => { if (document.hidden || isLite()) return; el.classList.remove('shine'); void el.offsetWidth; el.classList.add('shine'); };
+      go(); shineT = setInterval(go, 10000);
+    }
+    function stopLogoShine() {
+      clearInterval(shineT); shineT = 0;
+      const el = document.querySelector('.app-logo .brand-logo-3d');
+      if (el) el.classList.remove('shine');
     }
     function finishBoot() {
       if (initialLoadDone) return;
       initialLoadDone = true;
-      setTimeout(() => { bootDone = true; }, Math.max(0, 1800 - (Date.now() - BOOT_T0)));
+      setTimeout(() => { bootDone = true; }, Math.max(0, BOOT_MIN - (Date.now() - BOOT_T0)));
     }
 
     // 100 levels sent by the server: [coins held in a verified wallet, speed ×, TH/s]. The server pays them; the app only shows them.
@@ -1782,6 +1875,7 @@
     async function refreshState() {
       const j = await api("state", { deviceHash: deviceFingerprint, fp: FP });
       const d = j.player || {};
+      IS_OWNER = j.owner === true;
       if (Number(j.now) > 0) srvOff = Number(j.now) - Date.now();
       if (d.banned === true) {
         localStorage.setItem('vk_banned_' + CURRENT_UID, '1');
@@ -1904,8 +1998,47 @@
         tonConnectUI.connectionRestored.then(ok => { if (!ok) prepareProof(); }).catch(() => {});
       } catch (e) {}
     }
-    initTonConnect();
-    if (!tonConnectUI) document.addEventListener('DOMContentLoaded', initTonConnect);
+    // 04-12-2026: the wallet library (TON Connect) is a big file, so it no longer loads with the page. It loads after the app shows
+    // for a player who needs it soon (no wallet yet, or mining not activated), when Boost or Profile opens (the wallet buttons
+    // are there), or when a wallet button is tapped (that one waits for it, up to 15 s).
+    const TC_SRC = 'https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js';
+    const ADS_SRC = 'https://sad.adsgram.ai/js/sad.min.js';
+    const idle = (fn, ms) => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => fn(), { timeout: 2000 }) : fn()), ms || 0);
+    function loadScript(src) {
+      return new Promise((res) => {
+        const el = document.createElement('script');
+        el.src = src; el.async = true;
+        el.onload = () => res(true);
+        el.onerror = () => { el.remove(); res(false); };
+        document.head.appendChild(el);
+      });
+    }
+    let tcLoad = null;
+    function loadTonConnect() {
+      if (tonConnectUI) return Promise.resolve(true);
+      if (window.TON_CONNECT_UI) { initTonConnect(); return Promise.resolve(!!tonConnectUI); }
+      if (!tcLoad) tcLoad = loadScript(TC_SRC).then((ok) => { if (!ok) tcLoad = null; initTonConnect(); return !!tonConnectUI; });
+      return tcLoad;
+    }
+    async function needTonConnect() {
+      if (tonConnectUI) return true;
+      await Promise.race([loadTonConnect(), new Promise((r) => setTimeout(r, 15000))]);
+      return !!tonConnectUI;
+    }
+    // drop the wallet session kept in this app, once the library has looked for it (or it would link the wallet again later)
+    async function dropWalletSession() {
+      if (!(await needTonConnect())) return false;
+      try { await Promise.race([tonConnectUI.connectionRestored, new Promise((r) => setTimeout(r, 3000))]); } catch (e) {}
+      try { if (tonConnectUI.connected) await tonConnectUI.disconnect(); } catch (e) {}
+      return true;
+    }
+    // the ads library: after the app shows when ads are on, or when "Watch" is tapped
+    let adsLoad = null;
+    function loadAdsgram() {
+      if (window.Adsgram) return Promise.resolve(true);
+      if (!adsLoad) adsLoad = loadScript(ADS_SRC).then((ok) => { if (!ok) adsLoad = null; return !!window.Adsgram; });
+      return adsLoad;
+    }
 
     async function connectTonWallet(e) {
       if (!isHumanClick(e)) return;
@@ -1914,11 +2047,9 @@
     }
     // the wallet list for a player with no wallet on the server (also from "Send for review" in the bounty card)
     async function openWalletList() {
-      if (!tonConnectUI) initTonConnect();
-      if (!tonConnectUI) return showToast("⚠️ " + trx('wallet_loading'), "#ef4444");
       // this button shows only when the server has no wallet for this player, so a session still kept here is stale:
       // drop it first, or the wallet list opens and picking a wallet does nothing ("already connected")
-      try { if (tonConnectUI.connected) await tonConnectUI.disconnect(); } catch (err) {}
+      if (!(await dropWalletSession())) return showToast("⚠️ " + trx('wallet_loading'), "#ef4444");
       await prepareProof();
       userClickedConnect = true;
       try { await tonConnectUI.openModal(); } catch (err) {}
@@ -1928,9 +2059,7 @@
     async function verifyWallet(e) {
       if (!isHumanClick(e)) return;
       SoundFX.click();
-      if (!tonConnectUI) initTonConnect();
-      if (!tonConnectUI) return showToast("⚠️ " + trx('wallet_loading'), "#ef4444");
-      try { if (tonConnectUI.connected) await tonConnectUI.disconnect(); } catch (err) {}
+      if (!(await dropWalletSession())) return showToast("⚠️ " + trx('wallet_loading'), "#ef4444");
       await prepareProof(true);
       userClickedConnect = true;
       try { await tonConnectUI.openModal(); } catch (err) {}
@@ -1939,7 +2068,7 @@
     async function disconnectTonWallet(e) {
       if (!isHumanClick(e)) return;
       SoundFX.click();
-      try { if (tonConnectUI?.connected) await tonConnectUI.disconnect(); } catch (err) {}
+      await dropWalletSession();
       try { await api("unlink"); await refreshState(); showToast("🔌 Wallet Disconnected!"); }
       catch (err) { showToast("❌ " + err.message, "#ef4444"); }
     }
@@ -1958,7 +2087,7 @@
 
     async function showRealTelegramAd(onRewardCallback) {
       if (!config.adsgramBlockId || !config.adsgramBlockId.trim()) { SoundFX.error(); return showToast("⚠️ Adsgram Block ID not set!", "#ef4444"); }
-      if (!window.Adsgram) { SoundFX.error(); return showToast("⚠️ Telegram Ads SDK loading...", "#ef4444"); }
+      if (!window.Adsgram && !(await Promise.race([loadAdsgram(), new Promise((r) => setTimeout(() => r(false), 10000))]))) { SoundFX.error(); return showToast("⚠️ Telegram Ads SDK loading...", "#ef4444"); }
       try {
         const AdController = window.Adsgram.init({ blockId: config.adsgramBlockId.trim() });
         const result = await AdController.show();
@@ -2292,8 +2421,8 @@
           if (await waitActivation(3)) return await onActivated();
           return showToast(trx('act_slow'), "#d97706");
         }
-        if (!tonConnectUI) initTonConnect();
-        if (!tonConnectUI) return showToast("⚠️ " + trx('act_connect'), "#ef4444");
+        if (!(await needTonConnect())) return showToast("⚠️ " + trx('wallet_loading'), "#ef4444");
+        try { await Promise.race([tonConnectUI.connectionRestored, new Promise((r) => setTimeout(r, 3000))]); } catch (e) {}
         if (!tonConnectUI.connected) {
           userClickedConnect = true;
           showToast(trx('act_connect'), "#0284c7");
@@ -2338,7 +2467,7 @@
     document.getElementById('btn-act-recon').addEventListener('click', async (e) => {
       if (!isHumanClick(e)) return;
       closeActSheet();
-      try { if (tonConnectUI && tonConnectUI.connected) await tonConnectUI.disconnect(); } catch (err) {}
+      if (!(await dropWalletSession())) return showToast("⚠️ " + trx('wallet_loading'), "#ef4444");
       await prepareProof(true);
       userClickedConnect = true;
       try { await tonConnectUI.openModal(); } catch (err) {}
@@ -2886,7 +3015,7 @@
       el.textContent = '✅ ' + g.map(x => `${iso(x.n)} أصحاب: ${iso(fmtR(x.r))}`).join(' · ');
     }
     async function openOwnerDashboard() {
-      if (CURRENT_UID !== OWNER_UID) return showToast("❌ Access Denied! (Owner Only)", "#ef4444");
+      if (!IS_OWNER) return showToast("❌ Access Denied! (Owner Only)", "#ef4444");
       try { await loadAdminData(); } catch (err) { return showToast("❌ " + err.message, "#ef4444"); }
       const c = adminCfg || config;
       for (const [id, key] of Object.entries(ADMIN_FIELDS)) document.getElementById(id).value = c[key] ?? "";
@@ -2906,6 +3035,7 @@
       document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.getAttribute('data-tab') === id));
       if (id === 'tasks') loadBounties();
       if (id === 'profile') loadPayouts();
+      if (id === 'boost' || id === 'profile') idle(loadTonConnect, 300); // the wallet buttons are on these two
     }
 
     // Event Listeners
@@ -3035,7 +3165,7 @@
     document.querySelectorAll('.adm-filter-btn').forEach(b => b.addEventListener('click', () => { currentUserFilter = b.getAttribute('data-filter'); renderAdminUsersList(); }));
 
     document.getElementById('btn-save-admin').addEventListener('click', async () => {
-      if (CURRENT_UID !== OWNER_UID) return showToast("Access Denied!", "#ef4444");
+      if (!IS_OWNER) return showToast("Access Denied!", "#ef4444");
       const settings = {};
       // an emptied text field clears that setting (e.g. Channel 2); an empty number field keeps the saved number
       const TEXT_KEYS = ['payoutWallet', 'adsgramBlockId', 'payoutChannel', 'adminChatId', 'channel1', 'channel2', 'channel3', 'newsUrl', 'payoutsUrl', 'refGoals', 'levelsHead', 'hotWallet', 'chatUrl'];
@@ -3194,7 +3324,7 @@
     document.getElementById('btn-adm-post-me').addEventListener('click', (ev) => sendPost(ev, true));
 
     document.getElementById('btn-adm-emoji').addEventListener('click', async (ev) => {
-      if (CURRENT_UID !== OWNER_UID) return showToast("Access Denied!", "#ef4444");
+      if (!IS_OWNER) return showToast("Access Denied!", "#ef4444");
       const b = ev.currentTarget, label = b.textContent;
       b.disabled = true; b.textContent = "⏳ Creating emoji… up to 1 minute";
       try {
