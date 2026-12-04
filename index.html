@@ -3285,7 +3285,10 @@
         el.style.color = coinInfo.revoked ? '#86EFAC' : '#fbbf24';
         el.textContent = coinInfo.revoked ? `✅ العملة متعملها Revoke: البوست بيقول إن مفيش عملات جديدة هتتعمل (الموجود كله ${fmtBig(coinInfo.supply)}).`
           : '🔓 العملة لسه متعملهاش Revoke' + who + '، فالبوست من غير سطر «Minting is closed». لو عملت Revoke من minter.ton.org، دوس «↺ النص الجاهز».'
-            + (r.live === false ? ' القراية دي جت من فهرس بيتأخر شوية بعد الـRevoke، جرّب كمان دقيقة.' : '');
+            + (r.live === false ? ' القراية دي جت من فهرس بيتأخر شوية بعد الـRevoke، جرّب كمان دقيقة.'
+              // why the blockchain itself couldn't be asked, one line per way, for a screenshot
+              + (Array.isArray(r.why) && r.why.length ? ' ولو فضل كده ابعت صورة السطر ده لـ Claude:\n' + r.why.slice(0, 6).map((w) => '\u2066' + String(w).slice(0, 140) + '\u2069').join('\n') : '') : '');
+        el.style.whiteSpace = 'pre-line';
       } catch (err) {
         if (my !== coinAsk) return;
         coinInfo = null; el.style.color = '#f87171';
