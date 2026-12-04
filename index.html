@@ -238,7 +238,8 @@
     .acct-seal{display:none}
     body.acct-verified .acct-seal{display:inline-block}
     body.acct-verified .hp-star{display:none}
-    .row-title .acct-seal{width:15px;height:15px;vertical-align:-2px;margin-inline-start:5px}
+    .hp-name .acct-seal{width:18px;height:18px}
+    .row-title .acct-seal{width:16px;height:16px;vertical-align:-3px;margin-inline-start:5px}
     .hp-user{font-size:12px;color:var(--m);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .hp-bal{flex:none;display:flex;align-items:center;gap:7px;height:40px;padding:0 14px 0 5px;border-radius:999px;background:rgba(5,8,22,.62);border:1px solid rgba(252,211,77,.4);box-shadow:inset 0 0 14px rgba(252,211,77,.08),0 0 14px rgba(252,211,77,.12)}
     .coin-ico{width:30px;height:30px;flex:none;filter:drop-shadow(0 0 6px rgba(252,211,77,.45))}
@@ -608,7 +609,9 @@
     .ref-row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:11px;padding:11px 0}
     .ref-row+.ref-row{border-top:1px solid rgba(124,58,237,.14)}
     .ref-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 14px/1 var(--display);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
-    .ref-name{font-size:13.5px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ref-name{display:flex;align-items:center;gap:5px;min-width:0;font-size:13.5px;font-weight:600;color:#fff}
+    .ref-name bdi{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ref-seal{width:16px;height:16px;flex:none}
     .ref-id{font-size:11px;color:var(--m);margin-top:3px;direction:ltr;text-align:start}
     .ref-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
     .ref-profit{font:600 11px/1 var(--display);color:#FCD34D;direction:ltr}
@@ -707,6 +710,12 @@
   </style>
 </head>
 <body oncontextmenu="return false;">
+<!-- the verified seal: the bot's ✅ emoji (PULSAR pack) as one drawing, used next to names (04-12-2026). Kept out of
+     sight with a zero size, not display:none, which stops its gradient from showing where it's used. -->
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs><linearGradient id="pl-seal-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset=".55" stop-color="#7C3AED"/><stop offset="1" stop-color="#0E7490"/></linearGradient></defs>
+  <symbol id="pl-seal" viewBox="0 0 100 100"><path d="M50 6 L61 14 L75 12 L80 25 L92 33 L88 47 L94 59 L84 70 L82 84 L68 86 L58 95 L46 90 L32 94 L24 82 L11 76 L12 62 L5 50 L12 38 L10 24 L24 18 L32 6 L46 10Z" fill="url(#pl-seal-g)" stroke="#E0E7FF" stroke-width="4" stroke-linejoin="round"/><path d="M29 51 L44 66 L72 36" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
 
   <div id="space-bg" aria-hidden="true"><i class="sb1"></i><i class="sb2"></i><i class="sb3"></i><b class="st1"></b><b class="st2"></b></div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -740,7 +749,7 @@
     <div class="app-logo"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#7C3AED" stroke-width="1.5"/><path d="M4 4l4.5 4.5M15.5 15.5L20 20" stroke="#22D3EE" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="3.5" fill="#EDE9FE"/></svg><div class="brand-logo-3d" id="ui-brand-title">PULSAR</div></div>
     <div class="hud-profile">
       <div class="hp-avatar" id="hud-avatar"><span>P</span></div>
-      <div class="hp-id"><div class="hp-name"><span id="hud-name">Player</span><svg class="hp-star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0Q9 7 16 8Q9 9 8 16Q7 9 0 8Q7 7 8 0z" fill="#C4B5FD"/></svg><svg class="acct-seal" viewBox="0 0 16 16" role="img" aria-label="Verified"><title>Verified</title><defs><linearGradient id="vseal1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs><path d="M8.00 1.30Q10.11 0.13 11.35 2.20Q13.76 2.24 13.80 4.65Q15.87 5.89 14.70 8.00Q15.87 10.11 13.80 11.35Q13.76 13.76 11.35 13.80Q10.11 15.87 8.00 14.70Q5.89 15.87 4.65 13.80Q2.24 13.76 2.20 11.35Q0.13 10.11 1.30 8.00Q0.13 5.89 2.20 4.65Q2.24 2.24 4.65 2.20Q5.89 0.13 8.00 1.30Z" fill="url(#vseal1)"/><path d="M5.2 8.15 7.15 10.05 10.85 6.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="hp-user" id="hud-user">@user</div></div>
+      <div class="hp-id"><div class="hp-name"><span id="hud-name">Player</span><svg class="hp-star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0Q9 7 16 8Q9 9 8 16Q7 9 0 8Q7 7 8 0z" fill="#C4B5FD"/></svg><svg class="acct-seal" viewBox="0 0 100 100" role="img" aria-label="Verified"><title>Verified</title><use href="#pl-seal" xlink:href="#pl-seal"/></svg></div><div class="hp-user" id="hud-user">@user</div></div>
       <div class="hp-bal"><svg class="coin-ico" viewBox="0 0 32 32" aria-hidden="true"><circle cx="17" cy="16.6" r="13" fill="#B45309"/><circle cx="16" cy="16" r="13" fill="url(#pg-gold)" stroke="#FEF3C7" stroke-width="1"/><circle cx="16" cy="16" r="9.6" fill="none" stroke="#B45309" stroke-width="1" opacity=".7"/><path d="M14 9.4h4l-1.6 6.6h-.8z" fill="#7C3AED"/><path d="M14 22.6h4l-1.6-6.6h-.8z" fill="#7C3AED"/><ellipse cx="16" cy="16" rx="7" ry="2.5" fill="none" stroke="#7C3AED" stroke-width="1.3" transform="rotate(-20 16 16)"/><circle cx="16" cy="16" r="2.6" fill="#fff" stroke="#7C3AED" stroke-width=".6"/></svg><span class="balance-num" id="mine-claimed-total">0</span></div>
     </div>
 
@@ -1035,7 +1044,7 @@
         </button>
         <div class="row">
           <span class="ico ico-slate" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 1.7-2.5 3-2.5s2.4.9 3 2.5M14.5 10h4M14.5 13h3"/></svg></span>
-          <span class="row-body"><span class="row-title"><span id="prof-name">Player</span><svg class="acct-seal" viewBox="0 0 16 16" role="img" aria-label="Verified"><title>Verified</title><defs><linearGradient id="vseal2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs><path d="M8.00 1.30Q10.11 0.13 11.35 2.20Q13.76 2.24 13.80 4.65Q15.87 5.89 14.70 8.00Q15.87 10.11 13.80 11.35Q13.76 13.76 11.35 13.80Q10.11 15.87 8.00 14.70Q5.89 15.87 4.65 13.80Q2.24 13.76 2.20 11.35Q0.13 10.11 1.30 8.00Q0.13 5.89 2.20 4.65Q2.24 2.24 4.65 2.20Q5.89 0.13 8.00 1.30Z" fill="url(#vseal2)"/><path d="M5.2 8.15 7.15 10.05 10.85 6.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="row-sub"><bdi id="prof-username">@user</bdi> <bdi id="prof-id">ID</bdi></span></span>
+          <span class="row-body"><span class="row-title"><span id="prof-name">Player</span><svg class="acct-seal" viewBox="0 0 100 100" role="img" aria-label="Verified"><title>Verified</title><use href="#pl-seal" xlink:href="#pl-seal"/></svg></span><span class="row-sub"><bdi id="prof-username">@user</bdi> <bdi id="prof-id">ID</bdi></span></span>
         </div>
       </div>
     </div>
@@ -1957,6 +1966,8 @@
       } catch (err) { SoundFX.error(); showToast("❌ No ads available!", "#ef4444"); }
     }
 
+    // the verified seal next to a friend who paid the mining activation (the server marks them: paid), 04-12-2026
+    const REF_SEAL = '<svg class="ref-seal" viewBox="0 0 100 100" role="img" aria-label="Verified"><title>Verified</title><use href="#pl-seal" xlink:href="#pl-seal"/></svg>';
     function renderMyReferralsList() {
       const box = document.getElementById('my-referrals-list');
       if (!box) return;
@@ -1976,7 +1987,7 @@
         return `
           <div class="ref-row">
             <span class="ref-av" style="background:${hue};">${esc([...name.trim()][0] || 'P').toUpperCase()}</span>
-            <div style="min-width:0;"><div class="ref-name">${esc(name)}</div><div class="ref-id">ID ${esc(String(r.id).slice(0, 5))}•••</div></div>
+            <div style="min-width:0;"><div class="ref-name"><bdi>${esc(name)}</bdi>${r.paid ? REF_SEAL : ''}</div><div class="ref-id">ID ${esc(String(r.id).slice(0, 5))}•••</div></div>
             <div class="ref-right"><div class="ref-tags">${lvChip}<span class="st ${isVer ? 'ok' : ''}">${esc(trx(isVer ? 'ref_st_active' : 'ref_st_pending'))}</span></div>${r.profit ? `<span class="ref-profit">+${esc(fmtR(r.profit))}</span>` : ''}</div>
           </div>`;
       }).join('');
