@@ -687,6 +687,9 @@
     .wd-status.wait{background:rgba(251,191,36,.09);color:#FCD34D;font-variant-numeric:tabular-nums}
     .bounty-card .wd-status{margin:2px 0 10px}
     .adm-b-rules{font-size:11px;line-height:1.7;direction:rtl;text-align:right;margin-bottom:8px}
+    .adm-b-who{font-size:11px;line-height:1.75;direction:rtl;text-align:right;color:#cbd5e1;margin:2px 0 8px}
+    .adm-b-who b{color:#fff;font-weight:600}
+    .adm-b-who > div:last-child:not(:first-child){margin-top:6px}
     .adm-po{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:0 0 12px;background:rgba(255,255,255,.025)}
     .adm-po summary{cursor:pointer;font-size:12.5px;font-weight:700;color:#E9D5FF}
     .adm-po-note{font-size:11px;line-height:1.6;color:var(--m);margin:8px 0}
@@ -3021,6 +3024,21 @@
         b.removeAttribute('data-ready'); b.disabled = false; b.textContent = '✅ وافق وابعت';
       });
     }
+    // 05-12-2026 (owner): everything about the creator in one look: referrals, wallet and its PLSR now, level,
+    // activation, dates, who invited them, and the same multi-account rating as pending withdrawals
+    const agoAr = (t) => { const s = Math.max(0, (srvNow() - Number(t)) / 1000); return !t ? '—' : s < 3600 ? Math.max(1, Math.round(s / 60)) + ' دقيقة' : s < 86400 ? Math.round(s / 3600) + ' ساعة' : Math.round(s / 86400) + ' يوم'; };
+    const nfmt = (v) => Math.floor(Number(v) || 0).toLocaleString('en-US');
+    function bountyWho(x) {
+      const w = x.wallet ? `<button type="button" class="adm-b-open" data-url="https://tonviewer.com/${encodeURIComponent(x.wallet)}" style="display:inline;width:auto;margin:0;padding:0;border:0;background:none;color:#93c5fd;font-size:11px;direction:ltr;">${esc(x.wallet.slice(0, 6) + '…' + x.wallet.slice(-6))}</button> ${x.walletProven ? '✅ موثّقة' : '⚠️ مش موثّقة'} · فيها <b>${x.hold == null ? 'مش معروف (شبكة TON مردتش)' : nfmt(x.hold) + ' PLSR'}</b>` : '<b style="color:#f59e0b">مفيش محفظة مربوطة</b>';
+      const inv = x.inviter ? `${esc(x.inviter.name || '؟')} (${esc(x.inviter.id)})${x.inviter.banned ? ' 🚫 محظور' : ''}` : 'دخل لوحده';
+      return `<div class="adm-b-who">
+        <div>👥 الإحالات: <b>${nfmt(x.refs)}</b> · فعّلوا التعدين: <b>${nfmt(x.refsPaid)}</b> · نشطين دلوقتي: <b>${nfmt(x.refsActive)}</b>${x.refsDup ? ` · <b style="color:#f59e0b">⚠️ ${nfmt(x.refsDup)} من نفس جهازه</b>` : ''}</div>
+        <div>👛 المحفظة: ${w}</div>
+        <div>⛏️ المستوى <b>${nfmt(x.level || 1)}</b> · رصيده في البوت <b>${nfmt(x.mined)}</b> · ${x.activated ? '✅ دفع التفعيل' : '❌ مدفعش التفعيل'}</div>
+        <div>🕐 دخل البوت من ${agoAr(x.joinedAt)} · آخر ظهور من ${agoAr(x.lastSeen)}</div>
+        <div>🙋 دعاه: ${inv} · 📣 بونتي قبل كده: <b>${nfmt(x.earned)}</b>${x.banned ? ' · <b style="color:#ef4444">🚫 محظور</b>' : ''}</div>
+        ${riskHtml(x)}</div>`;
+    }
     // owner: review bounty links (approve with an amount, or reject with a reason)
     async function loadAdminBounties() {
       const box = document.getElementById('adm-bounty-list'), st = document.getElementById('adm-bounty-stats');
@@ -3042,7 +3060,7 @@
             </div>
             <button type="button" class="adm-b-open" data-url="${esc(x.url)}">${esc(x.url)}</button>
             ${x.note ? `<div style="font-size:11px;margin-bottom:4px;">💬 ${esc(x.note)}</div>` : ''}
-            <div style="font-size:10.5px;color:var(--m);margin-bottom:6px;">👥 Referrals: ${Number(x.refs) || 0} · 📣 Bounties before: ${fmtR(x.earned || 0)}${x.banned ? ' · 🚫 banned' : ''}</div>
+            ${bountyWho(x)}
             <div class="grid-2" style="margin-bottom:6px;">
               <input type="number" class="input-3d adm-b-amt" data-id="${esc(x.id)}" min="${min}" max="${max}" step="100" value="${min}" style="margin:0;" aria-label="Amount">
               <input type="text" class="input-3d adm-b-why" data-id="${esc(x.id)}" maxlength="200" placeholder="Reason if rejecting" style="margin:0;" aria-label="Reason">
