@@ -1169,7 +1169,8 @@
             <div class="sub-3d" style="color:#ef4444;">Banned: <strong id="stat-banned-users">0</strong></div>
           </div>
           <div class="sub-3d" style="text-align:center;font-size:11px;margin-bottom:8px;color:#38bdf8;">Active (24h): <strong id="stat-active-users">0</strong></div>
-          <input type="text" id="adm-user-search" class="input-3d" placeholder="🔍 Search by name or ID...">
+          <div id="adm-users-note" dir="rtl" style="display:none;font-size:11.5px;line-height:1.6;margin:0 0 8px;color:var(--m);text-align:right;"></div>
+          <input type="text" id="adm-user-search" class="input-3d" placeholder="🔍 Search by name, @username or ID...">
           <div class="grid-3" style="margin-bottom:8px;">
             <button class="btn-3d-dark adm-filter-btn" data-filter="all">All</button>
             <button class="btn-3d-dark adm-filter-btn" data-filter="suspect" style="color:#f59e0b;">⚠️ Suspects</button>
@@ -2871,14 +2872,20 @@
     function dupRefs(u) { return (u.referrals || []).filter(r => r.dup || String(r.status || '').includes('Duplicate')).length; }
     function isSuspect(u) { return usersDB.filter(x => x.deviceHash && x.deviceHash === u.deviceHash).length > 1 || dupRefs(u) > 0; }
     
+    // the real counts come from the server (05-12-2026): the list is only the 300 who opened the bot last
+    let admCounts = null;
+    const nf = (x) => Number(x || 0).toLocaleString('en-US');
     function renderAdminUsersList() {
-      const q = (document.getElementById('adm-user-search')?.value || "").toLowerCase();
-      document.getElementById('stat-total-users').innerText = usersDB.length;
+      const q = (document.getElementById('adm-user-search')?.value || "").toLowerCase().trim(), qu = q.replace(/^@/, ''), C = admCounts;
+      document.getElementById('stat-total-users').innerText = C ? nf(C.total) : usersDB.length;
       document.getElementById('stat-suspect-users').innerText = usersDB.filter(isSuspect).length;
-      document.getElementById('stat-banned-users').innerText = usersDB.filter(u => u.banned).length;
-      document.getElementById('stat-active-users').innerText = usersDB.filter(u => u.lastSeen && (Date.now() - u.lastSeen < 24 * 60 * 60 * 1000)).length;
+      document.getElementById('stat-banned-users').innerText = C ? nf(C.banned) : usersDB.filter(u => u.banned).length;
+      document.getElementById('stat-active-users').innerText = C ? nf(C.active24) : usersDB.filter(u => u.lastSeen && (Date.now() - u.lastSeen < 24 * 60 * 60 * 1000)).length;
+      const note = document.getElementById('adm-users-note'), more = C && C.total > (C.shown || 0);
+      note.style.display = more ? '' : 'none';
+      if (more) note.textContent = `القايمة تحت بتعرض آخر ${nf(C.shown)} لاعب فتحوا البوت من ${nf(C.total)}، و«المشبوهين» بيتحسبوا منهم بس. لو اللاعب مش فيها، اكتب رقم حسابه أو @يوزره أو أول اسمه، وهيتدوّر عليه في كل اللاعيبة.`;
 
-      const list = usersDB.filter(u => ((u.name||"").toLowerCase().includes(q) || String(u.id).includes(q)) && (currentUserFilter==='all' || (currentUserFilter==='suspect'&&isSuspect(u)) || (currentUserFilter==='banned'&&u.banned)));
+      const list = usersDB.filter(u => (!q || (u.name||"").toLowerCase().includes(q) || String(u.id).includes(q) || (qu.length > 1 && String(u.username||"").toLowerCase().includes(qu))) && (currentUserFilter==='all' || (currentUserFilter==='suspect'&&isSuspect(u)) || (currentUserFilter==='banned'&&u.banned)));
       const box = document.getElementById('adm-users-container');
       box.innerHTML = list.map(u => `<div class="user-row-card ${isSuspect(u)?'suspect':''} ${u.banned?'banned':''}"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><div><strong>${esc(u.name)}</strong> (${esc(u.id)})<div style="font-size:10px;color:#94a3b8;">Last active: ${timeAgo(u.lastSeen)} · Hold: ${Math.floor(u.hold||0)} · Refs: ${(u.referrals||[]).length}${u.refPaidN ? ` (${Number(u.refPaidN)} paid${goalLvl() > 1 ? `, ${Number(u.refGoalN) || 0} at Lv ${goalLvl()}+` : ''})` : ''}${u.refGoalEarned ? ` · 🏆 ${esc(fmtR(u.refGoalEarned))}` : ''}${dupRefs(u) ? ` · <span style="color:#ef4444;">⚠️ ${dupRefs(u)} إحالة من نفس جهازه</span>` : ''}</div></div><span class="badge-tag" style="background:${u.banned?'#ef4444':'#10b981'};">${u.banned?'Banned 🚫':'Active ✅'}</span></div><div class="grid-2"><button class="btn-3d-dark adm-ed" data-id="${esc(u.id)}">➕/➖ Balance (${Math.floor(u.mined||0)})</button><button class="btn-3d-dark adm-bn" data-id="${esc(u.id)}" style="color:${u.banned?'#22c55e':'#ef4444'};">${u.banned?'✅ Unban':'🚫 Ban'}</button></div></div>`).join('');
       
@@ -2896,11 +2903,29 @@
       }));
     }
 
+    // a player outside the 300 listed: the server looks in all of them (account number, @username, start of the name)
+    let findTimer = 0, findSeq = 0;
+    function adminFindSoon(wait = 600) {
+      clearTimeout(findTimer);
+      const q = (document.getElementById('adm-user-search').value || '').trim();
+      if (q.length < 2) return;
+      findTimer = setTimeout(async () => {
+        const my = ++findSeq;
+        try {
+          const r = await api('adminFind', { q });
+          if (my !== findSeq) return;
+          let added = 0;
+          for (const p of r.players || []) if (!usersDB.some(u => String(u.id) === String(p.id))) { usersDB.push(p); added++; }
+          if (added) renderAdminUsersList();
+        } catch (err) {} // the search in the list still works
+      }, wait);
+    }
+
     let adminCfg = null;
     async function loadAdminData() {
       const j = await api("adminState");
-      usersDB = j.players || []; allWithdrawalsDB = j.withdrawals || []; adminCfg = j.config || null; autoPayInfo = j.autoPay || null;
-      renderAdminUsersList(); renderAdminWithdrawals(); renderAutoPayStatus(); postFill(false);
+      usersDB = j.players || []; allWithdrawalsDB = j.withdrawals || []; adminCfg = j.config || null; autoPayInfo = j.autoPay || null; admCounts = j.counts || null;
+      renderAdminUsersList(); renderAdminWithdrawals(); renderAutoPayStatus(); postFill(false); adminFindSoon(0);
       document.getElementById('adm-ads-url').value = j.adsRewardUrl || '';
       const chs = (j.channels || []).filter(x => x && x.text);
       const cs = document.getElementById('adm-ch-status');
@@ -3399,7 +3424,7 @@
     document.getElementById('adm-po').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminPayouts(); });
     document.getElementById('adm-ct').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminContest(); });
     document.getElementById('btn-adm-po-all').addEventListener('click', (e) => hidePayout('all', e.currentTarget));
-    document.getElementById('adm-user-search').addEventListener('input', renderAdminUsersList);
+    document.getElementById('adm-user-search').addEventListener('input', () => { renderAdminUsersList(); adminFindSoon(); });
     document.getElementById('adm-ref-goals').addEventListener('input', previewGoals);
     ['adm-lvl1-day', 'adm-lvl-head', 'adm-lvl-step-hold', 'adm-lvl-step-day', 'adm-lvl-count'].forEach(id => document.getElementById(id).addEventListener('input', previewLevels));
     document.getElementById('adm-daily').addEventListener('input', previewDaily);
