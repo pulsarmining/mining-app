@@ -689,6 +689,12 @@
     .adm-b-rules{font-size:11px;line-height:1.7;direction:rtl;text-align:right;margin-bottom:8px}
     .adm-b-who{font-size:11px;line-height:1.75;direction:rtl;text-align:right;color:#cbd5e1;margin:2px 0 8px}
     .adm-b-who b{color:#fff;font-weight:600}
+    .adm-blog-row{border-top:1px solid rgba(255,255,255,.08);padding:9px 2px;font-size:11.5px;line-height:1.7;direction:rtl;text-align:right;color:#cbd5e1}
+    .adm-blog-row .top{display:flex;justify-content:space-between;gap:6px}
+    .adm-blog-row .top span{color:var(--m);font-weight:500}
+    .adm-blog-row .when{font-size:10px;white-space:nowrap}
+    .adm-blog-row b{color:#fff}
+    .adm-blog-row .adm-blog-tx{display:inline;width:auto;margin:0 4px;text-decoration:none;font-weight:600}
     .adm-b-early{display:block;width:100%;margin-top:8px;padding:9px;border-radius:12px;border:1.5px dashed rgba(251,191,36,.6);background:rgba(251,191,36,.06);color:#fbbf24;font:600 12px/1.2 Inter,sans-serif;cursor:pointer}
     .adm-b-who > div:last-child:not(:first-child){margin-top:6px}
     .adm-po{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:0 0 12px;background:rgba(255,255,255,.025)}
@@ -1406,6 +1412,11 @@
         <div id="adm-sub-bounty" style="display:none;">
           <div class="sub-3d" style="font-size:11px;line-height:1.7;direction:rtl;text-align:right;margin-bottom:8px;">✅ الموافقة بتبعت المبلغ لمحفظة اللاعب على طول من محفظة السحب التلقائي، من غير رسوم ولا حد أدنى، وبينزل إثبات «Bounty Withdrawal» في قناة السحوبات. لو السحب التلقائي مقفول أو المبلغ أكبر من حده، السحب بيستنى في تاب 💸 السحوبات تدفعه من هناك. ولو اللاعب فك محفظته، المبلغ بيتضاف لرصيده في البوت.</div>
           <div class="sub-3d" id="adm-bounty-stats" style="font-size:11.5px;margin-bottom:8px;"></div>
+          <details class="adm-po" id="adm-blog" dir="rtl">
+            <summary>📜 سجل اللي دفعتلهم بونتي</summary>
+            <div class="adm-po-top"><span id="adm-blog-sum"></span></div>
+            <div id="adm-blog-list" style="max-height:460px;overflow-y:auto;"></div>
+          </details>
           <div id="adm-bounty-list" style="max-height:520px;overflow-y:auto;"></div>
         </div>
       </div>
@@ -3041,6 +3052,35 @@
         <div>🙋 دعاه: ${inv} · 📣 بونتي قبل كده: <b>${nfmt(x.earned)}</b>${x.banned ? ' · <b style="color:#ef4444">🚫 محظور</b>' : ''}</div>
         ${riskHtml(x)}</div>`;
     }
+    // 05-12-2026 (owner): the record of everyone paid a bounty: who, the link, how much, when, and how the payout went
+    function blogStatus(x) {
+      const st = String(x.wdStatus || '');
+      if (x.toBalance) return '💼 اتضاف لرصيده في البوت';
+      if (!x.wdNum) return '';
+      if (st.includes('Paid')) return `✅ اتدفع (سحب #${x.wdNum})${x.txLink ? ` <button type="button" class="adm-b-open adm-blog-tx" data-url="${esc(x.txLink)}">🔗 TX</button>` : ''}`;
+      if (st.includes('Sending')) return `⏳ بيتبعت (سحب #${x.wdNum})`;
+      if (st.includes('Reject')) return `↩️ السحب #${x.wdNum} اترفض، والمبلغ راح لرصيده في البوت`;
+      return `⏳ مستني في تاب السحوبات (سحب #${x.wdNum})`;
+    }
+    async function loadBountyLog() {
+      const box = document.getElementById('adm-blog-list'), sum = document.getElementById('adm-blog-sum');
+      box.textContent = '⏳ …';
+      try {
+        const r = await api('adminBountyLog');
+        sum.textContent = r.count ? `اتدفع ${nfmt(r.count)} بونتي لـ ${nfmt(r.people)} شخص · الإجمالي ${nfmt(r.total)} ${config.coinSym}` : '';
+        if (!r.items.length) { box.innerHTML = '<p class="adm-po-note">لسه مدفعتش أي بونتي.</p>'; return; }
+        box.innerHTML = r.items.map(x => `
+          <div class="adm-blog-row">
+            <div class="top"><strong>${x.kind === 'video' ? '🎬' : '📝'} ${esc(x.userName)} <span>${x.username ? '@' + esc(x.username) + ' · ' : ''}${esc(x.userId)}</span></strong><span dir="ltr" class="when">${esc(fmtDT(x.at))}</span></div>
+            <button type="button" class="adm-b-open" data-url="${esc(x.url)}">${esc(x.url)}</button>
+            <div>💎 <b>${nfmt(x.amount)} ${esc(config.coinSym)}</b> · ${blogStatus(x)}${x.early ? ' · <span style="color:#fbbf24">⚡ استثناء</span>' : ''}</div>
+          </div>`).join('');
+        box.querySelectorAll('.adm-b-open').forEach(b => b.addEventListener('click', () => {
+          const u = b.getAttribute('data-url');
+          if (/^https:\/\/t\.me\//i.test(u) && tg.openTelegramLink) tg.openTelegramLink(u); else if (tg.openLink) tg.openLink(u); else window.open(u, '_blank');
+        }));
+      } catch (err) { box.textContent = '❌ ' + err.message; }
+    }
     // owner: review bounty links (approve with an amount, or reject with a reason)
     async function loadAdminBounties() {
       const box = document.getElementById('adm-bounty-list'), st = document.getElementById('adm-bounty-stats');
@@ -3093,6 +3133,7 @@
           done();
           await loadAdminBounties();
           if (approve) loadAdminData().catch(() => {});
+          if (approve && document.getElementById('adm-blog').open) loadBountyLog();
         };
         box.querySelectorAll('.adm-b-ok').forEach(b => b.addEventListener('click', () => { if (!b.disabled) review(b.getAttribute('data-id'), true, b); }));
         box.querySelectorAll('.adm-b-no').forEach(b => b.addEventListener('click', () => review(b.getAttribute('data-id'), false)));
@@ -3477,6 +3518,7 @@
       if (t === 'bounty') loadAdminBounties();
     }));
     document.getElementById('adm-po').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminPayouts(); });
+    document.getElementById('adm-blog').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadBountyLog(); });
     document.getElementById('adm-ct').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminContest(); });
     document.getElementById('btn-adm-po-all').addEventListener('click', (e) => hidePayout('all', e.currentTarget));
     document.getElementById('adm-user-search').addEventListener('input', () => { renderAdminUsersList(); adminFindSoon(); });
