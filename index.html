@@ -689,6 +689,7 @@
     .adm-b-rules{font-size:11px;line-height:1.7;direction:rtl;text-align:right;margin-bottom:8px}
     .adm-b-who{font-size:11px;line-height:1.75;direction:rtl;text-align:right;color:#cbd5e1;margin:2px 0 8px}
     .adm-b-who b{color:#fff;font-weight:600}
+    .adm-b-early{display:block;width:100%;margin-top:8px;padding:9px;border-radius:12px;border:1.5px dashed rgba(251,191,36,.6);background:rgba(251,191,36,.06);color:#fbbf24;font:600 12px/1.2 Inter,sans-serif;cursor:pointer}
     .adm-b-who > div:last-child:not(:first-child){margin-top:6px}
     .adm-po{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:0 0 12px;background:rgba(255,255,255,.025)}
     .adm-po summary{cursor:pointer;font-size:12.5px;font-weight:700;color:#E9D5FF}
@@ -3022,6 +3023,7 @@
         const left = Number(b.getAttribute('data-ready')) - srvNow();
         if (left > 0) { b.textContent = admBountyLeft(left); return; }
         b.removeAttribute('data-ready'); b.disabled = false; b.textContent = '✅ وافق وابعت';
+        const ex = document.querySelector(`#adm-bounty-list .adm-b-early[data-id="${b.getAttribute('data-id')}"]`); if (ex) ex.remove();
       });
     }
     // 05-12-2026 (owner): everything about the creator in one look: referrals, wallet and its PLSR now, level,
@@ -3069,19 +3071,22 @@
               <button type="button" class="btn-3d-gold adm-b-ok" data-id="${esc(x.id)}"${left > 0 ? ` data-ready="${ready}" disabled` : ''} style="padding:8px;font-size:11px;">${left > 0 ? admBountyLeft(left) : '✅ وافق وابعت'}</button>
               <button type="button" class="btn-3d-danger adm-b-no" data-id="${esc(x.id)}" style="padding:8px;font-size:11px;">❌ Reject</button>
             </div>
+            ${left > 0 ? `<button type="button" class="adm-b-early" data-id="${esc(x.id)}">⚡ ادفع دلوقتي (استثناء قبل الـ ${esc(r.holdH)} ساعة)</button>` : ''}
           </div>`; }).join('');
         box.querySelectorAll('.adm-b-open').forEach(b => b.addEventListener('click', () => {
           const u = b.getAttribute('data-url');
           if (/^https:\/\/t\.me\//i.test(u) && tg.openTelegramLink) tg.openTelegramLink(u); else if (tg.openLink) tg.openLink(u); else window.open(u, '_blank');
         }));
         // approving sends the reward to the player's wallet right away (it can take up to a minute)
-        const review = async (id, approve, btn) => {
+        const review = async (id, approve, btn, early) => {
           const amount = Number(box.querySelector(`.adm-b-amt[data-id="${id}"]`).value);
           const reason = box.querySelector(`.adm-b-why[data-id="${id}"]`).value.trim();
-          if (approve && !confirm(`ابعت ${fmtR(amount)} ${config.coinSym} لمحفظة اللاعب دلوقتي؟`)) return;
+          // the exception (05-12-2026): paying before the post has been up for the hours set
+          const ask = early ? `البوست لسه معداش عليه ${r.holdH} ساعة. ابعت ${fmtR(amount)} ${config.coinSym} لمحفظة اللاعب دلوقتي استثناء؟\n\nافتح اللينك الأول واتأكد إنه حقيقي.` : `ابعت ${fmtR(amount)} ${config.coinSym} لمحفظة اللاعب دلوقتي؟`;
+          if (approve && !confirm(ask)) return;
           const done = approve ? busyBtn(btn, '⏳ بيتبعت… استنى') : () => {};
           try {
-            const r = await api("adminBounty", { id, approve, amount, reason });
+            const r = await api("adminBounty", { id, approve, amount, reason, ...(early ? { early: true } : {}) });
             if (!approve) showToast('❌ Rejected');
             else bountyResultToast(r, amount);
           } catch (err) { showToast('❌ ' + err.message, '#ef4444'); }
@@ -3091,6 +3096,7 @@
         };
         box.querySelectorAll('.adm-b-ok').forEach(b => b.addEventListener('click', () => { if (!b.disabled) review(b.getAttribute('data-id'), true, b); }));
         box.querySelectorAll('.adm-b-no').forEach(b => b.addEventListener('click', () => review(b.getAttribute('data-id'), false)));
+        box.querySelectorAll('.adm-b-early').forEach(b => b.addEventListener('click', () => review(b.getAttribute('data-id'), true, b, true)));
       } catch (err) { box.textContent = '❌ ' + err.message; }
     }
 
