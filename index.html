@@ -599,6 +599,14 @@
     .bh-wallet{margin:0 0 10px}
     .bh-wallet[hidden]{display:none}
     #ads-row[hidden]{display:none}
+    /* Adsgram's Task format (07-12-2026): the advertiser's task sits under the row's title */
+    .row.adtask-row{grid-template-columns:40px minmax(0,1fr);align-items:start}
+    .row.adtask-row[hidden]{display:none}
+    .adtask{display:block;margin-top:4px;padding:8px 10px;border-radius:14px;background:rgba(124,58,237,.10);border:1px solid rgba(124,58,237,.24);color:#F1F5FF;
+      --adsgram-task-font-size:14px;--adsgram-task-icon-size:34px;--adsgram-task-icon-title-gap:10px;--adsgram-task-button-width:78px;--adsgram-task-icon-border-radius:10px}
+    .adtask .pill{height:32px;padding:0 12px;font-size:12.5px}
+    .adtask .pill.done{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.45);color:#6EE7B7}
+    .adtask-reward{font:600 12px/1 Inter,system-ui,sans-serif;color:#FCD34D}
     .lc-st.soon{background:rgba(34,211,238,.14);color:#67E8F9}
     .nav-arrow{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(124,58,237,.12);border:1px solid rgba(167,139,250,.3);color:#DDD6FE}
     .nav-arrow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -904,6 +912,14 @@
             <div class="row-bar"><i id="ads-prog-bar"></i></div>
           </div>
           <button type="button" class="pill primary" id="btn-watch-ad" data-i18n="watch_ad_btn">Watch</button>
+        </div>
+        <div class="row adtask-row" id="adtask-row" hidden>
+          <span class="ico ico-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9.5V5h4.5a2 2 0 1 1 4 0H18v4.5a2 2 0 1 0 0 4V18h-4.5a2 2 0 1 0-4 0H5v-4.5a2 2 0 1 1 0-4z"/></svg></span>
+          <div class="row-body">
+            <div class="row-title" data-i18n="adtask_title">Partner tasks</div>
+            <div class="row-meta"><span class="chip">+<span id="adtask-rew">5</span></span><span id="adtask-left"></span></div>
+            <div id="adtask-slot"></div>
+          </div>
         </div>
         <div class="row" id="name-row" hidden>
           <span class="ico ico-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M15.4 8.6v4.6a2.6 2.6 0 0 0 5.2 0V12a8.6 8.6 0 1 0-3.4 6.85"/></svg></span>
@@ -1260,8 +1276,18 @@
               <div><label for="adm-ad-max">أقصى عدد إعلانات في اليوم</label><input type="number" min="0" id="adm-ad-max" class="input-3d"></div>
             </div>
             <label for="adm-adsgram-id">رقم البلوك من Adsgram (Block ID)</label>
-            <input type="text" id="adm-adsgram-id" class="input-3d" placeholder="4829 أو int-4829" style="direction:ltr;">
+            <input type="text" id="adm-adsgram-id" class="input-3d" placeholder="63767" style="direction:ltr;">
             <p class="adm-hint">صف الإعلانات مش بيظهر للاعيبة غير لما الخانة دي تتملا.</p>
+            <label for="adm-ads-inter">رقم بلوك إعلان التجميع (Interstitial)</label>
+            <input type="text" id="adm-ads-inter" class="input-3d" placeholder="int-12345" style="direction:ltr;">
+            <p class="adm-hint">إعلان بيملا الشاشة بعد ما اللاعب يجمّع، من غير مكافأة، ومرة كل 3 دقايق بالكتير. فاضي = مقفول.</p>
+            <label for="adm-ads-task">رقم بلوك مهام المعلنين (Task)</label>
+            <input type="text" id="adm-ads-task" class="input-3d" placeholder="task-12345" style="direction:ltr;">
+            <div class="grid-2">
+              <div><label for="adm-adtask-rew">مكافأة مهمة المعلن</label><input type="number" min="0" id="adm-adtask-rew" class="input-3d"></div>
+              <div><label for="adm-adtask-max">أقصى عدد مهام في اليوم</label><input type="number" min="0" max="100" step="1" id="adm-adtask-max" class="input-3d"></div>
+            </div>
+            <p class="adm-hint">بتظهر صف «مهام الشركاء» في صفحة المهام. Adsgram مش بيأكد المهام دي للسيرفر زي الفيديو، فخلي المكافأة صغيرة. فاضي أو 0 = مقفولة.</p>
             <label for="adm-ads-url">لينك المكافأة (حطه في إعدادات البلوك في Adsgram)</label>
             <div class="grid-2" style="grid-template-columns:1fr auto;">
               <input type="text" id="adm-ads-url" class="input-3d" readonly style="direction:ltr;font-size:10px;">
@@ -1576,7 +1602,7 @@
         mining_rate:"Mining rate", per_day:"/day", pilot_rank:"Rank", price_lbl:"Price", contract_lbl:"Official contract", daily_badge:"Daily", settings_title:"Settings", language_lbl:"Language", sound_lbl:"Sound effects", current_rank:"Wallet level", claimed_in_app:"Claimed in the app",
         streak_txt:"24h shift", streak_sub:"Collect every 24h to keep mining", turbo_btn:"Turbo ×2", turbo_sub:"Watch an ad",
         collect_btn:"Collect 24h mining", act_btn:"Activate mining", act_note:"One-time fee from your TON wallet · after that, collecting is free", act_connect:"Connect your TON wallet to activate mining", act_wait:"Payment sent · waiting for the network…", act_checking:"Confirming payment…", act_slow:"Not confirmed yet · tap again in a minute", act_done:"Verified! Mining is on", act_cancel:"Payment cancelled", wallet_connected:"Wallet connected", act_sheet_txt:"Last step: a one-time fee of {fee} from your wallet turns on your reactor. After that, collecting is free.", act_pay:"Pay {fee}", act_later:"Later", act_failed:"The payment wasn't sent. If your wallet didn't show it, reconnect your wallet and try again.", act_reconnect:"Reconnect wallet", share_text:"Mine {coin} with me on PULSAR 🚀", mining_ended:"Mining has ended", st_ended:"Ended", halving_next:"Next halving in", bounty_title:"Creator bounty", bounty_desc:"Post about us in your channel or make a video with your invite link. After review, the reward is sent straight to your TON wallet.", bounty_need_wallet:"Connect your TON wallet first: the reward is sent straight to it", wd_bounty:"Bounty", bounty_r1:"Your invite link must be in the post or video", bounty_r2:"Public posts only · no bought views", bounty_r3:"Bigger reach and better videos earn more", bounty_post:"Channel post", bounty_video:"Video", bounty_note_ph:"Channel name · subscribers (optional)", bounty_copy_ref:"Copy invite link", bounty_send:"Send for review", bounty_sent:"Sent! We will review it soon", bounty_bad_url:"Paste the full link (https://…)", bounty_review:"Under review", bounty_no:"Not approved", bounty_mine:"Your links", bounty_copied:"Invite link copied", buy_btn:"Buy", levels_btn:"Levels 1–100",
-        watch_ads_title:"Watch video ads", ads_today:"Watched today", watch_ad_btn:"Watch",
+        watch_ads_title:"Watch video ads", ads_today:"Watched today", watch_ad_btn:"Watch", adtask_title:"Partner tasks", adtask_left:"{n} left today", adtask_go:"Go", adtask_claim:"Claim", adtask_done:"Done",
         ch_news:"Official channel", ch_chat:"Community chat", ch_pay:"Payout proofs", ch_other:"Telegram channel",
         open_ch:"Join", open_grp:"Join", verify_btn:"Check",
         wallet_hold:"Wallet hold", mined_app:"Mined in app",
@@ -1600,7 +1626,7 @@
         mining_rate:"سرعة التعدين", per_day:"يوميًا", pilot_rank:"الرتبة", price_lbl:"السعر", contract_lbl:"العقد الرسمي", daily_badge:"يومي", settings_title:"الإعدادات", language_lbl:"اللغة", sound_lbl:"المؤثرات الصوتية", current_rank:"مستوى المحفظة", claimed_in_app:"رصيدك في التطبيق",
         streak_txt:"دورة 24 ساعة", streak_sub:"اجمع كل 24 ساعة ليستمر التعدين", turbo_btn:"تيربو ×2", turbo_sub:"شاهد إعلانًا",
         collect_btn:"اجمع تعدين 24 ساعة", act_btn:"فعّل التعدين", act_note:"رسوم لمرة واحدة من محفظة TON · بعدها التجميع مجاني", act_connect:"اربط محفظة TON لتفعيل التعدين", act_wait:"تم إرسال الدفع · في انتظار الشبكة…", act_checking:"جاري تأكيد الدفع…", act_slow:"لم يتأكد بعد · اضغط مرة أخرى بعد دقيقة", act_done:"تم التوثيق وتفعيل التعدين!", act_cancel:"تم إلغاء الدفع", wallet_connected:"تم ربط المحفظة", act_sheet_txt:"آخر خطوة: رسوم لمرة واحدة {fee} من محفظتك لتشغيل المفاعل، وبعدها التجميع مجاني.", act_pay:"ادفع {fee}", act_later:"لاحقًا", act_failed:"لم يُرسَل الدفع. إذا لم تعرض محفظتك طلب الدفع، أعد ربطها وحاول مرة أخرى.", act_reconnect:"أعد ربط المحفظة", share_text:"عدِّن {coin} معي في PULSAR 🚀", mining_ended:"انتهى التعدين", st_ended:"انتهى", halving_next:"التنصيف القادم بعد", bounty_title:"مكافأة صُنّاع المحتوى", bounty_desc:"انشر عن البوت في قناتك أو اصنع فيديو فيه رابط دعوتك، وبعد المراجعة تُرسَل مكافأتك مباشرةً إلى محفظة TON الخاصة بك.", bounty_need_wallet:"اربط محفظة TON أولًا: المكافأة تُرسَل إليها مباشرةً", wd_bounty:"مكافأة محتوى", bounty_r1:"يجب أن يحتوي المنشور أو الفيديو على رابط دعوتك", bounty_r2:"منشورات عامة فقط · بدون مشاهدات مشتراة", bounty_r3:"كلما زاد الوصول وجودة الفيديو زادت المكافأة", bounty_post:"منشور في قناة", bounty_video:"فيديو", bounty_note_ph:"اسم القناة · عدد المشتركين (اختياري)", bounty_copy_ref:"نسخ رابط الدعوة", bounty_send:"إرسال للمراجعة", bounty_sent:"تم الإرسال! ستتم المراجعة قريبًا", bounty_bad_url:"الصق الرابط كاملًا (https://…)", bounty_review:"قيد المراجعة", bounty_no:"لم تتم الموافقة", bounty_mine:"روابطك", bounty_copied:"تم نسخ رابط الدعوة", buy_btn:"شراء", levels_btn:"المستويات",
-        watch_ads_title:"شاهد إعلانات الفيديو", ads_today:"شاهدت اليوم", watch_ad_btn:"شاهد",
+        watch_ads_title:"شاهد إعلانات الفيديو", ads_today:"شاهدت اليوم", watch_ad_btn:"شاهد", adtask_title:"مهام الشركاء", adtask_left:"متبقٍ اليوم: {n}", adtask_go:"ابدأ", adtask_claim:"استلم", adtask_done:"تم",
         ch_news:"القناة الرسمية", ch_chat:"جروب الشات", ch_pay:"قناة إثباتات السحب", ch_other:"قناة تيليجرام",
         open_ch:"انضم", open_grp:"انضم", verify_btn:"تحقّق",
         wallet_hold:"رصيد المحفظة", mined_app:"رصيد التعدين",
@@ -1624,7 +1650,7 @@
         mining_rate:"Скорость", per_day:"/день", pilot_rank:"Ранг", price_lbl:"Цена", contract_lbl:"Контракт", daily_badge:"Бонус", settings_title:"Настройки", language_lbl:"Язык", sound_lbl:"Звуки", current_rank:"Уровень кошелька", claimed_in_app:"Собрано в приложении",
         streak_txt:"Смена 24ч", streak_sub:"Собирайте каждые 24ч, чтобы майнинг шёл", turbo_btn:"Турбо ×2", turbo_sub:"Смотреть рекламу",
         collect_btn:"Собрать за 24ч", act_btn:"Активировать", act_note:"Разовый платёж из TON-кошелька · дальше сбор бесплатно", act_connect:"Подключите TON-кошелёк для активации", act_wait:"Платёж отправлен · ждём сеть…", act_checking:"Проверяем платёж…", act_slow:"Пока не подтверждено · нажмите снова через минуту", act_done:"Подтверждено! Майнинг включён", act_cancel:"Платёж отменён", wallet_connected:"Кошелёк подключён", act_sheet_txt:"Последний шаг: разовый платёж {fee} из вашего кошелька запускает реактор. Дальше сбор бесплатный.", act_pay:"Оплатить {fee}", act_later:"Позже", act_failed:"Платёж не отправлен. Если кошелёк не показал запрос, переподключите его и попробуйте снова.", act_reconnect:"Переподключить кошелёк", share_text:"Добывай {coin} вместе со мной в PULSAR 🚀", mining_ended:"Майнинг завершён", st_ended:"Завершён", halving_next:"Халвинг через", bounty_title:"Бонус для авторов", bounty_desc:"Опубликуйте пост о боте в своём канале или снимите видео с вашей ссылкой-приглашением. После проверки награда придёт прямо на ваш TON-кошелёк.", bounty_need_wallet:"Сначала подключите TON-кошелёк: награда придёт прямо на него", wd_bounty:"Бонус автора", bounty_r1:"В посте или видео должна быть ваша ссылка-приглашение", bounty_r2:"Только публичные посты · без накрутки просмотров", bounty_r3:"Больше охват и лучше видео — выше награда", bounty_post:"Пост в канале", bounty_video:"Видео", bounty_note_ph:"Канал · подписчики (необязательно)", bounty_copy_ref:"Копировать ссылку", bounty_send:"Отправить на проверку", bounty_sent:"Отправлено! Скоро проверим", bounty_bad_url:"Вставьте полную ссылку (https://…)", bounty_review:"На проверке", bounty_no:"Не одобрено", bounty_mine:"Ваши ссылки", bounty_copied:"Ссылка скопирована", buy_btn:"Купить", levels_btn:"Уровни 1–100",
-        watch_ads_title:"Видеореклама", ads_today:"Просмотрено сегодня", watch_ad_btn:"Смотреть",
+        watch_ads_title:"Видеореклама", ads_today:"Просмотрено сегодня", watch_ad_btn:"Смотреть", adtask_title:"Задания партнёров", adtask_left:"Осталось сегодня: {n}", adtask_go:"Начать", adtask_claim:"Забрать", adtask_done:"Готово",
         ch_news:"Официальный канал", ch_chat:"Чат сообщества", ch_pay:"Подтверждения выплат", ch_other:"Канал в Telegram",
         open_ch:"Вступить", open_grp:"Вступить", verify_btn:"Проверить",
         wallet_hold:"Холд в кошельке", mined_app:"Намайнено",
@@ -1671,10 +1697,10 @@
     const defaultConfig = {
       brandTitle: "PULSAR", coinSym: "$PLSR",
       lvl1PerDay: 500,
-      adReward: 30, maxAdsPerDay: 10, taskReward: 250,
+      adReward: 30, maxAdsPerDay: 10, taskReward: 250, adTaskReward: 5, maxAdTasksPerDay: 5,
       refClaimPercent: 10, refMinHold: 200, refActBonus: 1000,
       minWithdraw: 5000, holdPercentReq: 25, withdrawFeePercent: 5,
-      payoutWallet: "", adsgramBlockId: "", botToken: "", payoutChannel: "",
+      payoutWallet: "", adsgramBlockId: "", adsInterBlockId: "", adsTaskBlockId: "", botToken: "", payoutChannel: "",
       adminChatId: "",
       bountyHoldHours: 12, bountyGapHours: 24, bountyMinSubs: 1000,
       buySwapUrl: "https://app.ston.fi/swap?chartVisible=false&tt=EQCj1cQKOFUiJXk2NRPiDKkpQbGLSfczyI2DmChtOyNlP7OL&ft=GRAM",
@@ -1696,7 +1722,7 @@
     const wdWait = () => (lastWithdrawTime ? Math.min(86399000, lastWithdrawTime + 86400000 - srvNow()) : 0); // one withdrawal every 24 hours (the server's rule)
     const bountyWait = () => Math.max(0, bountyNextAt - srvNow()); // the next bounty link: the server says when (after the last one sent and the last approval, 05-12-2026)
     let pendingRefComm = 0;
-    let adsWatched = 0;
+    let adsWatched = 0, adTasksDone = 0;
     let lastAdUtcDay = 0;
     let task1Done = false, task2Done = false, task3Done = false;
     let nameTaskAt = 0, storyTaskAt = 0, storyTaskStart = 0, isSocialBusy = false; // the name and story tasks (server times)
@@ -1765,7 +1791,7 @@
       if (bootFinished) return;
       bootFinished = true;
       if (!linkedWalletAddr || needsActivation) idle(loadTonConnect, 800);
-      if (config.adsgramBlockId && String(config.adsgramBlockId).trim()) idle(loadAdsgram, 2500);
+      if (adsOn()) idle(loadAdsgram, 2500);
       if (!isLite()) { startLogoShine(); idle(probeFrames, 1500); }
     }
     // one look at 2 s of frames on the home screen: a phone that can't keep up (under 25 frames a second, or a quarter of the
@@ -2097,6 +2123,7 @@
       task2Done = !!d.task2Done;
       task3Done = !!d.task3Done;
       adsWatched = d.lastAdUtcDay === getUtcDay(Date.now()) ? (d.adsWatched || 0) : 0;
+      adTasksDone = d.adTaskDay === getUtcDay(Date.now()) ? (Number(d.adTasksDone) || 0) : 0;
       wdHistory = (j.withdrawals || []).sort((a, b) => (b.wdNum || 0) - (a.wdNum || 0));
       renderWithdrawHistory();
       applyUI();
@@ -2219,6 +2246,7 @@
     }
     // the ads library: after the app shows when ads are on, or when "Watch" is tapped
     let adsLoad = null;
+    const adsOn = () => [config.adsgramBlockId, config.adsInterBlockId, config.adsTaskBlockId].some((v) => String(v || '').trim());
     function loadAdsgram() {
       if (window.Adsgram) return Promise.resolve(true);
       if (!adsLoad) adsLoad = loadScript(ADS_SRC).then((ok) => { if (!ok) adsLoad = null; return !!window.Adsgram; });
@@ -2276,9 +2304,55 @@
       try {
         const AdController = window.Adsgram.init({ blockId: config.adsgramBlockId.trim() });
         const result = await AdController.show();
+        lastFullAd = Date.now();
         if (result && result.done) onRewardCallback();
         else { SoundFX.error(); showToast("❌ Watch full ad to earn reward!", "#ef4444"); }
       } catch (err) { SoundFX.error(); showToast("❌ No ads available!", "#ef4444"); }
+    }
+
+    // a full-screen ad after collecting (owner, 07-12-2026): Adsgram's Interstitial block (int-…), no reward, at most once
+    // every 3 minutes, and not right after a video ad (Adsgram flags ads shown back to back). Closing it early is fine.
+    let lastFullAd = 0;
+    async function showCollectAd() {
+      const id = String(config.adsInterBlockId || '').trim();
+      if (!/^int-\d+$/.test(id) || Date.now() - lastFullAd < 180000) return;
+      if (!window.Adsgram && !(await Promise.race([loadAdsgram(), new Promise((r) => setTimeout(() => r(false), 5000))]))) return;
+      if (!window.Adsgram) return;
+      lastFullAd = Date.now();
+      try { await window.Adsgram.init({ blockId: id }).show(); } catch (e) {} // no ad to show, or closed: nothing to do
+    }
+    // advertiser tasks (owner, 07-12-2026): Adsgram's Task block (task-…) draws the task (icon, title, its button); we give
+    // the slots their words and pay when it says the task is done. Hidden for 10 minutes when it has no task to show.
+    let adTaskQuiet = 0, adTaskBusy = false;
+    function renderAdTask() {
+      const row = document.getElementById('adtask-row'), slot = document.getElementById('adtask-slot');
+      if (!row) return;
+      const id = String(config.adsTaskBlockId || '').trim(), max = Math.max(0, Math.floor(Number(config.maxAdTasksPerDay) || 0));
+      const left = Math.max(0, max - adTasksDone), rew = (Number(config.adTaskReward) || 0) * rewardF();
+      const on = /^task-\d+$/.test(id) && left > 0 && rewardF() > 0 && Date.now() - adTaskQuiet > 600000;
+      row.hidden = !on;
+      document.getElementById('adtask-rew').textContent = fmtR(rew);
+      document.getElementById('adtask-left').textContent = trx('adtask_left').replace('{n}', left);
+      const cur = slot.firstElementChild;
+      if (!on) { if (cur && !adTaskBusy) slot.replaceChildren(); return; }
+      if (cur && cur.getAttribute('data-block-id') === id) return; // already there (the 1-second refresh must not reload it)
+      const el = document.createElement('adsgram-task');
+      el.setAttribute('data-block-id', id); el.className = 'adtask';
+      el.innerHTML = `<span slot="reward" class="adtask-reward">+${esc(fmtR(rew))}</span><div slot="button" class="pill primary">${esc(trx('adtask_go'))}</div>`
+        + `<div slot="claim" class="pill primary">${esc(trx('adtask_claim'))}</div><div slot="done" class="pill done">${esc(trx('adtask_done'))}</div>`;
+      el.addEventListener('reward', onAdTaskReward);
+      for (const ev of ['onBannerNotFound', 'onError', 'onTooLongSession']) el.addEventListener(ev, () => { adTaskQuiet = Date.now(); renderAdTask(); });
+      slot.replaceChildren(el);
+      loadAdsgram(); // the element comes alive once the library is in
+    }
+    async function onAdTaskReward() {
+      if (adTaskBusy) return;
+      adTaskBusy = true;
+      try { const r = await api('adTask'); SoundFX.collect(); showToast(`🧩 +${fmtR(r.reward)} ${config.coinSym}!`); await refreshState(); }
+      catch (err) { showToast("❌ " + err.message, "#ef4444"); }
+      finally { adTaskBusy = false; }
+      // a fresh element brings the next task, once its "Done" has shown for a moment
+      setTimeout(() => { document.getElementById('adtask-slot').replaceChildren(); renderAdTask(); }, 2500);
     }
 
     // the verified seal next to a friend who paid the mining activation (the server marks them: paid), 04-12-2026
@@ -2470,6 +2544,7 @@
       document.getElementById('btn-boost-wallet-lbl').textContent = trx(linkedWalletAddr ? 'wverify_btn' : 'connect_wallet_btn');
       document.getElementById('btn-verify-wallet').hidden = !(linkedWalletAddr && !walletProven);
       document.getElementById('ads-row').hidden = !String(config.adsgramBlockId || '').trim();
+      renderAdTask();
       const rr = document.querySelectorAll('.invite-rules li');
       if (rr.length === 2) {
         const bonus = (Number(config.refActBonus) || 0) * rewardF();
@@ -2793,6 +2868,7 @@
         SoundFX.collect();
         showToast(`⚡ +${Number(r.added).toFixed(4)} ${config.coinSym}!`);
         await refreshState();
+        setTimeout(showCollectAd, 1500); // after the "+coins" moment (07-12-2026)
       } catch (err) {
         SoundFX.error(); showToast("❌ " + err.message, "#ef4444");
         if (/activate/i.test(err.message)) { needsActivation = true; applyMiningState(); }
@@ -3317,7 +3393,7 @@
       }));
     }
 
-    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-name-rew':'nameTaskReward','adm-name-h':'nameTaskHours','adm-story-rew':'storyTaskReward','adm-story-h':'storyTaskHours','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-ch3':'channel3','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-chat-url':'chatUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-bounty-hold':'bountyHoldHours','adm-bounty-gap':'bountyGapHours','adm-bounty-subs':'bountyMinSubs','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-contest-prizes':'contestPrizes','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay' };
+    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-name-rew':'nameTaskReward','adm-name-h':'nameTaskHours','adm-story-rew':'storyTaskReward','adm-story-h':'storyTaskHours','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-ads-inter':'adsInterBlockId','adm-ads-task':'adsTaskBlockId','adm-adtask-rew':'adTaskReward','adm-adtask-max':'maxAdTasksPerDay','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-ch3':'channel3','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-chat-url':'chatUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-bounty-hold':'bountyHoldHours','adm-bounty-gap':'bountyGapHours','adm-bounty-subs':'bountyMinSubs','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-contest-prizes':'contestPrizes','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay' };
     // "3=1000, 5=2000" -> [{ n, r }]; [] = off; null = can't be read (the server checks the same way)
     function parseGoalsText(v) {
       const s = String(v ?? '').replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0).trim();
@@ -3560,7 +3636,7 @@
       if (!IS_OWNER) return showToast("Access Denied!", "#ef4444");
       const settings = {};
       // an emptied text field clears that setting (e.g. Channel 2); an empty number field keeps the saved number
-      const TEXT_KEYS = ['payoutWallet', 'adsgramBlockId', 'payoutChannel', 'adminChatId', 'channel1', 'channel2', 'channel3', 'newsUrl', 'payoutsUrl', 'refGoals', 'levelsHead', 'hotWallet', 'chatUrl', 'contestPrizes'];
+      const TEXT_KEYS = ['payoutWallet', 'adsgramBlockId', 'adsInterBlockId', 'adsTaskBlockId', 'payoutChannel', 'adminChatId', 'channel1', 'channel2', 'channel3', 'newsUrl', 'payoutsUrl', 'refGoals', 'levelsHead', 'hotWallet', 'chatUrl', 'contestPrizes'];
       for (const [id, key] of Object.entries(ADMIN_FIELDS)) {
         const v = document.getElementById(id).value.trim();
         if (v !== "") settings[key] = v;
