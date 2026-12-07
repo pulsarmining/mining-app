@@ -1382,8 +1382,8 @@
             <p class="adm-hint">البوت بينشر البوست بنفسه، وإيموجي باقته (<span dir="ltr">🌌 ⚡ 🛰️ 🧑‍🚀 🚀 🌠 🔋 🌟 ✅ 💎 📢 💸</span>) بيظهر مميز. اكتب **الكلام** بين نجمتين عشان يبقى Bold. لازم البوت يكون أدمن في القناة، ولينكها محفوظ في الإعدادات.</p>
             <p class="adm-hint">⚠️ تيليجرام بيسمح للبوت بالإيموجي المميز في الجروب بس، مش في القنوات. للقنوات دوس «📩 ابعتهولي»: البوست هيوصلك في شات البوت، حوّله (<bdi dir="ltr">Forward</bdi>) للقناة واختار <bdi dir="ltr" style="white-space:nowrap">«Hide sender name»</bdi>، والإيموجي المميز هيفضل.</p>
             <div class="grid-2">
-              <div><label for="adm-post-to">فين</label><select id="adm-post-to" class="input-3d"><option value="news">📢 قناة التحديثات: التعريف</option><option value="payouts">💸 قناة السحوبات</option><option value="chat">💬 جروب الشات: القواعد والأسئلة</option><option value="coin">🪙 قناة التحديثات: إطلاق العملة (بعد البول)</option><option value="promo_ar">📣 منشور دعاية بالعربي (لقناتك)</option><option value="promo_en">📣 منشور دعاية بالإنجليزي (لقناتك)</option><option value="verify_ar">🛡️ قناة التحديثات: طلب توثيق العملة (عربي)</option><option value="verify_en">🛡️ قناة التحديثات: طلب توثيق العملة (إنجليزي)</option></select></div>
-              <div><label for="adm-post-img">الصورة</label><select id="adm-post-img" class="input-3d"><option value="news">صورة التحديثات</option><option value="payouts">صورة السحوبات</option><option value="chat">صورة الشات</option><option value="promo_ar">صورة الدعاية (عربي)</option><option value="promo_en" selected>صورة الدعاية (إنجليزي)</option><option value="verify_ar">صورة طلب التوثيق (عربي)</option><option value="verify_en">صورة طلب التوثيق (إنجليزي)</option><option value="">من غير صورة</option></select></div>
+              <div><label for="adm-post-to">فين</label><select id="adm-post-to" class="input-3d"><option value="news">📢 قناة التحديثات: التعريف</option><option value="payouts">💸 قناة السحوبات</option><option value="chat">💬 جروب الشات: القواعد والأسئلة</option><option value="coin">🪙 قناة التحديثات: إطلاق العملة (بعد البول)</option><option value="promo_ar">📣 منشور دعاية بالعربي (لقناتك)</option><option value="promo_en">📣 منشور دعاية بالإنجليزي (لقناتك)</option><option value="verify_ar">🛡️ قناة التحديثات: طلب توثيق العملة (عربي)</option><option value="verify_en">🛡️ قناة التحديثات: طلب توثيق العملة (إنجليزي)</option><option value="verified_ar">✅ قناة التحديثات: العملة اتوثّقت (عربي)</option><option value="verified_en">✅ قناة التحديثات: العملة اتوثّقت (إنجليزي)</option></select></div>
+              <div><label for="adm-post-img">الصورة</label><select id="adm-post-img" class="input-3d"><option value="news">صورة التحديثات</option><option value="payouts">صورة السحوبات</option><option value="chat">صورة الشات</option><option value="promo_ar">صورة الدعاية (عربي)</option><option value="promo_en" selected>صورة الدعاية (إنجليزي)</option><option value="verify_ar">صورة طلب التوثيق (عربي)</option><option value="verify_en">صورة طلب التوثيق (إنجليزي)</option><option value="verified_ar">صورة العملة اتوثّقت (عربي)</option><option value="verified_en">صورة العملة اتوثّقت (إنجليزي)</option><option value="">من غير صورة</option></select></div>
             </div>
             <div id="adm-post-where" class="adm-preview"></div>
             <div id="adm-post-coin" class="adm-preview" hidden></div>
@@ -3602,8 +3602,9 @@
     // promo_ar / promo_en (04-12-2026): the promo post with the picture of the real app screens, for the owner's own channel
     // ("📩 ابعتهولي", then forward it), or the news channel
     // verify_ar / verify_en (05-12-2026): the Tonkeeper verification request is in, and why wallets warn about the coin
-    const POST_TO = { news: 'news', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'news', promo_en: 'news', verify_ar: 'news', verify_en: 'news' }; // the channel each post goes to
-    const POST_IMG = { news: 'promo_en', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'promo_ar', promo_en: 'promo_en', verify_ar: 'verify_ar', verify_en: 'verify_en' }; // the intro post: the app-screens picture (owner, 04-12-2026) // its picture (each fits the 1,024 a picture allows)
+    // verified_ar / verified_en (07-12-2026): Tonkeeper accepted the request (ton-assets #6982 merged), with a green seal
+    const POST_TO = { news: 'news', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'news', promo_en: 'news', verify_ar: 'news', verify_en: 'news', verified_ar: 'news', verified_en: 'news' }; // the channel each post goes to
+    const POST_IMG = { news: 'promo_en', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'promo_ar', promo_en: 'promo_en', verify_ar: 'verify_ar', verify_en: 'verify_en', verified_ar: 'verified_ar', verified_en: 'verified_en' }; // the intro post: the app-screens picture (owner, 04-12-2026) // its picture (each fits the 1,024 a picture allows)
     function postTemplate(to) {
       const c = adminCfg || {}, sym = c.coinSym || '$PLSR', at = (to2) => { const w = postWhere(to2); return w.startsWith('@') ? w : ''; };
       const pay = at('payouts'), news = at('news'), chat = at('chat'), bot = chanName(c.botUsername), play = bot ? ['🚀 Play: @' + bot] : [];
@@ -3649,6 +3650,18 @@
         .concat(pay ? ['', `💸 Every payout is posted with its transaction link in ${pay}`] : [])
         .concat(['', `⚠️ Any ${coinName} with a different contract is fake. Our team never messages first and will never ask for your wallet words or any payment.`])
         .concat(link ? ['', '⛏️ Mining goes on as usual: ' + link] : []).join('\n');
+      if (to === 'verified_ar') return [`✅ **تم توثيق عملة ${sym} في Tonkeeper**`, '', `وافق فريق Tonkeeper على طلب التوثيق الرسمي لعملة PULSAR (${sym})، وأصبحت العملة ضمن قائمة العملات الموثّقة:`, PR, '',
+        '**ماذا تغيّر؟**', `اختفى تحذير «Scam» و«Unverified» من المحفظة، وأصبح سعر ${sym} يظهر في Tonkeeper. إذا كنت ما زلت ترى التحذير القديم، أغلق المحفظة وافتحها من جديد.`, '',
+        '✅ عقد العملة الرسمي الوحيد:', '`' + OFFICIAL_JETTON + '`', '', '✅ الطبع مقفول نهائيًا، ولا يمكن إصدار أي عملات جديدة:', minter]
+        .concat(pay ? ['', `💸 كل سحب يُنشر برابط العملية في ${pay}`] : [])
+        .concat(['', `⚠️ أي عملة ${coinName} بعقد مختلف مزيفة. فريقنا لا يراسل أحدًا أولًا، ولن يطلب منك أبدًا كلمات محفظتك أو أي مبلغ.`])
+        .concat(link ? ['', '⛏️ شكرًا لدعمكم، والتعدين مستمر: ' + link] : []).join('\n');
+      if (to === 'verified_en') return [`✅ **${sym} is now verified in Tonkeeper**`, '', `The Tonkeeper team approved the official verification request for PULSAR (${sym}), and the coin is now on Tonkeeper's list of verified tokens:`, PR, '',
+        '**What changed?**', `The "Scam" and "Unverified" warnings are gone from the wallet, and the ${sym} price now shows in Tonkeeper. Still seeing the old label? Close your wallet and open it again.`, '',
+        '✅ The only official contract:', '`' + OFFICIAL_JETTON + '`', '', '✅ Minting is closed for good, so no new coins can ever be created:', minter]
+        .concat(pay ? ['', `💸 Every payout is posted with its transaction link in ${pay}`] : [])
+        .concat(['', `⚠️ Any ${coinName} with a different contract is fake. Our team never messages first and will never ask for your wallet words or any payment.`])
+        .concat(link ? ['', '⛏️ Thanks for your support. Mining goes on: ' + link] : []).join('\n');
       if (to === 'promo_ar') return ['🌌 **PULSAR: بوت تعدين جديد على تليجرام**', '', `عدّن عملة ${sym} كل يوم من موبايلك، واسحبها على محفظة TON بتاعتك.`, '',
         `⚡ التعدين: ${n(lv[0][1])} ${sym} في اليوم من أول مستوى` + (act ? `، بعد رسوم تفعيل مرة واحدة ${act}` : ''),
         `🔋 المستويات: احتفظ بـ ${sym} في محفظتك الموثّقة وعلّي سرعتك لحد ${n(top[1])} في اليوم`]
