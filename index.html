@@ -1526,7 +1526,7 @@
       let savedGuest = JSON.parse(localStorage.getItem('vk_guest_profile') || "null");
       if (!savedGuest) {
         const randId = Math.floor(100000000 + Math.random() * 900000000);
-        savedGuest = { id: randId, first_name: "Warrior_" + String(randId).slice(-4), username: "viking_" + String(randId).slice(-4) };
+        savedGuest = { id: randId, first_name: "Pilot_" + String(randId).slice(-4), username: "pulsar_" + String(randId).slice(-4) };
         localStorage.setItem('vk_guest_profile', JSON.stringify(savedGuest));
       }
       resolvedUser = savedGuest;
