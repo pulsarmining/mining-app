@@ -2365,8 +2365,9 @@
       }
       catch (err) { showToast("❌ " + err.message, "#ef4444"); }
       finally { adTaskBusy = false; }
-      // a fresh element brings the next task, once its "Done" has shown for a moment
-      setTimeout(() => { document.getElementById('adtask-slot').replaceChildren(); renderAdTask(); }, 2500);
+      // Adsgram may have no other task for this player yet, and then shows the finished one again with "Done" (owner,
+      // 08-12-2026): after its "Done" has shown for a moment, the row rests 10 minutes like when there's no task, then asks again
+      setTimeout(() => { adTaskQuiet = Date.now(); document.getElementById('adtask-slot').replaceChildren(); renderAdTask(); }, 2500);
     }
 
     // the verified seal next to a friend who paid the mining activation (the server marks them: paid), 04-12-2026
