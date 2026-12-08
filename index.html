@@ -1287,7 +1287,13 @@
               <div><label for="adm-adtask-rew">مكافأة مهمة المعلن</label><input type="number" min="0" id="adm-adtask-rew" class="input-3d"></div>
               <div><label for="adm-adtask-max">أقصى عدد مهام في اليوم</label><input type="number" min="0" max="100" step="1" id="adm-adtask-max" class="input-3d"></div>
             </div>
-            <p class="adm-hint">بتظهر صف «مهام الشركاء» في صفحة المهام. Adsgram مش بيأكد المهام دي للسيرفر زي الفيديو، فخلي المكافأة صغيرة. فاضي أو 0 = مقفولة.</p>
+            <p class="adm-hint">بتظهر صف «مهام الشركاء» في صفحة المهام. فاضي أو 0 = مقفولة.</p>
+            <label for="adm-ads-task-url">لينك مكافأة المهام (حطه في Reward URL بتاع بلوك المهام في Adsgram)</label>
+            <div class="grid-2" style="grid-template-columns:1fr auto;">
+              <input type="text" id="adm-ads-task-url" class="input-3d" readonly style="direction:ltr;font-size:10px;">
+              <button type="button" class="btn-3d-dark" id="btn-adm-ads-task-copy" style="padding:6px 12px;">نسخ</button>
+            </div>
+            <p class="adm-hint">أول تأكيد يوصل من Adsgram على اللينك ده، المهمة مبتتدفعش غير لما Adsgram يأكدها. ومن غيره، التطبيق هو اللي بيقول إن المهمة خلصت، فخلي المكافأة صغيرة.</p>
             <label for="adm-ads-url">لينك المكافأة (حطه في إعدادات البلوك في Adsgram)</label>
             <div class="grid-2" style="grid-template-columns:1fr auto;">
               <input type="text" id="adm-ads-url" class="input-3d" readonly style="direction:ltr;font-size:10px;">
@@ -2348,7 +2354,13 @@
     async function onAdTaskReward() {
       if (adTaskBusy) return;
       adTaskBusy = true;
-      try { const r = await api('adTask'); SoundFX.collect(); showToast(`🧩 +${fmtR(r.reward)} ${config.coinSym}!`); await refreshState(); }
+      // once Adsgram confirms tasks to the server (the Task block's Reward URL), its word comes a moment later: ask a few times
+      try {
+        for (let i = 0; ; i++) {
+          try { const r = await api('adTask'); SoundFX.collect(); showToast(`🧩 +${fmtR(r.reward)} ${config.coinSym}!`); await refreshState(); break; }
+          catch (err) { if (!/not confirmed/i.test(err.message) || i === 5) throw err; await new Promise((r) => setTimeout(r, 2500)); }
+        }
+      }
       catch (err) { showToast("❌ " + err.message, "#ef4444"); }
       finally { adTaskBusy = false; }
       // a fresh element brings the next task, once its "Done" has shown for a moment
@@ -3057,6 +3069,7 @@
       usersDB = j.players || []; allWithdrawalsDB = j.withdrawals || []; adminCfg = j.config || null; autoPayInfo = j.autoPay || null; admCounts = j.counts || null;
       renderAdminUsersList(); renderAdminWithdrawals(); renderAutoPayStatus(); postFill(false); adminFindSoon(0);
       document.getElementById('adm-ads-url').value = j.adsRewardUrl || '';
+      document.getElementById('adm-ads-task-url').value = j.adsTaskRewardUrl || '';
       const chs = (j.channels || []).filter(x => x && x.text);
       const cs = document.getElementById('adm-ch-status');
       cs.innerHTML = chs.map(x => `<div style="color:${x.ok ? '#22c55e' : (x.ok === false ? '#f87171' : 'var(--m)')};">قناة ${esc(x.n)}: ${esc(x.text)}</div>`).join('');
@@ -3655,11 +3668,11 @@
     });
 
     // the bot makes the PULSAR custom emoji pack on the owner's account and turns it on for its messages
-    document.getElementById('btn-adm-ads-copy').addEventListener('click', async () => {
-      const v = document.getElementById('adm-ads-url').value;
+    for (const [btn, box] of [['btn-adm-ads-copy', 'adm-ads-url'], ['btn-adm-ads-task-copy', 'adm-ads-task-url']]) document.getElementById(btn).addEventListener('click', async () => {
+      const v = document.getElementById(box).value;
       if (!v) return showToast("⚠️ Open the admin panel again to load the link", "#ef4444");
       try { await navigator.clipboard.writeText(v); showToast("📋 Copied"); }
-      catch (e) { const el = document.getElementById('adm-ads-url'); el.focus(); el.select(); showToast("Select and copy the link", "#0284c7"); }
+      catch (e) { const el = document.getElementById(box); el.focus(); el.select(); showToast("Select and copy the link", "#0284c7"); }
     });
     // posts in the channels: the bot posts them, and the emoji of its pack show as its custom emoji
     const chanName = (v) => { const x = String(v || '').trim(); const m = /^@?([A-Za-z][A-Za-z0-9_]{3,31})$/.exec(x) || /^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/([A-Za-z][A-Za-z0-9_]{3,31})\/?$/i.exec(x); return m ? m[1] : ''; };
