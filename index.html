@@ -1280,7 +1280,7 @@
             <p class="adm-hint">صف الإعلانات مش بيظهر للاعيبة غير لما الخانة دي تتملا.</p>
             <label for="adm-ads-inter">رقم بلوك إعلان التجميع (Interstitial)</label>
             <input type="text" id="adm-ads-inter" class="input-3d" placeholder="int-12345" style="direction:ltr;">
-            <p class="adm-hint">إعلان بيملا الشاشة بعد ما اللاعب يجمّع، من غير مكافأة، ومرة كل 3 دقايق بالكتير. فاضي = مقفول.</p>
+            <p class="adm-hint">لما اللاعب يدوس «جمّع»، إعلان بيملا الشاشة بيظهر الأول، وبعد ما يقفله بياخد العملات. مرة كل 3 دقايق بالكتير، ولو Adsgram مفيهوش إعلان التجميع بيكمل عادي. فاضي = مقفول.</p>
             <label for="adm-ads-task">رقم بلوك مهام المعلنين (Task)</label>
             <input type="text" id="adm-ads-task" class="input-3d" placeholder="task-12345" style="direction:ltr;">
             <div class="grid-2">
@@ -2316,16 +2316,18 @@
       } catch (err) { SoundFX.error(); showToast("❌ No ads available!", "#ef4444"); }
     }
 
-    // a full-screen ad after collecting (owner, 07-12-2026): Adsgram's Interstitial block (int-…), no reward, at most once
-    // every 3 minutes, and not right after a video ad (Adsgram flags ads shown back to back). Closing it early is fine.
+    // a full-screen ad when the player taps Collect, and the coins once it's closed (owner, 08-12-2026; on 07-12 it came
+    // after): Adsgram's Interstitial block (int-…). Closing it early still collects. No ad when no block is set, Adsgram
+    // has none, its library doesn't load in 5 s, or a full-screen ad showed in the last 3 minutes (Adsgram flags ads
+    // back to back, and a second tap after an error doesn't get one); after 60 s the coins come anyway.
     let lastFullAd = 0;
-    async function showCollectAd() {
+    async function collectAd() {
       const id = String(config.adsInterBlockId || '').trim();
       if (!/^int-\d+$/.test(id) || Date.now() - lastFullAd < 180000) return;
       if (!window.Adsgram && !(await Promise.race([loadAdsgram(), new Promise((r) => setTimeout(() => r(false), 5000))]))) return;
       if (!window.Adsgram) return;
       lastFullAd = Date.now();
-      try { await window.Adsgram.init({ blockId: id }).show(); } catch (e) {} // no ad to show, or closed: nothing to do
+      try { await Promise.race([window.Adsgram.init({ blockId: id }).show(), new Promise((r) => setTimeout(r, 60000))]); } catch (e) {} // no ad, or an error: collect anyway
     }
     // advertiser tasks (owner, 07-12-2026): Adsgram's Task block (task-…) draws the task (icon, title, its button); we give
     // the slots their words and pay when it says the task is done. Hidden for 10 minutes when it has no task to show.
@@ -2875,12 +2877,12 @@
       if (rewardF() <= 0) { SoundFX.error(); return showToast("❌ " + trx('mining_ended'), "#ef4444"); }
       isCollecting = true;
       try {
+        await collectAd(); // the ad first, then the coins
         const r = await api("collect");
         lastCollectTime = Date.now();
         SoundFX.collect();
         showToast(`⚡ +${Number(r.added).toFixed(4)} ${config.coinSym}!`);
         await refreshState();
-        setTimeout(showCollectAd, 1500); // after the "+coins" moment (07-12-2026)
       } catch (err) {
         SoundFX.error(); showToast("❌ " + err.message, "#ef4444");
         if (/activate/i.test(err.message)) { needsActivation = true; applyMiningState(); }
