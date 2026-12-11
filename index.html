@@ -3315,6 +3315,7 @@
       if (r.to === 'balance') return showToast(`💰 اتضافت ${fmtR(amount)} لرصيده في البوت، لأنه مربطش محفظة`, '#d97706');
       if (r.status === 'paid') {
         if (r.posted === false) return showToast('✅ اتبعتت لمحفظته، بس الإثبات منزلش في قناة السحوبات (' + (r.postWhy || 'مفيش رد') + '). خلّي البوت مشرف هناك', '#d97706');
+        if (r.forwarded === false && r.postWhy) return showToast('✅ اتبعتت لمحفظته. الإثبات نزل في القناة بإيموجي عادية، لأن ' + r.postWhy, '#d97706');
         SoundFX.buySuccess(); return showToast('✅ اتبعتت لمحفظته ونزل الإثبات في قناة السحوبات');
       }
       if (r.status === 'sending') return showToast(`⏳ اتبعتت وبتستنى الشبكة. اضغط «تحقق» على السحب #${r.wdNum} في تاب السحوبات بعد دقيقة`, '#d97706');
@@ -3323,6 +3324,7 @@
     function autoResultToast(r) {
       if (r.status === 'paid') {
         if (r.posted === false) showToast('✅ اتبعت ووصل للاعب، بس الإثبات منزلش في قناة السحوبات (' + (r.why || 'مفيش رد') + '). خلّي البوت مشرف هناك', '#d97706');
+        else if (r.forwarded === false && r.why) showToast('✅ اتبعت ووصل للاعب. الإثبات نزل في القناة بإيموجي عادية، لأن ' + r.why, '#d97706');
         else { SoundFX.buySuccess(); showToast('✅ اتبعت ووصل للاعب'); }
       } else if (r.status === 'sending') showToast('⏳ اتبعت وبيستنى الشبكة. اضغط «تحقق» بعد دقيقة', '#d97706');
       else if (r.status === 'expired') showToast('↩️ الإرسال ما تمّش، والسحب رجع مستني. تقدر تدفعه تاني', '#d97706');
@@ -3336,6 +3338,7 @@
         const r = await api("adminWd", { docId: w.docId, decision: isReject ? "reject" : "pay", txHash });
         if (isReject) { SoundFX.error(); showToast(w.kind === 'bounty' ? "↩️ اترفض، والمبلغ اتحط في رصيده في البوت" : "❌ Withdrawal rejected & refunded."); }
         else if (r.posted === false) showToast("⚠️ Paid, but the proof was not posted in the payout channel (" + (r.why || 'no answer') + "). Make the bot an admin there.", "#d97706");
+        else if (r.forwarded === false && r.why) showToast('✅ Payout confirmed. الإثبات نزل في القناة بإيموجي عادية، لأن ' + r.why, '#d97706');
         else { SoundFX.buySuccess(); showToast("✅ Payout confirmed!"); }
         await loadAdminData();
       } catch (error) { showToast("Error: " + error.message, "#ef4444"); }
@@ -3430,6 +3433,7 @@
           <div style="font-size:10px;color:var(--m);word-break:break-all;direction:ltr;margin-bottom:6px;">${esc(w.walletAddr)}</div>
           <div style="font-size:11.5px;margin-bottom:8px;">Amount: ${esc(w.amt)} · <strong>Net: ${esc(w.net)} ${esc(config.coinSym)}</strong></div>
           ${riskHtml(w)}
+          ${w.proofNote && w.status.includes('Paid') ? `<div style="font-size:10.5px;line-height:1.5;color:#fbbf24;direction:rtl;text-align:right;margin-bottom:8px;">📣 الإثبات نزل في القناة بإيموجي عادية، لأن ${esc(w.proofNote)}</div>` : ''}
           ${w.userId ? txBtn(w.userId, w.walletAddr, w.timestamp, w.wdNum) : ''}
           ${w.kind === 'bounty' && w.status.includes('Pending') ? `<div style="font-size:10.5px;line-height:1.5;color:#FBBF24;direction:rtl;text-align:right;margin-bottom:8px;">📣 مكافأة بونتي وافقت عليها. الرفض بيحط المبلغ في رصيده في البوت بدل المحفظة.</div>` : ''}
           ${w.status.includes('Sending') ? `<button class="btn-3d-dark adm-wd-check" data-id="${esc(w.docId)}" style="padding:8px;font-size:11px;width:100%;color:#fbbf24;">🔄 تحقق: وصل ولا لسه؟</button>` : ''}
