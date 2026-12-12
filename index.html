@@ -730,6 +730,18 @@
     .adm-po-row b{font-weight:700;color:#fff}
     .adm-po-row small{display:block;margin-top:3px;font-size:10.5px;color:var(--m)}
     .adm-po-b{color:#FBBF24;font-weight:600}
+    .adm-top-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 0}
+    .adm-top-tab{min-height:36px;padding:6px 4px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:#C7D2FE;font:600 11px/1.2 Inter,sans-serif;cursor:pointer}
+    .adm-top-tab.on{background:rgba(139,92,246,.22);border-color:rgba(167,139,250,.7);color:#fff}
+    .adm-top-row{cursor:pointer;align-items:flex-start}
+    .adm-top-who{min-width:0;flex:1}
+    .adm-top-who small{overflow-wrap:anywhere}
+    .adm-top-amt{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .adm-top-amt b{font-size:13px}
+    .adm-top-amt small{text-align:left}
+    .adm-top-bar{height:5px;border-radius:5px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}
+    .adm-top-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#8b5cf6,#22d3ee)}
+    .adm-top-row + .adm-ck-out{margin:0 0 8px}
     .wd-status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none;box-shadow:0 0 8px currentColor}
     .link-btn{display:block;width:100%;margin-top:12px;background:none;border:0;color:#A5B4FC;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
     .link-btn[hidden]{display:none}
@@ -1214,6 +1226,16 @@
             <div class="sub-3d" style="color:#ef4444;">Banned: <strong id="stat-banned-users">0</strong></div>
           </div>
           <div class="sub-3d" style="text-align:center;font-size:11px;margin-bottom:8px;color:#38bdf8;">Active (24h): <strong id="stat-active-users">0</strong></div>
+          <details class="adm-po" id="adm-top" dir="rtl">
+            <summary>📊 أكتر الأرصدة والمحافظ</summary>
+            <div class="adm-top-tabs" role="tablist">
+              <button type="button" class="adm-top-tab on" data-k="bal">💰 في البوت</button>
+              <button type="button" class="adm-top-tab" data-k="close">⏳ قرّبوا من السحب</button>
+              <button type="button" class="adm-top-tab" data-k="wal">👛 في المحافظ</button>
+            </div>
+            <p class="adm-po-note" id="adm-top-sum"></p>
+            <div id="adm-top-list"></div>
+          </details>
           <div id="adm-users-note" dir="rtl" style="display:none;font-size:11.5px;line-height:1.6;margin:0 0 8px;color:var(--m);text-align:right;"></div>
           <input type="text" id="adm-user-search" class="input-3d" placeholder="🔍 Search by name, @username or ID...">
           <div class="grid-3" style="margin-bottom:8px;">
@@ -3016,6 +3038,45 @@
       box.querySelectorAll('.h-tx').forEach(b => b.addEventListener('click', () => { const u = b.getAttribute('data-url'); if (tg && tg.openLink) tg.openLink(u); else window.open(u, '_blank'); }));
     }
 
+    // 12-12-2026 (owner: "who has the most coins in the bot, who is close to withdrawing, who holds the most in their
+    // wallet"): three lists from the server, kept a minute; a tap on a player opens the same check as the players list
+    let topData = null, topAt = 0, topKind = 'bal';
+    async function loadAdminTop(force) {
+      const box = document.getElementById('adm-top-list');
+      if (!force && topData && Date.now() - topAt < 60000) return renderAdminTop();
+      box.innerHTML = '<div class="adm-po-note">⏳ بيجيب الأرقام…</div>'; document.getElementById('adm-top-sum').textContent = '';
+      try { topData = await api('adminTop', {}); topAt = Date.now(); renderAdminTop(); }
+      catch (err) { box.innerHTML = `<div class="adm-po-note">❌ ${esc(err.message)}</div>`; }
+    }
+    function renderAdminTop() {
+      const d = topData, box = document.getElementById('adm-top-list'), sum = document.getElementById('adm-top-sum');
+      if (!d) return;
+      document.querySelectorAll('.adm-top-tab').forEach(b => b.classList.toggle('on', b.dataset.k === topKind));
+      const T = d.totals || {}, n0 = (x) => (x == null ? '—' : nf(x)), sym = esc(config.coinSym || '$PLSR');
+      const inBot = T.mined == null ? null : T.mined - (Number(T.bannedMined) || 0);
+      sum.innerHTML = topKind === 'bal' ? `إجمالي اللي في البوت ولسه متسحبش: <b>${n0(inBot)}</b> <bdi dir="ltr">${sym}</bdi> (من غير المحظورين). و<b>${n0(d.ready)}</b> لاعب رصيدهم ${nf(d.minW)} أو أكتر، يعني يقدروا يطلبوا سحب. دوس على أي لاعب عشان تفحصه.`
+        : topKind === 'close' ? `اللي رصيدهم من ${nf(d.near)} لحد ${nf(d.minW - 1)}، الأقرب للسحب فوق. المحظورين مش في القايمة. دوس على أي لاعب عشان تفحصه.`
+        : `إجمالي PLSR في محافظ اللاعيبة: <b>${n0(T.hold)}</b>. ده آخر رصيد البوت قراه لكل محفظة (وقت التجميع أو مهمة الهولد أو تحديث الرصيد)، مش لحظي. دوس على أي لاعب عشان تفحصه.`;
+      const list = d[topKind] || [];
+      if (!list.length) { box.innerHTML = '<div class="adm-po-note">مفيش حد هنا لسه.</div>'; return; }
+      box.innerHTML = list.map((u, i) => {
+        const amt = topKind === 'wal' ? u.hold : u.mined, left = Math.max(0, d.minW - u.mined);
+        const flags = [u.owner ? '👑 حسابك' : '', u.banned ? '🚫 محظور' : '', topKind !== 'wal' && !u.wallet ? 'من غير محفظة' : '', topKind === 'wal' && !u.proven ? 'محفظة مش موثّقة' : ''].filter(Boolean);
+        const meta = [`<bdi dir="ltr">${esc(u.id)}</bdi>`, u.username ? `<bdi dir="ltr">@${esc(u.username)}</bdi>` : '', u.lastSeen ? 'آخر ظهور من ' + esc(agoAr(u.lastSeen)) : '', ...flags.map(esc)].filter(Boolean).join(' · ');
+        const extra = topKind === 'close' ? `<div class="adm-top-bar"><i style="width:${Math.min(100, Math.round(u.mined / d.minW * 100))}%"></i></div><small>فاضله <b>${nf(left)}</b> ويوصل ${nf(d.minW)}</small>` : '';
+        return `<div class="adm-po-row adm-top-row" data-id="${esc(u.id)}"><div class="adm-top-who"><b><bdi dir="ltr">#${i + 1}</bdi> <bdi>${esc(u.name || '—')}</bdi></b><small>${meta}</small>${extra}</div><div class="adm-top-amt"><b>${nf(amt)}</b><small><bdi dir="ltr">${sym}</bdi></small></div></div><div class="adm-ck-out" data-id="${esc(u.id)}" hidden></div>`;
+      }).join('');
+      box.querySelectorAll('.adm-top-row').forEach(r => r.addEventListener('click', async () => {
+        const out = r.nextElementSibling;
+        if (!out.hidden) { out.hidden = true; return; }
+        out.hidden = false; out.textContent = '⏳ بيفحص…';
+        try {
+          out.innerHTML = bountyWho(await api('adminRisk', { id: r.getAttribute('data-id') }));
+          out.querySelectorAll('.adm-b-open').forEach(x => x.addEventListener('click', () => { const u = x.getAttribute('data-url'); if (tg.openLink) tg.openLink(u); else window.open(u, '_blank'); }));
+        } catch (err) { out.textContent = '❌ ' + err.message; }
+      }));
+    }
+
     // referrals opened on the inviter's own phone (players never see this mark, only the owner)
     function dupRefs(u) { return (u.referrals || []).filter(r => r.dup || String(r.status || '').includes('Duplicate')).length; }
     function isSuspect(u) { return usersDB.filter(x => x.deviceHash && x.deviceHash === u.deviceHash).length > 1 || dupRefs(u) > 0; }
@@ -3721,6 +3782,8 @@
       if (t === 'bounty') loadAdminBounties();
     }));
     document.getElementById('adm-po').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminPayouts(); });
+    document.getElementById('adm-top').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminTop(); });
+    document.querySelectorAll('.adm-top-tab').forEach(b => b.addEventListener('click', () => { topKind = b.dataset.k; if (topData) renderAdminTop(); else loadAdminTop(); }));
     document.getElementById('adm-blog').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadBountyLog(); });
     document.getElementById('adm-ct').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminContest(); });
     document.getElementById('btn-adm-po-all').addEventListener('click', (e) => hidePayout('all', e.currentTarget));
