@@ -813,7 +813,10 @@
     .ct-pz.p2{border-color:rgba(203,213,225,.4)}
     .ct-pz.p3{border-color:rgba(217,119,6,.45)}
     .ct-list{list-style:none;margin:0;padding:0}
-    .ct-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 6px;border-radius:10px;font-size:13px;color:#E2E8F0}
+    .ct-row{display:grid;grid-template-columns:28px 34px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 6px;border-radius:10px;font-size:13px;color:#E2E8F0}
+    .ct-av{position:relative;width:34px;height:34px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font:600 14px/1 var(--display);color:#fff;background:linear-gradient(135deg,#7C3AED,#312E81);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+    .ct-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .ct-row.p1 .ct-av{box-shadow:0 0 0 2px #FBBF24}.ct-row.p2 .ct-av{box-shadow:0 0 0 2px #CBD5E1}.ct-row.p3 .ct-av{box-shadow:0 0 0 2px #D97706}
     .ct-row+.ct-row{border-top:1px solid rgba(124,58,237,.12)}
     .ct-row.me{background:rgba(124,58,237,.16);border-top-color:transparent}
     .ct-r{font:600 13px/1 var(--display);color:var(--m);text-align:center;font-variant-numeric:tabular-nums}
@@ -2460,7 +2463,11 @@
       const medal = ['🥇', '🥈', '🥉'];
       document.getElementById('ct-prizes').innerHTML = d.prizes.map((p, i) => `<div class="ct-pz${i < 3 ? ' p' + (i + 1) : ''}"><span aria-hidden="true">${i < 3 ? medal[i] : esc('#' + (i + 1))}</span><b dir="ltr">${esc(fmtBig(Number(p) || 0))}</b></div>`).join('');
       document.getElementById('ct-list').innerHTML = (d.top || []).length
-        ? d.top.map(x => `<li class="ct-row${x.me ? ' me' : ''}"><span class="ct-r">${x.r <= 3 ? medal[x.r - 1] : esc(x.r)}</span><span class="ct-name"><bdi>${esc(x.name)}</bdi></span><b class="ct-n" dir="ltr">${esc(fmtR(x.n))}</b></li>`).join('')
+        ? d.top.map(x => { // 12-12-2026 (owner): each player's Telegram photo and name; the first letter when there's no photo
+            const pic = /^https:\/\/t\.me\/i\/userpic\/[\w./-]+$/.test(String(x.photo || '')) ? `<img src="${esc(x.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+            const first = esc((Array.from(String(x.name || 'P').trim())[0] || 'P').toUpperCase());
+            return `<li class="ct-row${x.me ? ' me' : ''}${x.r <= 3 ? ' p' + x.r : ''}"><span class="ct-r">${x.r <= 3 ? medal[x.r - 1] : esc(x.r)}</span><span class="ct-av" aria-hidden="true">${first}${pic}</span><span class="ct-name"><bdi>${esc(x.name)}</bdi></span><b class="ct-n" dir="ltr">${esc(fmtR(x.n))}</b></li>`;
+          }).join('')
         : `<li class="ct-empty">${esc(trx('ct_empty'))}</li>`;
       const mine = d.mine || { n: 0, rank: 0 };
       document.getElementById('ct-mine').textContent = trx(mine.rank ? 'ct_mine_r' : 'ct_mine').replace('{n}', fmtR(mine.n)).replace('{r}', mine.rank);
