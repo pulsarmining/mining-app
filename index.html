@@ -4014,6 +4014,7 @@
           msg = r.pinWhy ? '⚠️ ' + r.pinWhy : (r.pinned ? '✅ اتنشر واتثبّت' : '✅ اتنشر');
           if (r.pinWhy) color = '#fbbf24';
           if (r.channel) { msg += '. ⚠️ تيليجرام بيحوّل إيموجي البوت لعادي في القنوات. لو عايزه مميز، امسح البوست ودوس «📩 ابعتهولي» وحوّله للقناة.'; color = '#fbbf24'; }
+          if (r.forwarded) msg += ' بالإيموجي المتحركة (فوقه «Forwarded from PULSAR»)';
         }
         out.style.color = color;
         out.innerHTML = esc(msg) + (link ? `<br><a href="#" id="adm-post-open">${esc(link)}</a>` : '');
