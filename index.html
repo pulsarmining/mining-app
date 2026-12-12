@@ -1453,7 +1453,7 @@
             <p class="adm-hint">البوت بينشر البوست بنفسه، وإيموجي باقته (<span dir="ltr">🌌 ⚡ 🛰️ 🧑‍🚀 🚀 🌠 🔋 🌟 ✅ 💎 📢 💸</span>) بيظهر مميز. اكتب **الكلام** بين نجمتين عشان يبقى Bold. لازم البوت يكون أدمن في القناة، ولينكها محفوظ في الإعدادات.</p>
             <p class="adm-hint">⚠️ تيليجرام بيسمح للبوت بالإيموجي المميز في الجروب بس، مش في القنوات. للقنوات دوس «📩 ابعتهولي»: البوست هيوصلك في شات البوت، حوّله (<bdi dir="ltr">Forward</bdi>) للقناة واختار <bdi dir="ltr" style="white-space:nowrap">«Hide sender name»</bdi>، والإيموجي المميز هيفضل.</p>
             <div class="grid-2">
-              <div><label for="adm-post-to">فين</label><select id="adm-post-to" class="input-3d"><option value="news">📢 قناة التحديثات: التعريف</option><option value="payouts">💸 قناة السحوبات</option><option value="chat">💬 جروب الشات: القواعد والأسئلة</option><option value="coin">🪙 قناة التحديثات: إطلاق العملة (بعد البول)</option><option value="promo_ar">📣 منشور دعاية بالعربي (لقناتك)</option><option value="promo_en">📣 منشور دعاية بالإنجليزي (لقناتك)</option><option value="verify_ar">🛡️ قناة التحديثات: طلب توثيق العملة (عربي)</option><option value="verify_en">🛡️ قناة التحديثات: طلب توثيق العملة (إنجليزي)</option><option value="verified_ar">✅ قناة التحديثات: العملة اتوثّقت (عربي)</option><option value="verified_en">✅ قناة التحديثات: العملة اتوثّقت (إنجليزي)</option></select></div>
+              <div><label for="adm-post-to">فين</label><select id="adm-post-to" class="input-3d"><option value="news">📢 قناة التحديثات: التعريف</option><option value="payouts">💸 قناة السحوبات</option><option value="chat">💬 جروب الشات: القواعد والأسئلة</option><option value="coin">🪙 قناة التحديثات: إطلاق العملة (بعد البول)</option><option value="promo_ar">📣 منشور دعاية بالعربي (لقناتك)</option><option value="promo_en">📣 منشور دعاية بالإنجليزي (لقناتك)</option><option value="verify_ar">🛡️ قناة التحديثات: طلب توثيق العملة (عربي)</option><option value="verify_en">🛡️ قناة التحديثات: طلب توثيق العملة (إنجليزي)</option><option value="verified_ar">✅ قناة التحديثات: العملة اتوثّقت (عربي)</option><option value="verified_en">✅ قناة التحديثات: العملة اتوثّقت (إنجليزي)</option><option value="upd_chat">⚙️ تحديث المكافآت ← جروب الشات</option><option value="upd_news">⚙️ تحديث المكافآت ← قناة التحديثات</option></select></div>
               <div><label for="adm-post-img">الصورة</label><select id="adm-post-img" class="input-3d"><option value="news">صورة التحديثات</option><option value="payouts">صورة السحوبات</option><option value="chat">صورة الشات</option><option value="promo_ar">صورة الدعاية (عربي)</option><option value="promo_en" selected>صورة الدعاية (إنجليزي)</option><option value="verify_ar">صورة طلب التوثيق (عربي)</option><option value="verify_en">صورة طلب التوثيق (إنجليزي)</option><option value="verified_ar">صورة العملة اتوثّقت (عربي)</option><option value="verified_en">صورة العملة اتوثّقت (إنجليزي)</option><option value="">من غير صورة</option></select></div>
             </div>
             <div id="adm-post-where" class="adm-preview"></div>
@@ -3845,8 +3845,8 @@
     // ("📩 ابعتهولي", then forward it), or the news channel
     // verify_ar / verify_en (05-12-2026): the Tonkeeper verification request is in, and why wallets warn about the coin
     // verified_ar / verified_en (07-12-2026): Tonkeeper accepted the request (ton-assets #6982 merged), with a green seal
-    const POST_TO = { news: 'news', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'news', promo_en: 'news', verify_ar: 'news', verify_en: 'news', verified_ar: 'news', verified_en: 'news' }; // the channel each post goes to
-    const POST_IMG = { news: 'promo_en', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'promo_ar', promo_en: 'promo_en', verify_ar: 'verify_ar', verify_en: 'verify_en', verified_ar: 'verified_ar', verified_en: 'verified_en' }; // the intro post: the app-screens picture (owner, 04-12-2026) // its picture (each fits the 1,024 a picture allows)
+    const POST_TO = { news: 'news', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'news', promo_en: 'news', verify_ar: 'news', verify_en: 'news', verified_ar: 'news', verified_en: 'news', upd_chat: 'chat', upd_news: 'news' }; // the channel each post goes to
+    const POST_IMG = { news: 'promo_en', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'promo_ar', promo_en: 'promo_en', verify_ar: 'verify_ar', verify_en: 'verify_en', verified_ar: 'verified_ar', verified_en: 'verified_en', upd_chat: 'news', upd_news: 'news' }; // the intro post: the app-screens picture (owner, 04-12-2026) // its picture (each fits the 1,024 a picture allows)
     function postTemplate(to) {
       const c = adminCfg || {}, sym = c.coinSym || '$PLSR', at = (to2) => { const w = postWhere(to2); return w.startsWith('@') ? w : ''; };
       const pay = at('payouts'), news = at('news'), chat = at('chat'), bot = chanName(c.botUsername), play = bot ? ['🚀 Play: @' + bot] : [];
@@ -3855,6 +3855,22 @@
       const top = lv[lv.length - 1], act = num(c.activationFee) > 0 ? num(c.activationFee) + ' GRAM' : '';
       const minWd = n(c.minWithdraw) + ' ' + sym, holdP = num(c.holdPercentReq), feeP = num(c.withdrawFeePercent), refP = num(c.refClaimPercent), gl = Math.max(1, num(c.refGoalLevel));
       const wdNeed = [minWd].concat(holdP > 0 ? [holdP + '% of the amount in your connected wallet'] : []).concat(['24 hours since your last request']);
+      // the rewards update (12-12-2026, owner): the halving explained, English only, numbers from the settings
+      if (to === 'upd_chat' || to === 'upd_news') {
+        const dr = String(c.dailyRewards || '').split(/[,،]/).map((x) => Number(String(x).trim())).filter((x) => Number.isFinite(x) && x > 0);
+        const tasks = [].concat(dr.length ? [`• Daily check-in: ${n(dr[0])} to ${n(dr[dr.length - 1])}`] : [])
+          .concat(num(c.adReward) > 0 ? [`• Video ads: ${n(c.adReward)}`] : [])
+          .concat(num(c.nameTaskReward) > 0 ? [`• Bot username in your name: ${n(c.nameTaskReward)} (one time)`] : [])
+          .concat(num(c.storyTaskReward) > 0 ? [`• Story share: ${n(c.storyTaskReward)}`] : [])
+          .concat(num(c.holdPct) > 0 ? [`• Hold task: ${num(c.holdPct)}% a day`] : []);
+        return ['📢 **Important PULSAR update**', '', 'Starting today, new mining rewards are halved.', '', '**Why?**',
+          `${sym} has a fixed supply. The more new coins are mined each day, the more pressure there is on the price. Lower rewards ease that pressure and keep withdrawals running for as long as possible.`,
+          '', '✅ **Your balance is safe:** nothing was taken from anyone.', '', '⚡ **Daily mining:**', `• Level 1: ${n(lv[0][1])} a day`]
+          .concat(lv.length > 1 ? [`• Hold ${sym.replace(/^\$/, '')} in your verified wallet to level up, up to ${n(top[1])} a day`] : [])
+          .concat(tasks.length ? ['', '🌟 **Tasks:**'].concat(tasks) : [])
+          .concat(['', '💸 **Withdrawals:** ' + (feeP > 0 ? `${feeP}% fee. ` : '') + 'Every withdrawal is paid on the TON blockchain, with proof in our Payouts channel.',
+            '', '🚀 Thank you for being part of PULSAR. ' + (bot ? 'Keep mining: @' + bot : 'Keep mining!')]).join('\n');
+      }
       if (to === 'payouts') return ['💸 **PULSAR Payouts**', '', 'Every withdrawal PULSAR pays is posted here, with a button to its transaction on the TON blockchain. Anyone can check it ✅']
         .concat(c.hotWallet ? ['', '💎 Automatic payouts are sent from this wallet:', '`' + c.hotWallet + '`'] : [])
         .concat(['', '**How withdrawals work**', `⚡ From ${minWd}` + (feeP > 0 ? `, with a ${feeP}% fee` : '')])
@@ -3971,7 +3987,7 @@
       postInfo();
     }
     document.getElementById('adm-post-to').addEventListener('change', (e) => {
-      document.getElementById('adm-post-img').value = POST_IMG[e.target.value] ?? ''; postFill(false);
+      document.getElementById('adm-post-img').value = POST_IMG[e.target.value] ?? ''; postFill(/^upd_/.test(e.target.value)); // the update always comes up whole
       if (e.target.value === 'coin') loadCoin(); else { coinAsk++; document.getElementById('adm-post-coin').hidden = true; }
     });
     document.getElementById('adm-post-img').addEventListener('change', postInfo);
