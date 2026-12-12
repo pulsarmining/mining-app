@@ -546,6 +546,11 @@
     .task-row.done .t-open,.task-row.done .t-check{display:none}
     .task-row.done .t-done{display:inline-flex}
     .task-row.done .ico{filter:saturate(.5) brightness(.8)}
+    /* the name task pays once: Claim, then Done */
+    #name-row .t-done{display:none}
+    #name-row.done .t-done{display:inline-flex}
+    #name-row.done #btn-name-task,#name-row.done #btn-name-copy,#name-row.done #name-hint{display:none}
+    #name-row.done .ico{filter:saturate(.5) brightness(.8)}
     /* daily orbit */
     .daily-orbit{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:2px 0 16px}
     .daily-orbit::before,.daily-orbit::after{content:"";position:absolute;top:16px;height:2px;border-radius:2px;inset-inline-start:calc(100% / 14)}
@@ -951,11 +956,12 @@
           <span class="ico ico-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M15.4 8.6v4.6a2.6 2.6 0 0 0 5.2 0V12a8.6 8.6 0 1 0-3.4 6.85"/></svg></span>
           <div class="row-body">
             <div class="row-title" data-i18n="name_task_title">Add our bot to your name</div>
-            <div class="row-meta"><span class="chip">+<span id="name-rew">50</span></span><span id="name-sub"></span></div>
+            <div class="row-meta"><span class="chip">+<span id="name-rew">50</span></span></div>
             <button type="button" class="handle-chip" id="btn-name-copy"><bdi dir="ltr" id="name-handle">@PulsarMinerBot</bdi><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg></button>
             <div class="row-hint" id="name-hint" hidden></div>
           </div>
           <button type="button" class="pill primary" id="btn-name-task">Claim</button>
+          <span class="pill done t-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="done_lbl">Done</span></span>
         </div>
         <div class="row" id="story-row" hidden>
           <span class="ico ico-cyan" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8.6A2.4 2.4 0 0 1 6.4 6.2h1.8l1.5-2.2h4.6l1.5 2.2h1.8A2.4 2.4 0 0 1 20 8.6v8a2.4 2.4 0 0 1-2.4 2.4H6.4A2.4 2.4 0 0 1 4 16.6z"/><circle cx="12" cy="12.4" r="3.4"/></svg></span>
@@ -1294,15 +1300,12 @@
             <label for="adm-ch3">القناة 3</label><input type="text" id="adm-ch3" class="input-3d" style="direction:ltr;" placeholder="https://t.me/name">
             <p class="adm-hint">اكتب <bdi dir="ltr">@name</bdi> أو لينك القناة، وامسحها عشان تشيل المهمة. البوت لازم يكون مشرف (Admin) في القناة عشان يتأكد إن اللاعب اشترك. اسم المهمة عند اللاعب بيمشي مع اللينك: لينك قناة إثباتات السحب اسمها «Payout proofs»، ولينك جروب الشات «Community chat»، وغير كده «Official channel».</p>
             <div id="adm-ch-status" dir="rtl" style="font-size:11.5px;line-height:1.7;margin:-4px 0 10px;text-align:right;"></div>
-            <div class="grid-2">
-              <div><label for="adm-name-rew">🏷️ مكافأة يوزر البوت جنب الاسم</label><input type="number" min="0" id="adm-name-rew" class="input-3d"></div>
-              <div><label for="adm-name-h">كل كام ساعة</label><input type="number" min="1" max="720" step="1" id="adm-name-h" class="input-3d"></div>
-            </div>
+            <label for="adm-name-rew">🏷️ مكافأة يوزر البوت جنب الاسم (مرة واحدة لكل لاعب)</label><input type="number" min="0" id="adm-name-rew" class="input-3d">
             <div class="grid-2">
               <div><label for="adm-story-rew">📸 مكافأة مشاركة الستوري</label><input type="number" min="0" id="adm-story-rew" class="input-3d"></div>
               <div><label for="adm-story-h">كل كام ساعة</label><input type="number" min="1" max="720" step="1" id="adm-story-h" class="input-3d"></div>
             </div>
-            <p class="adm-hint">مهمة الاسم: اللاعب بيحط يوزر البوت في اسمه على تليجرام، والسيرفر بيشوف اسمه وقت ما يدوس «استلم»، وبياخدها تاني بعد الساعات دي لو اليوزر لسه في اسمه. مهمة الستوري: تليجرام مش بيقول لأي بوت إن الستوري اتنشرت فعلًا، فالمكافأة بالثقة، وعشان كده خليها صغيرة. الصفر بيقفل المهمة ويخفيها.</p>
+            <p class="adm-hint">مهمة الاسم: اللاعب بيحط يوزر البوت في اسمه على تليجرام، والسيرفر بيشوف اسمه وقت ما يدوس «استلم»، وبياخدها مرة واحدة بس. مهمة الستوري: تليجرام مش بيقول لأي بوت إن الستوري اتنشرت فعلًا، فالمكافأة بالثقة، وعشان كده خليها صغيرة. الصفر بيقفل المهمة ويخفيها.</p>
           </section>
 
           <section class="adm-sec">
@@ -2004,8 +2007,8 @@
       finally { isHolding = false; renderHold(); }
     }
 
-    // two more tasks (04-12-2026): the bot's @username in your Telegram name (every nameTaskHours, checked by the server
-    // when you claim) and sharing PULSAR on your story (every storyTaskHours; Telegram doesn't tell whether it was posted)
+    // two more tasks (04-12-2026): the bot's @username in your Telegram name (once per player since 12-12-2026, checked
+    // by the server when you claim) and sharing PULSAR on your story (every storyTaskHours; Telegram doesn't tell whether it was posted)
     const STORY_TTL = 2 * 3600000;
     const hoursOf = (v, d) => { const h = Number(v); return Number.isFinite(h) && h >= 1 ? Math.min(720, h) : d; };
     const leftHM = (ms) => { const m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return iso(h ? `${h}h ${m % 60}m` : `${m}m`); };
@@ -2017,15 +2020,14 @@
     }
     function renderSocial() {
       const now = Date.now() + srvOff, f = rewardF();
-      const nr = Number(config.nameTaskReward) || 0, nh = hoursOf(config.nameTaskHours, 24), handle = myHandle();
+      const nr = Number(config.nameTaskReward) || 0, handle = myHandle();
       const nRow = document.getElementById('name-row');
       nRow.hidden = !(nr > 0 && handle);
       if (!nRow.hidden) {
         document.getElementById('name-rew').textContent = fmtR(nr * f);
-        document.getElementById('name-sub').textContent = trx('every_h').replace('{h}', iso(nh));
         document.getElementById('name-handle').textContent = handle;
-        const left = nameTaskAt + nh * 3600000 - now, btn = document.getElementById('btn-name-task');
-        if (left > 0) setTaskBtn(btn, 'wait', leftHM(left)); else setTaskBtn(btn, 'claim', trx('hold_claim_btn'));
+        nRow.classList.toggle('done', nameTaskAt > 0); // paid once: Done
+        setTaskBtn(document.getElementById('btn-name-task'), nameTaskAt > 0 ? 'wait' : 'claim', trx('hold_claim_btn'));
       }
       const sr = Number(config.storyTaskReward) || 0, sh = hoursOf(config.storyTaskHours, 48);
       const sRow = document.getElementById('story-row');
@@ -2054,7 +2056,10 @@
           showToast('🎉 ' + trx('name_got').replace('{n}', iso('+' + fmtR(r.reward))).replace('{coin}', coin), '#10b981');
           await refreshState();
         }
-      } catch (err) { SoundFX.error(); showToast('❌ ' + err.message, '#ef4444'); }
+      } catch (err) {
+        SoundFX.error(); showToast('❌ ' + err.message, '#ef4444');
+        if (/Already claimed/.test(err.message)) await refreshState().catch(() => {}); // shows Done
+      }
       finally { isSocialBusy = false; renderSocial(); }
     }
     // the story editor opened (from this row or the invite card): the server notes the time, and Claim comes up
@@ -3552,7 +3557,7 @@
       }));
     }
 
-    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-name-rew':'nameTaskReward','adm-name-h':'nameTaskHours','adm-story-rew':'storyTaskReward','adm-story-h':'storyTaskHours','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-ads-inter':'adsInterBlockId','adm-ads-task':'adsTaskBlockId','adm-adtask-rew':'adTaskReward','adm-adtask-max':'maxAdTasksPerDay','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-ch3':'channel3','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-chat-url':'chatUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-bounty-hold':'bountyHoldHours','adm-bounty-gap':'bountyGapHours','adm-bounty-subs':'bountyMinSubs','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-contest-prizes':'contestPrizes','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay' };
+    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-name-rew':'nameTaskReward','adm-story-rew':'storyTaskReward','adm-story-h':'storyTaskHours','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-ads-inter':'adsInterBlockId','adm-ads-task':'adsTaskBlockId','adm-adtask-rew':'adTaskReward','adm-adtask-max':'maxAdTasksPerDay','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-ch3':'channel3','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-chat-url':'chatUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-bounty-hold':'bountyHoldHours','adm-bounty-gap':'bountyGapHours','adm-bounty-subs':'bountyMinSubs','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-contest-prizes':'contestPrizes','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay' };
     // "3=1000, 5=2000" -> [{ n, r }]; [] = off; null = can't be read (the server checks the same way)
     function parseGoalsText(v) {
       const s = String(v ?? '').replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0).trim();
