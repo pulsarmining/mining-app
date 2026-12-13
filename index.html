@@ -1540,17 +1540,17 @@
           <details class="adm-po" id="adm-ads" dir="rtl" open>
             <summary>📢 طلبات ترويج القنوات</summary>
             <div class="adm-ad-add" style="display:grid;gap:8px;margin:8px 0 12px;padding:10px;border:1px dashed rgba(167,139,250,.35);border-radius:12px;">
-              <div class="adm-po-note" style="margin:0;">➕ <b>أضف مهمة بنفسك</b>: لمعلن دفعلك برّه البوت. بتظهر للاعيبة في صفحة المهام على طول، وبتخلص لوحدها بعد المدة أو لما العدد يكمل.</div>
+              <div class="adm-po-note" style="margin:0;">➕ <b>أضف مهمة بنفسك</b>: لمعلن دفعلك برّه البوت. بتظهر للاعيبة في صفحة المهام على طول، وبتخلص لوحدها بعد المدة أو لما العدد يكمل. المدة صفر = من غير مدة، ومكافأة اللاعب صفر = اللي في الإعدادات، والمبلغ للسجل بس.</div>
               <select id="adm-pt-kind" class="input-3d" aria-label="نوع المهمة"><option value="bot">🤖 بوت (اللاعب بيفتحه)</option><option value="channel">📢 قناة (اللاعب بينضم، والبوت لازم يكون مشرف فيها)</option><option value="link">🔗 رابط (موقع أو لعبة)</option></select>
               <input type="text" id="adm-pt-chan" class="input-3d" autocomplete="off" dir="ltr" placeholder="@namebot" aria-label="اللينك أو اليوزر">
               <input type="text" id="adm-pt-title" class="input-3d" maxlength="40" autocomplete="off" placeholder="العنوان اللي اللاعيبة هتشوفه، زي «العب Space Farm»" aria-label="العنوان">
               <div class="grid-2">
-                <div><label for="adm-pt-days">المدة بالأيام (0 = من غير مدة)</label><input type="number" id="adm-pt-days" class="input-3d" min="0" max="90" step="0.5" value="2"></div>
-                <div><label for="adm-pt-count">أقصى عدد (0 = من غير حد)</label><input type="number" id="adm-pt-count" class="input-3d" min="0" step="1" value="0"></div>
+                <div><label for="adm-pt-days">المدة بالأيام</label><input type="number" id="adm-pt-days" class="input-3d" min="0" max="90" step="0.5" value="2"></div>
+                <div><label for="adm-pt-count">أقصى عدد (0 = مفيش)</label><input type="number" id="adm-pt-count" class="input-3d" min="0" step="1" value="0"></div>
               </div>
               <div class="grid-2">
-                <div><label for="adm-pt-rew">مكافأة اللاعب (0 = اللي في الإعدادات)</label><input type="number" id="adm-pt-rew" class="input-3d" min="0" value="0"></div>
-                <div><label for="adm-pt-usd">المعلن دفع كام دولار (للسجل بس)</label><input type="number" id="adm-pt-usd" class="input-3d" min="0" step="0.5"></div>
+                <div><label for="adm-pt-rew">مكافأة اللاعب</label><input type="number" id="adm-pt-rew" class="input-3d" min="0" value="0"></div>
+                <div><label for="adm-pt-usd">المعلن دفع ($)</label><input type="number" id="adm-pt-usd" class="input-3d" min="0" step="0.5"></div>
               </div>
               <button type="button" class="btn-3d-dark" id="btn-adm-pt-add">➕ أضف المهمة دلوقتي</button>
             </div>
