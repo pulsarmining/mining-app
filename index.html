@@ -496,6 +496,7 @@
     .list-card{padding:2px 14px!important}
     .row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px 0;width:100%;text-align:start}
     .row+.row{border-top:1px solid rgba(124,58,237,.16)}
+    .row+#adv-rows>.row:first-child{border-top:1px solid rgba(124,58,237,.16)} /* the advertisers' channels sit in their own box */
     .row[hidden]{display:none} /* display:grid above would show a hidden row (the hold row at 0%, the name and story tasks off) */
     .row-btn{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
     .row-btn:active{opacity:.8}
