@@ -3516,9 +3516,11 @@
         const stAr = { review: '⏳ مستني مراجعتك', approved: '💳 اتوافق عليه ومستني الدفع', live: '🟢 شغالة', done: '✅ خلصت', rejected: '❌ اترفضت', stopped: '⏹ اتوقفت' };
         box.innerHTML = ads.map((a) => {
           const id = esc(a.id), pct = a.target ? Math.min(100, Math.round(a.joined / a.target * 100)) : 0;
-          const btns = a.status === 'review' ? `<button class="btn-3d-dark adm-ad-act" data-op="ok" data-id="${id}">✅ وافق</button><button class="btn-3d-danger adm-ad-act" data-op="no" data-id="${id}">❌ ارفض</button>`
+          const rw = Number(a.reward) || Number(r.reward) || 0;
+          const edit = ['review', 'approved', 'live'].includes(a.status) ? `<button class="btn-3d-dark adm-ad-act" data-op="reward" data-id="${id}" data-rw="${esc(rw)}" style="grid-column:1/-1;">✏️ مكافأة اللاعب: ${cnt(rw)}</button>` : '';
+          const btns = edit + (a.status === 'review' ? `<button class="btn-3d-dark adm-ad-act" data-op="ok" data-id="${id}">✅ وافق</button><button class="btn-3d-danger adm-ad-act" data-op="no" data-id="${id}">❌ ارفض</button>`
             : a.status === 'approved' ? `<button class="btn-3d-danger adm-ad-act" data-op="no" data-id="${id}" style="grid-column:1/-1;">❌ ارفض</button>`
-            : a.status === 'live' ? `<button class="btn-3d-danger adm-ad-act" data-op="stop" data-id="${id}" style="grid-column:1/-1;">⏹ وقّف الحملة</button>` : '';
+            : a.status === 'live' ? `<button class="btn-3d-danger adm-ad-act" data-op="stop" data-id="${id}" style="grid-column:1/-1;">⏹ وقّف الحملة</button>` : '');
           const kindAr = { channel: '📢 قناة', bot: '🤖 بوت', link: '🔗 رابط' }[a.kind || 'channel'] || '📢 قناة', href = /^https:\/\//.test(String(a.url || '')) ? a.url : 'https://t.me/' + a.chan;
           const label = a.kind === 'link' ? esc(a.title || a.chan) : '@' + esc(a.chan);
           return `<div class="adm-po-row" style="display:block;"><div class="adm-top-who"><b>${kindAr}: <a href="${esc(href)}" target="_blank" rel="noopener" dir="auto">${label}</a> <bdi>${a.kind === 'link' ? esc(a.chan) : esc(a.title || '')}</bdi></b>`
@@ -3553,12 +3555,18 @@
       const b = e.target.closest('.adm-ad-act');
       if (!b) return;
       const op = b.dataset.op, id = b.dataset.id;
-      let reason = '';
+      let reason = '', reward = 0;
+      if (op === 'reward') {
+        const v = prompt('مكافأة اللاعب الجديدة للمهمة دي (بتتطبّق على طول، والصفر = اللي في الإعدادات):', b.dataset.rw || '');
+        if (v === null || String(v).trim() === '') return;
+        reward = Number(String(v).trim().replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+        if (!(reward >= 0)) return showToast('❌ اكتب رقم', '#ef4444');
+      }
       if (op === 'ok' && !confirm('توافق على القناة دي؟ المعلن هيوصله إنه يدفع، وبعد الدفع القناة هتظهر للاعيبة في صفحة المهام.')) return;
       if (op === 'no') { reason = (prompt('سبب الرفض (هيوصل للمعلن):') || '').trim(); if (!reason) return; }
       if (op === 'stop') { if (!confirm('توقف الحملة دي؟ هتختفي من صفحة المهام. لو عايز ترجّع فلوس للمعلن، ابعتها بإيدك.')) return; reason = (prompt('السبب (اختياري، هيوصل للمعلن):') || '').trim(); }
       b.disabled = true;
-      try { await api('adminAds', { op, id, reason }); showToast('✅ تم', '#10b981'); await loadAdminAds(); }
+      try { await api('adminAds', op === 'reward' ? { op, id, reward } : { op, id, reason }); showToast('✅ تم', '#10b981'); await loadAdminAds(); }
       catch (err) { showToast('❌ ' + err.message, '#ef4444'); b.disabled = false; }
     });
     async function loadAdminBounties() {
