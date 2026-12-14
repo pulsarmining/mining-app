@@ -1415,7 +1415,7 @@
             <input type="number" min="1" max="200" step="1" id="adm-ref-goal-lvl" class="input-3d">
             <label for="adm-contest-prizes">🏆 جوايز مسابقة الدعوات الأسبوعية: الأول، التاني، التالت… (فاضية = مقفولة)</label>
             <input type="text" id="adm-contest-prizes" class="input-3d" style="direction:ltr;" placeholder="10000, 5000, 2500" autocomplete="off">
-            <p class="adm-hint">كل صاحب بيوصل «مستوى الصاحب النشط» في الأسبوع بيدّي اللي دعاه نقطة، والنقط بتتحسب بس والمسابقة شغالة. الأسبوع من الاتنين لحد الحد بتوقيت القاهرة. اللاعيبة بيشوفوا الترتيب في صفحة الأصدقاء. لما الأسبوع يخلص، الفايزين بيظهروا تحت، وانت بتدفعلهم: الجايزة بتتضاف لرصيدهم، وبتوصلهم رسالة. كل أسبوع بيتدفع بالجوايز اللي كانت عليه، حتى لو غيّرتها أو قفلت المسابقة بعدها.</p>
+            <p class="adm-hint">كل صاحب بيوصل «مستوى الصاحب النشط» في الأسبوع بيدّي اللي دعاه نقطة، والنقط بتتحسب بس والمسابقة شغالة. الأسبوع من الاتنين 00:00 لحد آخر الحد 23:59 بالتوقيت العالمي (UTC)، يعني بيبدأ الاتنين الساعة 2 الصبح بتوقيت مصر (3 في الصيف). اللاعيبة بيشوفوا الترتيب في صفحة الأصدقاء. لما الأسبوع يخلص، الفايزين بيظهروا تحت، وانت بتدفعلهم: الجايزة بتتضاف لرصيدهم، وبتوصلهم رسالة. كل أسبوع بيتدفع بالجوايز اللي كانت عليه، حتى لو غيّرتها أو قفلت المسابقة بعدها.</p>
             <details class="adm-po" id="adm-ct" dir="rtl">
               <summary>🏆 نتيجة المسابقة والفايزين</summary>
               <div id="adm-ct-body"></div>
@@ -4183,7 +4183,7 @@
           .concat(pz.map((p, i) => `${medal(i)} **${ord(i)} place:** ${n(p)} ${sym}`))
           .concat(['', `⚡ **How to score:** 1 point for every friend from your link who ${how}.`,
             '', '🛰️ **Where:** open PULSAR → Friends, copy your link and share it. The live leaderboard is right there.',
-            '', "🌟 **When:** Monday to Sunday, Cairo time. A new contest starts every Monday, and prizes go to the winners' PULSAR balance.",
+            '', "🌟 **When:** Monday 00:00 to Sunday 23:59 (UTC). A new contest starts every Monday, and prizes go to the winners' PULSAR balance.",
             '', '✅ **Fair play:** one account per person. Winners are checked before prizes are paid.',
             '', '🚀 ' + (bot ? `Start inviting: @${bot}` : 'Start inviting now!')]).join('\n');
       }
