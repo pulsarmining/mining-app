@@ -495,7 +495,7 @@
     /* rows */
     .list-card{padding:2px 14px!important}
     .row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px 0;width:100%;text-align:start}
-    .row+.row{border-top:1px solid rgba(124,58,237,.16)}
+    .row:not([hidden])~.row{border-top:1px solid rgba(124,58,237,.16)} /* the line between rows, never above the first one shown */
     /* advertisers' tasks under their own heading, each marked as an ad (owner, 13-12-2026: players should know) */
     .adv-head{display:flex;align-items:center;gap:6px;padding:14px 2px 2px;border-top:1px solid rgba(124,58,237,.16);font:600 12px/1.2 var(--display);color:#A5B4FC}
     .adv-head svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -953,6 +953,14 @@
 
       <h3 class="sec-title" data-i18n="earn_more">More ways to earn</h3>
       <div class="card-3d list-card">
+        <div class="row adtask-row" id="adtask-row" hidden>
+          <span class="ico ico-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9.5V5h4.5a2 2 0 1 1 4 0H18v4.5a2 2 0 1 0 0 4V18h-4.5a2 2 0 1 0-4 0H5v-4.5a2 2 0 1 1 0-4z"/></svg></span>
+          <div class="row-body">
+            <div class="row-title" data-i18n="adtask_title">Partner tasks</div>
+            <div class="row-meta"><span class="chip">+<span id="adtask-rew">5</span></span><span id="adtask-left"></span></div>
+            <div id="adtask-slot"></div>
+          </div>
+        </div>
         <div class="row" id="hold-row" hidden>
           <span class="ico ico-gold" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8V6"/><path d="M5 12v6c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8v-6"/></svg></span>
           <div class="row-body">
@@ -970,14 +978,6 @@
             <div class="row-bar"><i id="ads-prog-bar"></i></div>
           </div>
           <button type="button" class="pill primary" id="btn-watch-ad" data-i18n="watch_ad_btn">Watch</button>
-        </div>
-        <div class="row adtask-row" id="adtask-row" hidden>
-          <span class="ico ico-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9.5V5h4.5a2 2 0 1 1 4 0H18v4.5a2 2 0 1 0 0 4V18h-4.5a2 2 0 1 0-4 0H5v-4.5a2 2 0 1 1 0-4z"/></svg></span>
-          <div class="row-body">
-            <div class="row-title" data-i18n="adtask_title">Partner tasks</div>
-            <div class="row-meta"><span class="chip">+<span id="adtask-rew">5</span></span><span id="adtask-left"></span></div>
-            <div id="adtask-slot"></div>
-          </div>
         </div>
         <div class="row" id="name-row" hidden>
           <span class="ico ico-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M15.4 8.6v4.6a2.6 2.6 0 0 0 5.2 0V12a8.6 8.6 0 1 0-3.4 6.85"/></svg></span>
@@ -2335,14 +2335,18 @@
       finally { isSocialBusy = false; renderSocial(); }
     }
 
+    let dailyBusy = false;
     async function claimDailyLogin(e) {
-      if (!isHumanClick(e)) return;
+      if (dailyBusy || !isHumanClick(e)) return;
+      dailyBusy = true;
       try {
+        await collectAd(); // the full-screen ad first, then the reward (owner, 18-12-2026), like Collect
         const r = await api("daily");
         SoundFX.buySuccess();
         showToast(`🎁 +${r.reward} ${config.coinSym} Daily Reward!`, "#10b981");
         await refreshState();
       } catch (err) { showToast("❌ " + err.message, "#ef4444"); }
+      finally { dailyBusy = false; }
     }
 
     function checkTimeIntegrity(clientTime) {
@@ -2611,7 +2615,8 @@
     }
 
     // a full-screen ad when the player taps Collect, and the coins once it's closed (owner, 08-12-2026; on 07-12 it came
-    // after): Adsgram's Interstitial block (int-…). Closing it early still collects. No ad when no block is set, Adsgram
+    // after); the same before the daily reward (owner, 18-12-2026). Adsgram's Interstitial block (int-…). Closing it early
+    // still collects. No ad when no block is set, Adsgram
     // has none, its library doesn't load in 5 s, or a full-screen ad showed in the last 3 minutes (Adsgram flags ads
     // back to back, and a second tap after an error doesn't get one); after 60 s the coins come anyway.
     let lastFullAd = 0;
