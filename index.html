@@ -998,7 +998,7 @@
           <span class="ico ico-cyan" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 4L3 11.2l6.3 2.2L11.6 20l3.2-4.3 4.6 3.3z"/><path d="M9.3 13.4L21 4"/></svg></span>
           <div class="row-body">
             <div class="row-title" data-i18n="ch_news">Official channel</div>
-            <div class="row-meta"><span class="chip">+<span class="ui-task-rew">50</span></span></div>
+            <div class="row-meta"><span class="chip">+<span class="ui-task-rew">50</span></span><span class="ui-task-every"></span></div>
           </div>
           <div class="task-act">
             <button type="button" class="pill ghost t-open" id="btn-open-ch1" data-i18n="open_ch">Join</button>
@@ -1010,7 +1010,7 @@
           <span class="ico ico-cyan" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 4L3 11.2l6.3 2.2L11.6 20l3.2-4.3 4.6 3.3z"/><path d="M9.3 13.4L21 4"/></svg></span>
           <div class="row-body">
             <div class="row-title" data-i18n="ch_chat">Community chat</div>
-            <div class="row-meta"><span class="chip">+<span class="ui-task-rew">50</span></span></div>
+            <div class="row-meta"><span class="chip">+<span class="ui-task-rew">50</span></span><span class="ui-task-every"></span></div>
           </div>
           <div class="task-act">
             <button type="button" class="pill ghost t-open" id="btn-open-ch2" data-i18n="open_grp">Join</button>
@@ -1022,7 +1022,7 @@
           <span class="ico ico-cyan" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 4L3 11.2l6.3 2.2L11.6 20l3.2-4.3 4.6 3.3z"/><path d="M9.3 13.4L21 4"/></svg></span>
           <div class="row-body">
             <div class="row-title" data-i18n="ch_pay">Payout proofs</div>
-            <div class="row-meta"><span class="chip">+<span class="ui-task-rew">50</span></span></div>
+            <div class="row-meta"><span class="chip">+<span class="ui-task-rew">50</span></span><span class="ui-task-every"></span></div>
           </div>
           <div class="task-act">
             <button type="button" class="pill ghost t-open" id="btn-open-ch3" data-i18n="open_ch">Join</button>
@@ -1340,6 +1340,9 @@
             <h4>📢 مهام القنوات</h4>
             <label for="adm-task-rew">مكافأة الاشتراك في كل قناة</label>
             <input type="number" min="0" id="adm-task-rew" class="input-3d">
+            <label for="adm-task-hours">🔁 مهام القنوات بتتجدد كل كام ساعة</label>
+            <input type="number" min="0" max="720" step="1" id="adm-task-hours" class="input-3d" placeholder="24">
+            <p class="adm-hint">اللاعب ياخد مكافأة كل قناة تاني بعد المدة دي، طول ما هو لسه مشترك فيها. 0 = مرة واحدة بس.</p>
             <div class="grid-2">
               <div><label for="adm-ch1">القناة 1</label><input type="text" id="adm-ch1" class="input-3d" style="direction:ltr;" placeholder="https://t.me/name"></div>
               <div><label for="adm-ch2">القناة 2</label><input type="text" id="adm-ch2" class="input-3d" style="direction:ltr;" placeholder="https://t.me/name"></div>
@@ -1815,7 +1818,7 @@
     const defaultConfig = {
       brandTitle: "PULSAR", coinSym: "$PLSR",
       lvl1PerDay: 500,
-      adReward: 30, maxAdsPerDay: 10, taskReward: 250, adTaskReward: 5, maxAdTasksPerDay: 5,
+      adReward: 30, maxAdsPerDay: 10, taskReward: 250, taskHours: 24, adTaskReward: 5, maxAdTasksPerDay: 5,
       refClaimPercent: 10, refMinHold: 200, refActBonus: 1000,
       minWithdraw: 5000, holdPercentReq: 25, withdrawFeePercent: 5,
       payoutWallet: "", adsgramBlockId: "", adsInterBlockId: "", adsTaskBlockId: "", botToken: "", payoutChannel: "",
@@ -1842,7 +1845,7 @@
     let pendingRefComm = 0;
     let adsWatched = 0, adTasksDone = 0;
     let lastAdUtcDay = 0;
-    let task1Done = false, task2Done = false, task3Done = false;
+    let task1Done = false, task2Done = false, task3Done = false, taskAt = { 1: 0, 2: 0, 3: 0 }; // taskAt: last claims (server times)
     let nameTaskAt = 0, storyTaskAt = 0, storyTaskStart = 0, isSocialBusy = false; // the name and story tasks (server times)
     let holdRound = { at: 0, base: 0, wallet: '' }, isHolding = false; // hold task: the running 24h round (start time, coins at the start, wallet)
     let chV = {1:false, 2:false, 3:false}; // channel opened this session -> "Check" button
@@ -2086,6 +2089,26 @@
     const hoursOf = (v, d) => { const h = Number(v); return Number.isFinite(h) && h >= 1 ? Math.min(720, h) : d; };
     const leftHM = (ms) => { const m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return iso(h ? `${h}h ${m % 60}m` : `${m}m`); };
     const myHandle = () => (config.botUsername ? '@' + config.botUsername : '');
+    // channel tasks come back every taskHours (owner, 18-12-2026: «تجدد كل 24 ساعه»; 0 = once, as before): a claimed one
+    // shows the time to its next claim, then Join and Check again (the server checks the player is still in the channel)
+    const chEvery = () => { const h = Number(config.taskHours); return Number.isFinite(h) && h > 0 ? Math.min(720, h) : 0; };
+    const chLeft = (n) => (chEvery() ? taskAt[n] + chEvery() * 3600000 - (Date.now() + srvOff) : 0);
+    const chDone = (n) => (chEvery() ? chLeft(n) > 0 : [0, task1Done, task2Done, task3Done][n]);
+    function renderChTasks() {
+      const kinds = Array.isArray(config.taskKinds) ? config.taskKinds : [], h = chEvery();
+      [1, 2, 3].forEach((n) => {
+        const row = document.getElementById('task-row-' + n);
+        row.hidden = !String(config['channel' + n] || '').trim(); // no channel, no task
+        const title = row.querySelector('.row-title'), key = 'ch_' + (kinds[n - 1] || ['news', 'chat', 'pay'][n - 1]);
+        if (title.getAttribute('data-i18n') !== key) { title.setAttribute('data-i18n', key); title.textContent = trx(key); }
+        const done = !!chDone(n);
+        row.classList.toggle('done', done);
+        row.classList.toggle('opened', !done && !!chV[n]);
+        row.querySelector('.ui-task-every').textContent = h ? trx('every_h').replace('{h}', iso(h)) : '';
+        const lbl = row.querySelector('.t-done span');
+        lbl.textContent = done && h ? leftHM(chLeft(n)) : trx('done_lbl');
+      });
+    }
     function setTaskBtn(btn, mode, text) {
       btn.dataset.mode = mode; btn.textContent = text;
       btn.disabled = mode === 'wait' || isSocialBusy;
@@ -2390,7 +2413,7 @@
       refGoalN = Number(d.refGoalN ?? d.refPaidN) || 0;
       refGoalsDone = d.refGoalsDone && typeof d.refGoalsDone === 'object' ? d.refGoalsDone : {};
       holdRound = { at: Number(d.holdTaskAt) || 0, base: Number(d.holdTaskBase) || 0, wallet: d.holdTaskWallet || '' };
-      task1Done = !!d.task1Done;
+      task1Done = !!d.task1Done; taskAt = { 1: Number(d.task1At) || 0, 2: Number(d.task2At) || 0, 3: Number(d.task3At) || 0 };
       nameTaskAt = Number(d.nameTaskAt) || 0; storyTaskAt = Number(d.storyTaskAt) || 0; storyTaskStart = Number(d.storyTaskStart) || 0;
       advLive = Array.isArray(j.ads) ? j.ads : []; advDone = d.adDone || {}; advOpen = d.adOpen || {};
       task2Done = !!d.task2Done;
@@ -2796,15 +2819,7 @@
 
       document.getElementById('ads-watched-txt').innerText = `${adsWatched}/${config.maxAdsPerDay}`;
       document.getElementById('ads-prog-bar').style.width = Math.min(100, (adsWatched / Math.max(1, config.maxAdsPerDay)) * 100) + "%";
-      const kinds = Array.isArray(config.taskKinds) ? config.taskKinds : [];
-      [[1, task1Done], [2, task2Done], [3, task3Done]].forEach(([n, done]) => {
-        const row = document.getElementById('task-row-' + n);
-        row.hidden = !String(config['channel' + n] || '').trim(); // no channel, no task
-        const title = row.querySelector('.row-title'), key = 'ch_' + (kinds[n - 1] || ['news', 'chat', 'pay'][n - 1]);
-        if (title.getAttribute('data-i18n') !== key) { title.setAttribute('data-i18n', key); title.textContent = trx(key); }
-        row.classList.toggle('done', !!done);
-        row.classList.toggle('opened', !done && !!chV[n]);
-      });
+      renderChTasks();
 
       document.getElementById('boost-lvl-header').innerText = "Level " + cur.level;
       document.getElementById('boost-lvl-num').innerText = cur.level;
@@ -3141,7 +3156,7 @@
         statusDot.style.color = "#34D399";
       }
       if (rewardF() <= 0) { statusDot.innerText = dict.st_ended || I18N.en.st_ended; statusDot.style.color = "#F87171"; }
-      if (document.getElementById('page-tasks').classList.contains('active')) { renderHold(); renderSocial(); renderAdv(); renderPromo(); }
+      if (document.getElementById('page-tasks').classList.contains('active')) { renderHold(); renderSocial(); renderChTasks(); renderAdv(); renderPromo(); }
     }
 
     async function collectMining(e) {
@@ -3873,7 +3888,7 @@
       }));
     }
 
-    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-name-rew':'nameTaskReward','adm-story-rew':'storyTaskReward','adm-story-h':'storyTaskHours','adm-adv-usd':'advUsd','adm-adv-rew':'advReward','adm-adv-min':'advMin','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-ads-inter':'adsInterBlockId','adm-ads-task':'adsTaskBlockId','adm-adtask-rew':'adTaskReward','adm-adtask-max':'maxAdTasksPerDay','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-ch3':'channel3','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-chat-url':'chatUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-bounty-hold':'bountyHoldHours','adm-bounty-gap':'bountyGapHours','adm-bounty-subs':'bountyMinSubs','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-contest-prizes':'contestPrizes','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay' };
+    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-task-hours':'taskHours','adm-name-rew':'nameTaskReward','adm-story-rew':'storyTaskReward','adm-story-h':'storyTaskHours','adm-adv-usd':'advUsd','adm-adv-rew':'advReward','adm-adv-min':'advMin','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-ads-inter':'adsInterBlockId','adm-ads-task':'adsTaskBlockId','adm-adtask-rew':'adTaskReward','adm-adtask-max':'maxAdTasksPerDay','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-ch3':'channel3','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-chat-url':'chatUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-bounty-hold':'bountyHoldHours','adm-bounty-gap':'bountyGapHours','adm-bounty-subs':'bountyMinSubs','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-contest-prizes':'contestPrizes','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay' };
     // "3=1000, 5=2000" -> [{ n, r }]; [] = off; null = can't be read (the server checks the same way)
     function parseGoalsText(v) {
       const s = String(v ?? '').replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0).trim();
@@ -4061,9 +4076,9 @@
     document.getElementById('btn-open-ch3').addEventListener('click', () => { chV[3] = true; document.getElementById('task-row-3').classList.add('opened'); openChannel(config.channel3); });
     [1, 2, 3].forEach(n => document.getElementById(`ch-task-${n}-btn`).addEventListener('click', async e => {
       if (!isHumanClick(e)) return;
-      if ((n === 1 && task1Done) || (n === 2 && task2Done) || (n === 3 && task3Done)) return showToast("Already claimed!", "#f59e0b");
+      if (chDone(n)) return showToast(chEvery() ? '⏳ ' + leftHM(chLeft(n)) : "Already claimed!", "#f59e0b");
       if (!chV[n]) return showToast("❌ Open channel first!", "#ef4444");
-      try { const r = await api("task", { n }); SoundFX.buySuccess(); showToast(`🎉 +${r.reward} ${config.coinSym}!`); await refreshState(); }
+      try { const r = await api("task", { n }); chV[n] = false; SoundFX.buySuccess(); showToast(`🎉 +${r.reward} ${config.coinSym}!`); await refreshState(); }
       catch (err) { showToast("❌ " + err.message, "#ef4444"); }
     }));
 
