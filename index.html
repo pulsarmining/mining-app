@@ -4303,11 +4303,14 @@
       const col = r.level === 'high' ? '#ef4444' : r.level === 'medium' ? '#f59e0b' : '#22c55e';
       // 05-12-2026: strong evidence (🔴) apart from weak signs (🟡), so the type of phone alone isn't read as proof
       const lab = r.level === 'high' ? '🚨 تعدد حسابات: فيه دليل قوي' : r.level === 'medium' ? '⚠️ مشتبه: مؤشرات ضعيفة بس' : '✅ مفيش مؤشرات تعدد';
-      const hint = r.level === 'high' ? 'دليل قوي يعني: نفس نسخة التطبيق، أو نفس الموبايل ونفس النت في نفس الساعة أكتر من مرة، أو روابط على البلوكتشين. بص على الحسابات اللي جنبها 🔴، وبعدين ارفض أو احظر.'
-        : r.level === 'medium' ? 'نوع الموبايل لوحده أو إحالات دخلت ورا بعض ممكن يكونوا صدفة (نفس الموديل، أو ناس من قناة واحدة). متحظرش على أساسهم لوحدهم، وافحص الحسابات المرتبطة.' : '';
+      const hint = r.level === 'high' ? 'دليل قوي يعني: نفس نسخة التطبيق، أو نفس الموبايل ونفس النت في نفس الساعة أكتر من مرة، أو رابط على البلوكتشين بمحفظة شخص. بص على الحسابات اللي جنبها 🔴، وبعدين ارفض أو احظر.'
+        : r.level === 'medium' ? 'نوع الموبايل لوحده، أو إحالات دخلت ورا بعض، أو محفظة مشتركة مش معروف بتاعة مين، ممكن يكونوا صدفة (نفس الموديل، أو ناس من قناة واحدة، أو منصة بتبعت لناس كتير). متحظرش على أساسهم لوحدهم، وافحص الحسابات المرتبطة.' : '';
       const lines = (r.reasons || []).map(x => `<div>• ${esc(x)}</div>`).join('');
       const rows = (r.linked || []).map(l => `<div>${l.strong ? '🔴' : '🟡'} ${esc(l.name)} (${esc(l.id)}) · ${esc((l.via || []).join('، '))}${l.banned ? ' 🚫' : ''} · ${Math.floor(Number(l.mined) || 0)}</div>`).join('');
-      return `<div style="font-size:10.5px;border:1px solid ${col};border-radius:8px;padding:6px;margin-bottom:8px;color:#e2e8f0;direction:rtl;text-align:right;"><strong style="color:${col}">${lab}</strong>${hint ? `<div style="color:#94a3b8;margin:2px 0 4px;">${hint}</div>` : ''}${lines}${rows}</div>`;
+      // 24-12-2026: the wallet that funded this player and others, to open on tonviewer, and whose it looks like
+      const whose = { person: '🔴 شكلها محفظة شخص', service: '✅ منصة أو بوت', unsure: '🟡 مش مؤكد هي بتاعة مين' };
+      const funds = (r.funds || []).map(f => `<div>👛 المحفظة اللي موّلته:${txAddr(f.addr)} · ${f.name ? '✅ ' + esc(f.name) : whose[f.kind] || '⏳ لسه بتتفحص'}</div>`).join('');
+      return `<div style="font-size:10.5px;border:1px solid ${col};border-radius:8px;padding:6px;margin-bottom:8px;color:#e2e8f0;direction:rtl;text-align:right;"><strong style="color:${col}">${lab}</strong>${hint ? `<div style="color:#94a3b8;margin:2px 0 4px;">${hint}</div>` : ''}${lines}${rows}${funds}</div>`;
     }
 
     // 11-12-2026 (owner: "I want to see the transfers"): a player's PLSR transfers on the blockchain, the evidence behind
