@@ -814,19 +814,6 @@
     .va-row svg{width:17px;height:17px;fill:none;stroke:#FCD34D;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
     .va-row:active{opacity:.6}
     .va-box .vip-pay{height:48px;margin:0 0 13px}
-    .wd-line{display:grid;gap:8px;margin-bottom:12px}
-    .wd-line[hidden]{display:none}
-    .wl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;border-radius:14px;background:linear-gradient(120deg,rgba(124,58,237,.3),rgba(34,211,238,.1));border:1px solid rgba(167,139,250,.38);overflow:hidden}
-    .wl-pos{min-width:76px;align-self:stretch;padding:11px 12px;display:grid;place-content:center;text-align:center;border-inline-end:1.5px dashed rgba(196,181,253,.38);background:rgba(5,8,22,.32)}
-    .wl-pos b{font:700 25px/1 var(--display);color:#fff;font-variant-numeric:tabular-nums}
-    .wl-pos small{margin-top:5px;font-size:11px;line-height:1;color:#B7C0DB;white-space:nowrap}
-    .wl-txt{padding:11px 13px;min-width:0}
-    .wl-txt strong{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font:600 13.5px/1.3 Inter,system-ui,sans-serif;color:#fff}
-    .wl-txt span{display:block;margin-top:4px;font-size:12.5px;line-height:1.4;color:#C7D2FE}
-    .wl.vip{background:linear-gradient(120deg,rgba(245,158,11,.26),rgba(245,158,11,.05));border-color:rgba(252,211,77,.45)}
-    .wl.vip .wl-pos{border-inline-end-color:rgba(252,211,77,.4)}
-    .wl.vip .wl-txt span{color:#FDE68A}
-    .wl-next{font-size:12px;line-height:1.45;color:var(--m);padding:0 3px}
     .pp-r{display:inline-flex;align-items:center;gap:8px}
     .adm-wl{direction:rtl;text-align:right;margin:14px 2px 8px;font:700 13px/1.4 var(--display);color:#fff}
     .adm-wl:first-child{margin-top:4px}
@@ -1311,7 +1298,6 @@
 
       <div class="card-3d wd-card">
         <div class="pn-head"><h4 class="wd-title"><span data-i18n="withdraw_title">Withdraw</span><span class="coin-sym">$PLSR</span></h4></div>
-        <div class="wd-line" id="wd-line" hidden></div>
         <div class="amt-field">
           <input type="number" id="wd-input-amt" class="input-3d" value="5000" min="5000" step="500" inputmode="numeric" aria-label="Amount to withdraw">
           <button type="button" class="pill ghost" id="btn-wd-max" data-i18n="max_btn">Max</button>
@@ -1547,7 +1533,7 @@
             <p class="adm-hint">الاحتفاظ: اللاعب لازم يكون في محفظته النسبة دي من المبلغ اللي بيسحبه.</p>
             <label for="adm-wd-day">🎟️ بتدفع كام سحب في اليوم؟</label>
             <input type="number" min="0" max="1000" step="1" id="adm-wd-day" class="input-3d" placeholder="3">
-            <p class="adm-hint">كل لاعب مستني بيشوف دوره وميعاده المتوقع في صفحة حسابي، والميعاد بيتحسب من الرقم ده. لو غيّرت عدد السحوبات اللي بتدفعها، غيّره هنا. 0 = الدور من غير ميعاد.</p>
+            <p class="adm-hint">بيعلّم على سحوبات النهارده بكلمة «دوره النهارده» في تاب 💸 السحوبات. ده ليك إنت بس، واللاعيبة مش بتشوف دور ولا ميعاد. 0 = من غير علامة.</p>
             <label for="adm-payout-ch">قناة إثباتات السحب (@...)</label>
             <input type="text" id="adm-payout-ch" class="input-3d" style="direction:ltr;" placeholder="@channel">
           </section>
@@ -1647,7 +1633,7 @@
             <p class="adm-hint">البوت بينشر البوست بنفسه، وإيموجي باقته (<span dir="ltr">🌌 ⚡ 🛰️ 🧑‍🚀 🚀 🌠 🔋 🌟 ✅ 💎 📢 💸</span>) بيظهر مميز. اكتب **الكلام** بين نجمتين عشان يبقى Bold. لازم البوت يكون أدمن في القناة، ولينكها محفوظ في الإعدادات.</p>
             <p class="adm-hint">⚠️ تيليجرام بيسمح للبوت بالإيموجي المميز في الجروب بس، مش في القنوات. للقنوات دوس «📩 ابعتهولي»: البوست هيوصلك في شات البوت، حوّله (<bdi dir="ltr">Forward</bdi>) للقناة واختار <bdi dir="ltr" style="white-space:nowrap">«Hide sender name»</bdi>، والإيموجي المميز هيفضل.</p>
             <div class="grid-2">
-              <div><label for="adm-post-to">فين</label><select id="adm-post-to" class="input-3d"><option value="news">📢 قناة التحديثات: التعريف</option><option value="payouts">💸 قناة السحوبات</option><option value="chat">💬 جروب الشات: القواعد والأسئلة</option><option value="coin">🪙 قناة التحديثات: إطلاق العملة (بعد البول)</option><option value="promo_ar">📣 منشور دعاية بالعربي (لقناتك)</option><option value="promo_en">📣 منشور دعاية بالإنجليزي (لقناتك)</option><option value="verify_ar">🛡️ قناة التحديثات: طلب توثيق العملة (عربي)</option><option value="verify_en">🛡️ قناة التحديثات: طلب توثيق العملة (إنجليزي)</option><option value="verified_ar">✅ قناة التحديثات: العملة اتوثّقت (عربي)</option><option value="verified_en">✅ قناة التحديثات: العملة اتوثّقت (إنجليزي)</option><option value="upd_chat">⚙️ تحديث المكافآت ← جروب الشات</option><option value="upd_news">⚙️ تحديث المكافآت ← قناة التحديثات</option><option value="liq_news">💧 فلوس الإعلانات للسيولة ← قناة التحديثات</option><option value="liq_chat">💧 فلوس الإعلانات للسيولة ← جروب الشات</option><option value="contest_news">🏆 مسابقة الدعوات ← قناة التحديثات</option><option value="contest_chat">🏆 مسابقة الدعوات ← جروب الشات</option><option value="winners_news">🏆 فايزين المسابقة ← قناة التحديثات</option><option value="winners_chat">🏆 فايزين المسابقة ← جروب الشات</option><option value="line_news">🎟️ دور السحب ← قناة التحديثات</option><option value="line_chat">🎟️ دور السحب ← جروب الشات</option><option value="vip_news">👑 عضوية VIP ← قناة التحديثات</option><option value="vip_chat">👑 عضوية VIP ← جروب الشات</option></select></div>
+              <div><label for="adm-post-to">فين</label><select id="adm-post-to" class="input-3d"><option value="news">📢 قناة التحديثات: التعريف</option><option value="payouts">💸 قناة السحوبات</option><option value="chat">💬 جروب الشات: القواعد والأسئلة</option><option value="coin">🪙 قناة التحديثات: إطلاق العملة (بعد البول)</option><option value="promo_ar">📣 منشور دعاية بالعربي (لقناتك)</option><option value="promo_en">📣 منشور دعاية بالإنجليزي (لقناتك)</option><option value="verify_ar">🛡️ قناة التحديثات: طلب توثيق العملة (عربي)</option><option value="verify_en">🛡️ قناة التحديثات: طلب توثيق العملة (إنجليزي)</option><option value="verified_ar">✅ قناة التحديثات: العملة اتوثّقت (عربي)</option><option value="verified_en">✅ قناة التحديثات: العملة اتوثّقت (إنجليزي)</option><option value="upd_chat">⚙️ تحديث المكافآت ← جروب الشات</option><option value="upd_news">⚙️ تحديث المكافآت ← قناة التحديثات</option><option value="liq_news">💧 فلوس الإعلانات للسيولة ← قناة التحديثات</option><option value="liq_chat">💧 فلوس الإعلانات للسيولة ← جروب الشات</option><option value="contest_news">🏆 مسابقة الدعوات ← قناة التحديثات</option><option value="contest_chat">🏆 مسابقة الدعوات ← جروب الشات</option><option value="winners_news">🏆 فايزين المسابقة ← قناة التحديثات</option><option value="winners_chat">🏆 فايزين المسابقة ← جروب الشات</option><option value="vip_news">👑 عضوية VIP ← قناة التحديثات</option><option value="vip_chat">👑 عضوية VIP ← جروب الشات</option></select></div>
               <div><label for="adm-post-img">الصورة</label><select id="adm-post-img" class="input-3d"><option value="news">صورة التحديثات</option><option value="payouts">صورة السحوبات</option><option value="chat">صورة الشات</option><option value="promo_ar">صورة الدعاية (عربي)</option><option value="promo_en" selected>صورة الدعاية (إنجليزي)</option><option value="verify_ar">صورة طلب التوثيق (عربي)</option><option value="verify_en">صورة طلب التوثيق (إنجليزي)</option><option value="verified_ar">صورة العملة اتوثّقت (عربي)</option><option value="verified_en">صورة العملة اتوثّقت (إنجليزي)</option><option value="contest">صورة مسابقة الدعوات</option><option value="vip">صورة VIP</option><option value="">من غير صورة</option></select></div>
             </div>
             <div id="adm-post-where" class="adm-preview"></div>
@@ -1956,8 +1942,7 @@
     };
     // the line and VIP (24-12-2026)
     Object.assign(I18N.en, {
-      line_in:"{w} is in line", line_sent:"{w} is being sent to your wallet", line_of:"of {n}", line_eta:"Expected around {d}", line_by:"Expected by {d}", line_soon:"Next to be paid", line_next:"You can request the next one once this is paid.",
-      wd_waiting:"{w} is still in line. You can request again once it's paid.", max_wd_lbl:"Maximum",
+      wd_waiting:"You can request the next withdrawal once {w} is paid.", wd_waiting_vip:"VIP withdrawals are usually paid within {h} hours. You can request the next one once {w} is paid.", max_wd_lbl:"Maximum",
       vip_row:"Your own withdrawal line", vip_you:"You're a VIP", vip_until:"Active until {d}", vip_left:"{n} of {m} places left", vip_full:"All places are taken right now", vip_full_s:"Full",
       vip_p1:"Your own withdrawal line", vip_p1s:"Usually paid within {h} hours", vip_p2:"No 24-hour wait", vip_p2s:"Request again as soon as the last one is paid", vip_p2m:"Request again as soon as the last one is paid, up to {n} each",
       vip_p3:"{p}% of what your friends mine", vip_p3s:"Instead of {o}%", vip_p4:"VIP badge", vip_p4s:"A gold crown next to your name, also in the contest", vip_p5:"No full-screen ads", vip_p5s:"When you collect or claim your daily reward", vip_p6:"{p}% off promotions", vip_p6s:"When you promote your channel, bot or link",
@@ -1969,8 +1954,7 @@
       vip_tr:"Pay straight from your wallet", vip_tr_s:"Opens your wallet with the transfer already filled in. Just confirm it.", vip_tr_c:"Sending by hand? Copy the comment exactly as it is: it tells us the payment is yours.", vip_to:"Address", vip_amt:"Amount", vip_cmt:"Comment", vip_open:"Open wallet", vip_tr_w:"Already paid? VIP starts by itself within a minute or two. Don't pay twice.", vip_back:"Back", vip_copied:"Copied"
     });
     Object.assign(I18N.ar, {
-      line_in:"السحب {w} في الدور", line_sent:"السحب {w} يُرسَل الآن إلى محفظتك", line_of:"من {n}", line_eta:"متوقع حوالي {d}", line_by:"متوقع قبل {d}", line_soon:"التالي في الدفع", line_next:"يمكنك طلب السحب التالي بعد دفع هذا السحب.",
-      wd_waiting:"السحب {w} ما زال في الدور. يمكنك طلب سحب جديد بعد دفعه.", max_wd_lbl:"الحد الأقصى",
+      wd_waiting:"يمكنك طلب السحب التالي بعد دفع السحب {w}.", wd_waiting_vip:"تُدفع سحوبات VIP عادةً خلال {h} ساعة. يمكنك طلب السحب التالي بعد دفع السحب {w}.", max_wd_lbl:"الحد الأقصى",
       vip_row:"دور سحب خاص بك", vip_you:"أنت عضو VIP", vip_until:"سارية حتى {d}", vip_left:"متبقي {n} من {m} مكانًا", vip_full:"كل الأماكن محجوزة حاليًا", vip_full_s:"مكتمل",
       vip_p1:"دور سحب خاص بك", vip_p1s:"عادةً يُدفع خلال {h} ساعة", vip_p2:"بدون انتظار 24 ساعة", vip_p2s:"اطلب السحب التالي فور دفع السابق", vip_p2m:"اطلب السحب التالي فور دفع السابق، حتى {n} لكل سحب",
       vip_p3:"{p}% من تعدين أصدقائك", vip_p3s:"بدلًا من {o}%", vip_p4:"شارة VIP", vip_p4s:"تاج ذهبي بجانب اسمك، وفي ترتيب المسابقة أيضًا", vip_p5:"بدون إعلانات ملء الشاشة", vip_p5s:"عند الجمع واستلام المكافأة اليومية", vip_p6:"خصم {p}% على الترويج", vip_p6s:"عند الترويج لقناتك أو البوت أو الرابط",
@@ -1982,8 +1966,7 @@
       vip_tr:"ادفع من محفظتك مباشرة", vip_tr_s:"تُفتح محفظتك على تحويل جاهز، وما عليك إلا الموافقة.", vip_tr_c:"تحوّل بنفسك؟ انسخ التعليق (Comment) كما هو، فبه نعرف أن الدفعة لك.", vip_to:"العنوان", vip_amt:"المبلغ", vip_cmt:"التعليق", vip_open:"افتح المحفظة", vip_tr_w:"دفعت بالفعل؟ تبدأ العضوية تلقائيًا خلال دقيقة أو دقيقتين، فلا تدفع مرتين.", vip_back:"رجوع", vip_copied:"تم النسخ"
     });
     Object.assign(I18N.ru, {
-      line_in:"Вывод {w} в очереди", line_sent:"Вывод {w} отправляется в ваш кошелёк", line_of:"из {n}", line_eta:"Ожидается примерно {d}", line_by:"Ожидается до {d}", line_soon:"Следующий на выплату", line_next:"Следующий вывод можно запросить после выплаты этого.",
-      wd_waiting:"Вывод {w} ещё в очереди. Новый можно запросить после его выплаты.", max_wd_lbl:"Максимум",
+      wd_waiting:"Следующий вывод можно запросить после выплаты {w}.", wd_waiting_vip:"VIP-выводы обычно выплачиваются в течение {h} ч. Следующий можно запросить после выплаты {w}.", max_wd_lbl:"Максимум",
       vip_row:"Своя очередь на вывод", vip_you:"Вы VIP", vip_until:"Действует до {d}", vip_left:"Осталось мест: {n} из {m}", vip_full:"Сейчас все места заняты", vip_full_s:"Мест нет",
       vip_p1:"Своя очередь на вывод", vip_p1s:"Обычно выплачиваем в течение {h} ч", vip_p2:"Без ожидания 24 часов", vip_p2s:"Новый вывод сразу после выплаты прошлого", vip_p2m:"Новый вывод сразу после выплаты прошлого, до {n} за раз",
       vip_p3:"{p}% от майнинга друзей", vip_p3s:"Вместо {o}%", vip_p4:"Значок VIP", vip_p4s:"Золотая корона рядом с именем, в том числе в конкурсе", vip_p5:"Без полноэкранной рекламы", vip_p5s:"При сборе и получении ежедневной награды", vip_p6:"Скидка {p}% на продвижение", vip_p6s:"При продвижении канала, бота или ссылки",
@@ -3623,9 +3606,8 @@
       const most = vipMost(), over = most > 0 && amt > most, inLine = wdInLine();
       document.getElementById('wd-max-row').hidden = !most;
       document.getElementById('wd-max-ui').innerText = most.toLocaleString();
-      renderWdLine(!!inLine);
-      if (inLine) { // one at a time: its place in line is shown above
-        sb.className = 'wd-status'; sb.innerText = '';
+      if (inLine) { // one at a time
+        sb.className = 'wd-status wait'; sb.innerText = wdWaitTxt(inLine);
       } else if (over) {
         sb.className = 'wd-status lock'; sb.innerText = fill('vip_max', { n: iso(most.toLocaleString()) });
       } else if (wait > 0) { // asked in the last 24 hours: count down to the next one
@@ -3639,25 +3621,13 @@
       document.getElementById('btn-request-wd').disabled = wait > 0 || over || !!inLine;
       renderWdKeep(reqHold);
     }
-    // the line (24-12-2026: the owner pays a few a day, many wait, and players complained in the group). One waiting withdrawal
-    // a player; a VIP has one in the VIP line, whatever still waits in the normal one from before. The server says each one's
-    // place (q: { pos, of, days } or, in the VIP line, { vip, pos, of, by }).
+    // one waiting withdrawal a player (24-12-2026); a VIP has one VIP withdrawal, whatever ordinary one still waits from before.
+    // Its place and date were shown here for a few hours; the owner took them away («ممكن تشيل دور السحب ده ملوش لازمه»).
     const openWds = () => wdHistory.filter((w) => w.kind !== 'bounty' && /Pending|Sending/.test(String(w.status || ''))).sort((a, b) => (a.wdNum || 0) - (b.wdNum || 0));
     const wdInLine = () => { const o = openWds().filter((w) => !isVip() || w.vip === true); return o[o.length - 1] || null; }; // the one that holds the next request back
     const vipMost = () => (isVip() ? Math.max(0, Number(config.vipWdMax) || 0) : 0); // the most a VIP can ask for at once (0 = no limit)
     const dayText = (ts, opt) => { try { return new Date(ts).toLocaleString(currentLang === 'ar' ? 'ar-EG-u-nu-latn' : currentLang === 'ru' ? 'ru-RU' : 'en-US', opt); } catch (e) { return new Date(ts).toDateString(); } };
-    function renderWdLine(holds) {
-      const box = document.getElementById('wd-line'), list = openWds();
-      const html = list.map((w) => {
-        const q = w.q || {}, sending = String(w.status).includes('Sending'), num = iso('#' + (Number(w.wdNum) || 0));
-        const when = sending ? '' : q.vip ? (Number(q.by) > srvNow() ? fill('line_by', { d: dayText(q.by, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) }) : trx('line_soon'))
-          : Number(q.days) > 0 ? fill('line_eta', { d: dayText(srvNow() + q.days * 86400000, { weekday: 'short', month: 'short', day: 'numeric' }) }) : '';
-        const pos = Number(q.pos) > 0 && !sending ? `<b>${esc(q.pos)}</b><small>${esc(fill('line_of', { n: Number(q.of) || 0 }))}</small>` : '<b aria-hidden="true">…</b>';
-        return `<div class="wl${w.vip ? ' vip' : ''}"><div class="wl-pos">${pos}</div><div class="wl-txt"><strong>${esc(fill(sending ? 'line_sent' : 'line_in', { w: num }))}${w.vip ? VIP_TAG : ''}</strong>${when ? `<span>${esc(when)}</span>` : ''}</div></div>`;
-      }).join('') + (list.length && holds ? `<div class="wl-next">${esc(trx('line_next'))}</div>` : '');
-      box.hidden = !list.length;
-      if (box.__html !== html) { box.__html = html; box.innerHTML = html; }
-    }
+    const wdWaitTxt = (w) => fill(w.vip ? 'wd_waiting_vip' : 'wd_waiting', { w: iso('#' + (Number(w.wdNum) || 0)), h: iso(Number(config.vipHours) || 48) });
     // the hold rule in words (owner, 24-12-2026, after a player sold his coins while waiting, bought them back and wasn't
     // paid: "add the condition that he must keep the coins from the time of the withdrawal"). The server pays only if the
     // coins stayed in the wallet since the request; nothing told the player so. Before a request: what the amount typed will
@@ -3780,8 +3750,8 @@
       if (isWithdrawing || !isHumanClick(e)) return;
       if (!linkedWalletAddr) { SoundFX.error(); return showToast("❌ Connect TON Wallet first!", "#ef4444"); }
       const wait = wdWait();
-      const inLine = wdInLine(), waitTxt = (n) => '⏳ ' + fill('wd_waiting', { w: iso('#' + n) });
-      if (inLine) { SoundFX.error(); return showToast(waitTxt(inLine.wdNum), "#d97706"); }
+      const inLine = wdInLine();
+      if (inLine) { SoundFX.error(); return showToast('⏳ ' + wdWaitTxt(inLine), "#d97706"); }
       if (wait > 0) { SoundFX.error(); return showToast("⏳ " + trx('wd_wait').replace('{t}', iso(hms(wait))), "#d97706"); }
       const amt = parseFloat(document.getElementById('wd-input-amt').value) || 0;
       isWithdrawing = true;
@@ -3793,7 +3763,7 @@
       } catch (err) {
         SoundFX.error();
         const n = /^Withdrawal #(\d+) is still waiting/.exec(err.message);
-        if (n) { showToast(waitTxt(n[1]), "#d97706"); refreshState().catch(() => {}); } // asked for on another phone
+        if (n) { showToast('⏳ ' + wdWaitTxt({ wdNum: n[1], vip: isVip() }), "#d97706"); refreshState().catch(() => {}); } // asked for on another phone
         else showToast("❌ " + err.message, "#ef4444");
       }
       finally { isWithdrawing = false; }
@@ -4782,8 +4752,8 @@
     // ("📩 ابعتهولي", then forward it), or the news channel
     // verify_ar / verify_en (05-12-2026): the Tonkeeper verification request is in, and why wallets warn about the coin
     // verified_ar / verified_en (07-12-2026): Tonkeeper accepted the request (ton-assets #6982 merged), with a green seal
-    const POST_TO = { news: 'news', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'news', promo_en: 'news', verify_ar: 'news', verify_en: 'news', verified_ar: 'news', verified_en: 'news', upd_chat: 'chat', upd_news: 'news', liq_news: 'news', liq_chat: 'chat', contest_news: 'news', contest_chat: 'chat', winners_news: 'news', winners_chat: 'chat', line_news: 'news', line_chat: 'chat', vip_news: 'news', vip_chat: 'chat' }; // the channel each post goes to
-    const POST_IMG = { news: 'promo_en', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'promo_ar', promo_en: 'promo_en', verify_ar: 'verify_ar', verify_en: 'verify_en', verified_ar: 'verified_ar', verified_en: 'verified_en', upd_chat: 'news', upd_news: 'news', liq_news: 'news', liq_chat: 'news', contest_news: 'contest', contest_chat: 'contest', winners_news: 'contest', winners_chat: 'contest', line_news: 'payouts', line_chat: 'payouts', vip_news: 'vip', vip_chat: 'vip' }; // the intro post: the app-screens picture (owner, 04-12-2026) // its picture (each fits the 1,024 a picture allows)
+    const POST_TO = { news: 'news', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'news', promo_en: 'news', verify_ar: 'news', verify_en: 'news', verified_ar: 'news', verified_en: 'news', upd_chat: 'chat', upd_news: 'news', liq_news: 'news', liq_chat: 'chat', contest_news: 'news', contest_chat: 'chat', winners_news: 'news', winners_chat: 'chat', vip_news: 'news', vip_chat: 'chat' }; // the channel each post goes to
+    const POST_IMG = { news: 'promo_en', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'promo_ar', promo_en: 'promo_en', verify_ar: 'verify_ar', verify_en: 'verify_en', verified_ar: 'verified_ar', verified_en: 'verified_en', upd_chat: 'news', upd_news: 'news', liq_news: 'news', liq_chat: 'news', contest_news: 'contest', contest_chat: 'contest', winners_news: 'contest', winners_chat: 'contest', vip_news: 'vip', vip_chat: 'vip' }; // the intro post: the app-screens picture (owner, 04-12-2026) // its picture (each fits the 1,024 a picture allows)
     function postTemplate(to) {
       const c = adminCfg || {}, sym = c.coinSym || '$PLSR', at = (to2) => { const w = postWhere(to2); return w.startsWith('@') ? w : ''; };
       const pay = at('payouts'), news = at('news'), chat = at('chat'), bot = chanName(c.botUsername), play = bot ? ['🚀 Play: @' + bot] : [];
@@ -4828,15 +4798,6 @@
             '', '✅ **Fair play:** one account per person. Winners are checked before prizes are paid.',
             '', '🚀 ' + (bot ? `Start inviting: @${bot}` : 'Start inviting now!')]).join('\n');
       }
-      // the withdrawal line (24-12-2026): how it works now, so the group doesn't have to ask when; English only, from the settings
-      if (to === 'line_news' || to === 'line_chat') {
-        const per = num(c.wdPerDay);
-        return ['📢 **Withdrawals: see your place in line**', '', `Many withdrawals are waiting right now, so from today everyone can see their place in line${per > 0 ? " and about when they'll be paid" : ''}.`,
-          '', '⚡ **How it works:**', `• Oldest first${per > 0 ? `, about ${n(per)} a day` : ''}`, '• Open PULSAR → Profile to see your place', '• One request at a time: send the next one once the last is paid']
-          .concat(holdP > 0 ? ['', `🔋 **Keep your coins:** leave ${holdP}% of the amount in your connected wallet from your request until you're paid. If you sell or move it, even for a short time, the withdrawal is rejected.`] : [])
-          .concat(['', '✅ ' + (pay ? `Every payout is posted in ${pay} with its transaction link.` : 'Every payout is posted in our Payouts channel with its transaction link.'),
-            '', '🚀 Thank you for your patience. ' + (bot ? 'Keep mining: @' + bot : 'Keep mining!')]).join('\n');
-      }
       // VIP (24-12-2026, owner), with its own picture; what is off in the settings is left out, and while VIP is off the ⟨ ⟩ part stops the send
       if (to === 'vip_news' || to === 'vip_chat') {
         const vp = num(c.vipRefPercent), most = num(c.vipWdMax), off = num(c.vipAdOff), days = num(c.vipDays) || 30, seats = num(c.vipMax), noAds = !!String(c.adsInterBlockId || '').trim();
@@ -4880,7 +4841,7 @@
         .concat(c.hotWallet ? ['', '💎 Automatic payouts are sent from this wallet:', '`' + c.hotWallet + '`'] : [])
         .concat(['', '**How withdrawals work**', `⚡ From ${minWd}` + (feeP > 0 ? `, with a ${feeP}% fee` : '')])
         .concat(holdP > 0 ? [`🔋 Hold ${holdP}% of the amount in your connected wallet, from your request until you're paid`] : [])
-        .concat(['🛰️ One request at a time, at most one every 24 hours', '✅ Oldest first: the team reviews each request, then the coins go to your wallet'])
+        .concat(['🛰️ One request at a time, at most one every 24 hours', '✅ The team reviews each request, then the coins go to your wallet'])
         .concat(num(c.bountyMax) > 0 ? ['', '📢 Bounty payouts for posts and videos about PULSAR are posted here too.'] : [])
         .concat(play.length ? [''].concat(play) : []).join('\n');
       if (to === 'chat') return ['🧑‍🚀 **Welcome to PULSAR Chat**', '', '**Rules**', '1. Be respectful. No spam and no links to other projects.',
@@ -4889,7 +4850,7 @@
         .concat(act ? [`⚡ **Why ${act}?** A one-time fee that turns mining on for your account and keeps fake accounts out.`] : [])
         .concat([`🔋 **Bought ${sym} but no new level?** Levels count the coins that stayed in your verified wallet since your last collect. Collect once after adding coins, and you mine at the new level from then on.`,
           `💸 **Can't withdraw yet?** You need ${wdNeed.slice(0, -1).join(', ')} and ${wdNeed[wdNeed.length - 1]}.` + (holdP > 0 ? ` Keep that ${holdP}% there until you're paid.` : ''),
-          '🛰️ **When do I get paid?** Oldest first: see your place in Profile. ' + (pay ? `Every payout is posted in ${pay}.` : 'Every payout is posted in our Payouts channel.')])
+          '🛰️ **When do I get paid?** After the team reviews your request. ' + (pay ? `Every payout is posted in ${pay}.` : 'Every payout is posted in our Payouts channel.')])
         .concat(refP > 0 ? [`🌟 **Referrals?** You get ${refP}% of what a friend mines` + (gl > 1 ? ` once they reach Level ${gl}.` : '.')] : [])
         .concat(news || play.length ? [''] : []).concat(play).concat(news ? ['📢 News: ' + news] : []).join('\n');
       // 04-12-2026: no line about locked liquidity (the owner isn't locking it yet), and "minting is closed" only once the
