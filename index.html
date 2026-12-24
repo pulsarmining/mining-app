@@ -1546,7 +1546,7 @@
 
           <section class="adm-sec">
             <h4>👑 عضوية VIP</h4>
-            <p class="adm-hint">اشتراك مدفوع بـ USDT أو GRAM من محفظة اللاعب، والفلوس بتوصل على «محفظة رسوم التفعيل». بيبدأ لوحده أول ما الدفع يوصل، وبيوصلك رسالة.</p>
+            <p class="adm-hint">اشتراك مدفوع بـ USDT أو GRAM من محفظة اللاعب، والفلوس بتوصل على «محفظة رسوم التفعيل». بيبدأ لوحده أول ما الدفع يوصل، وبيوصلك رسالة. وهو مقفول بيظهر ليك إنت بس في صفحة حسابي، عشان تجرّب الدفع بنفسك قبل ما تفتحه للناس.</p>
             <label for="adm-vip-on">الحالة</label>
             <select id="adm-vip-on" class="input-3d"><option value="off">🔒 مقفول: مش ظاهر للاعيبة</option><option value="on">✅ مفتوح: أي لاعب يقدر يشترك</option></select>
             <div class="grid-3">
@@ -3354,7 +3354,7 @@
     let vipCur = 'usdt', vipBusy = false, vipAfter = false, vipResumed = false;
     const vipSheet = document.getElementById('vip-sheet');
     const myRefPct = () => { const p = Number(config.refClaimPercent ?? 5) || 0; return isVip() ? Math.max(p, Number(config.vipRefPercent) || 0) : p; };
-    const vipOpen = () => config.vipOn === true && !!vipInfo;
+    const vipOpen = () => !!vipInfo; // the server sends it while VIP is open, and always to the owner, to try it first
     const vipFull = () => !isVip() && !!vipInfo && vipInfo.left === 0;
     const vipDate = (ts) => dayText(ts, { day: 'numeric', month: 'short', year: 'numeric' });
     function daysTxt(n) { // "30 days", with each language's plural
@@ -3380,7 +3380,8 @@
       document.getElementById('vip-card').hidden = !(me || open);
       if (!me && !open) return closeVip();
       set('vip-card-t', me ? trx('vip_you') : 'PULSAR VIP');
-      set('vip-card-s', busy ? trx('vip_confirming') : me ? fill('vip_until', { d: vipDate(vipUntil) }) : trx('vip_row'));
+      const mine = IS_OWNER && config.vipOn !== true; // closed: only the owner sees it
+      set('vip-card-s', busy ? trx('vip_confirming') : mine ? '🔒 مقفول، وظاهر ليك إنت بس عشان تجرّبه' : me ? fill('vip_until', { d: vipDate(vipUntil) }) : trx('vip_row'));
       const price = document.getElementById('vip-card-p');
       price.hidden = me && !open;
       price.textContent = me ? trx('vip_renew_s') : full ? trx('vip_full_s') : iso(fmtR(usd) + ' USDT');
