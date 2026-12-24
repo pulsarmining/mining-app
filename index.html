@@ -712,6 +712,7 @@
     .amt-field .pill{position:absolute;top:8px;right:8px;height:36px;padding:0 14px}
     .kv-list{display:grid;gap:9px;padding:12px 14px;margin-bottom:10px;border-radius:14px;background:rgba(5,8,22,.5);border:1px solid rgba(124,58,237,.2);font-size:12.5px;color:var(--m)}
     .kv-list .kv{align-items:center}
+    .kv-list .kv[hidden]{display:none}
     .kv-list strong{color:#E0E7FF;font:600 13px/1 var(--display)}
     .kv-total{padding-top:9px;border-top:1px dashed rgba(124,58,237,.32)}
     .kv-total span{color:#E0E7FF;font-weight:600}
@@ -757,6 +758,64 @@
     .adm-blog-row .adm-blog-tx{display:inline;width:auto;margin:0 4px;text-decoration:none;font-weight:600}
     .adm-b-early{display:block;width:100%;margin-top:8px;padding:9px;border-radius:12px;border:1.5px dashed rgba(251,191,36,.6);background:rgba(251,191,36,.06);color:#fbbf24;font:600 12px/1.2 Inter,sans-serif;cursor:pointer}
     .adm-b-who > div:last-child:not(:first-child){margin-top:6px}
+    /* the line and VIP (24-12-2026) */
+    .vip-tag{display:inline-flex;align-items:center;gap:3px;flex:none;height:17px;padding:0 6px 0 4px;border-radius:6px;direction:ltr;font:800 9.5px/1 var(--display);letter-spacing:.06em;color:#3A1D02;background:linear-gradient(180deg,#FEF3C7,#FCD34D 45%,#F59E0B);box-shadow:0 1px 7px rgba(245,158,11,.4),inset 0 1px 0 rgba(255,255,255,.65)}
+    .vip-tag[hidden]{display:none}
+    .vip-tag svg,.hp-name .vip-tag svg{width:10px;height:10px;fill:currentColor}
+    .my-vip{display:none}
+    body.is-vip .my-vip{display:inline-flex}
+    .row-title .vip-tag{vertical-align:1px;margin-inline-start:6px}
+    .vip-emb{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;color:#4A2503;background:linear-gradient(145deg,#FEF3C7,#FBBF24 48%,#B45309);box-shadow:0 4px 14px rgba(245,158,11,.35),inset 0 1px 0 rgba(255,255,255,.6)}
+    .vip-emb svg{width:25px;height:25px;fill:currentColor}
+    .vip-card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:13px 14px;text-align:start;color:#fff;font:inherit;cursor:pointer;
+      background:radial-gradient(130% 160% at 0% 0%,rgba(245,158,11,.28),rgba(11,17,44,.88) 58%) padding-box,var(--base) padding-box,linear-gradient(120deg,#FDE68A,rgba(245,158,11,.5) 42%,rgba(167,139,250,.4)) border-box}
+    .vip-card[hidden]{display:none}
+    body.rtl-mode .vip-card{background:radial-gradient(130% 160% at 100% 0%,rgba(245,158,11,.28),rgba(11,17,44,.88) 58%) padding-box,var(--base) padding-box,linear-gradient(240deg,#FDE68A,rgba(245,158,11,.5) 42%,rgba(167,139,250,.4)) border-box}
+    .vip-card:active{transform:scale(.985)}
+    .vip-card strong{display:block;font:700 15.5px/1.2 var(--display);color:#FDE68A}
+    .vip-card small{display:block;margin-top:4px;font-size:12px;line-height:1.4;color:#CBD5E1}
+    .vip-price[hidden]{display:none}
+    .vip-price:not([hidden]){display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:999px;font:700 12.5px/1 var(--display);white-space:nowrap;color:#FDE68A;border:1px solid rgba(252,211,77,.55);background:rgba(252,211,77,.1)}
+    .vip-sheet{display:flex;flex-direction:column;max-height:94vh;background:linear-gradient(180deg,rgba(58,38,24,.99),rgba(17,17,40,.99) 34%,rgba(9,13,36,.99)) padding-box,linear-gradient(180deg,rgba(253,230,138,.9),rgba(245,158,11,.35) 40%,transparent) border-box}
+    .vip-sheet .sheet-head{gap:12px;margin-bottom:12px}
+    .vip-sheet .sheet-head h3{flex:1;min-width:0;gap:12px;font-size:19px;color:#FDE68A}
+    .vip-sheet .sheet-head small{display:block;margin-top:4px;font:500 12.5px/1.35 Inter,system-ui,sans-serif;color:#CBD5E1}
+    .vip-body.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
+    .vip-body{flex:0 1 auto;min-height:120px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+    .vip-perks{list-style:none;margin:0;padding:3px 14px;border-radius:16px;background:rgba(5,8,22,.5);border:1px solid rgba(252,211,77,.16)}
+    .vip-perks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0}
+    .vip-perks li+li{border-top:1px solid rgba(252,211,77,.1)}
+    .vip-perks svg{width:20px;height:20px;margin-top:1px;fill:none;stroke:#FCD34D;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .vip-perks b{display:block;font:600 14px/1.3 Inter,system-ui,sans-serif;color:#fff}
+    .vip-perks span{display:block;margin-top:2px;font-size:12px;line-height:1.45;color:#A9B4D6}
+    .vip-note{margin:11px 2px 14px;font-size:12px;line-height:1.55;color:#A9B4D6}
+    .vip-cur>button{height:38px;font-size:13px}
+    .vip-cur>button.active{background:linear-gradient(180deg,#FCD34D,#D97706)!important;color:#2A1402;box-shadow:0 2px 10px rgba(245,158,11,.4)!important}
+    .vip-pay svg{fill:currentColor}
+    .vip-pay:disabled{filter:grayscale(.5)}
+    .vip-foot{margin:10px 2px 0;font-size:11.5px;line-height:1.5;text-align:center;color:#94A3C4}
+    .wd-line{display:grid;gap:8px;margin-bottom:12px}
+    .wd-line[hidden]{display:none}
+    .wl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;border-radius:14px;background:linear-gradient(120deg,rgba(124,58,237,.3),rgba(34,211,238,.1));border:1px solid rgba(167,139,250,.38);overflow:hidden}
+    .wl-pos{min-width:76px;align-self:stretch;padding:11px 12px;display:grid;place-content:center;text-align:center;border-inline-end:1.5px dashed rgba(196,181,253,.38);background:rgba(5,8,22,.32)}
+    .wl-pos b{font:700 25px/1 var(--display);color:#fff;font-variant-numeric:tabular-nums}
+    .wl-pos small{margin-top:5px;font-size:11px;line-height:1;color:#B7C0DB;white-space:nowrap}
+    .wl-txt{padding:11px 13px;min-width:0}
+    .wl-txt strong{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font:600 13.5px/1.3 Inter,system-ui,sans-serif;color:#fff}
+    .wl-txt span{display:block;margin-top:4px;font-size:12.5px;line-height:1.4;color:#C7D2FE}
+    .wl.vip{background:linear-gradient(120deg,rgba(245,158,11,.26),rgba(245,158,11,.05));border-color:rgba(252,211,77,.45)}
+    .wl.vip .wl-pos{border-inline-end-color:rgba(252,211,77,.4)}
+    .wl.vip .wl-txt span{color:#FDE68A}
+    .wl-next{font-size:12px;line-height:1.45;color:var(--m);padding:0 3px}
+    .pp-r{display:inline-flex;align-items:center;gap:8px}
+    .adm-wl{direction:rtl;text-align:right;margin:14px 2px 8px;font:700 13px/1.4 var(--display);color:#fff}
+    .adm-wl:first-child{margin-top:4px}
+    .adm-wl small{display:block;margin-top:2px;font:500 11.5px/1.5 Inter,system-ui,sans-serif;color:var(--m)}
+    .adm-turn{display:inline-block;direction:rtl;margin-bottom:7px;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:700;line-height:1.3;color:#C7D2FE;background:rgba(124,58,237,.18)}
+    .adm-turn.now{color:#052E16;background:#4ADE80}
+    .adm-turn.vip{color:#3A1D02;background:#FCD34D}
+    .adm-turn.late{color:#fff;background:#DC2626}
+    .user-row-card.vip{border-color:rgba(252,211,77,.55)}
     .adm-po{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:0 0 12px;background:rgba(255,255,255,.025)}
     .adm-po summary{cursor:pointer;font-size:12.5px;font-weight:700;color:#E9D5FF}
     .adm-po-note{font-size:11px;line-height:1.6;color:var(--m);margin:8px 0}
@@ -785,6 +844,7 @@
     .h-row+.h-row{border-top:1px solid rgba(124,58,237,.14)}
     .h-num{font:600 12px/1 var(--display);color:#A5B4FC}
     .h-kind{display:block;margin-top:5px;font:600 10px/1 var(--display);color:#FBBF24;white-space:nowrap}
+    .h-num .vip-tag{display:flex;width:max-content;margin-top:5px}
     .h-amt{font:600 14px/1 var(--display);color:#fff;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .h-amt small{font-size:11px;color:var(--m);font-weight:500}
     .h-end{display:flex;align-items:center;gap:6px}
@@ -851,7 +911,8 @@
     .ct-row+.ct-row{border-top:1px solid rgba(124,58,237,.12)}
     .ct-row.me{background:rgba(124,58,237,.16);border-top-color:transparent}
     .ct-r{font:600 13px/1 var(--display);color:var(--m);text-align:center;font-variant-numeric:tabular-nums}
-    .ct-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+    .ct-name{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;font-weight:600}
+    .ct-name bdi{min-width:0;overflow:hidden;text-overflow:ellipsis}
     .ct-n{font:700 13px/1 var(--display);color:#C4B5FD;font-variant-numeric:tabular-nums}
     .ct-empty{font-size:12.5px;color:var(--m);text-align:center;padding:10px 0}
     .ct-mine{margin:10px 0 0;font-size:12.5px;font-weight:600;color:#DDD6FE;text-align:center}
@@ -869,6 +930,7 @@
      sight with a zero size, not display:none, which stops its gradient from showing where it's used. -->
 <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
   <defs><linearGradient id="pl-seal-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset=".55" stop-color="#7C3AED"/><stop offset="1" stop-color="#0E7490"/></linearGradient></defs>
+  <symbol id="pl-crown" viewBox="0 0 24 24"><path d="M2.9 7.2a1.15 1.15 0 0 1 1.85-.9l3.6 2.8 2.7-4.7a1.1 1.1 0 0 1 1.9 0l2.7 4.7 3.6-2.8a1.15 1.15 0 0 1 1.85.9l-1.6 9.3a1.2 1.2 0 0 1-1.2 1H5.7a1.2 1.2 0 0 1-1.2-1z"/><rect x="4.7" y="19" width="14.6" height="2.3" rx="1.15"/></symbol>
   <symbol id="pl-seal" viewBox="0 0 100 100"><path d="M50 6 L61 14 L75 12 L80 25 L92 33 L88 47 L94 59 L84 70 L82 84 L68 86 L58 95 L46 90 L32 94 L24 82 L11 76 L12 62 L5 50 L12 38 L10 24 L24 18 L32 6 L46 10Z" fill="url(#pl-seal-g)" stroke="#E0E7FF" stroke-width="4" stroke-linejoin="round"/><path d="M29 51 L44 66 L72 36" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -904,7 +966,7 @@
     <div class="app-logo"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#7C3AED" stroke-width="1.5"/><path d="M4 4l4.5 4.5M15.5 15.5L20 20" stroke="#22D3EE" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="3.5" fill="#EDE9FE"/></svg><div class="brand-logo-3d" id="ui-brand-title">PULSAR</div></div>
     <div class="hud-profile">
       <div class="hp-avatar" id="hud-avatar"><span>P</span></div>
-      <div class="hp-id"><div class="hp-name"><span id="hud-name">Player</span><svg class="hp-star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0Q9 7 16 8Q9 9 8 16Q7 9 0 8Q7 7 8 0z" fill="#C4B5FD"/></svg><svg class="acct-seal" viewBox="0 0 100 100" role="img" aria-label="Verified"><title>Verified</title><use href="#pl-seal" xlink:href="#pl-seal"/></svg></div><div class="hp-user" id="hud-user">@user</div></div>
+      <div class="hp-id"><div class="hp-name"><span id="hud-name">Player</span><svg class="hp-star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0Q9 7 16 8Q9 9 8 16Q7 9 0 8Q7 7 8 0z" fill="#C4B5FD"/></svg><svg class="acct-seal" viewBox="0 0 100 100" role="img" aria-label="Verified"><title>Verified</title><use href="#pl-seal" xlink:href="#pl-seal"/></svg><i class="vip-tag my-vip" role="img" aria-label="VIP"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-crown" xlink:href="#pl-crown"/></svg>VIP</i></div><div class="hp-user" id="hud-user">@user</div></div>
       <div class="hp-bal"><svg class="coin-ico" viewBox="0 0 32 32" aria-hidden="true"><circle cx="17" cy="16.6" r="13" fill="#B45309"/><circle cx="16" cy="16" r="13" fill="url(#pg-gold)" stroke="#FEF3C7" stroke-width="1"/><circle cx="16" cy="16" r="9.6" fill="none" stroke="#B45309" stroke-width="1" opacity=".7"/><path d="M14 9.4h4l-1.6 6.6h-.8z" fill="#7C3AED"/><path d="M14 22.6h4l-1.6-6.6h-.8z" fill="#7C3AED"/><ellipse cx="16" cy="16" rx="7" ry="2.5" fill="none" stroke="#7C3AED" stroke-width="1.3" transform="rotate(-20 16 16)"/><circle cx="16" cy="16" r="2.6" fill="#fff" stroke="#7C3AED" stroke-width=".6"/></svg><span class="balance-num" id="mine-claimed-total">0</span></div>
     </div>
 
@@ -1087,7 +1149,7 @@
           <input type="number" id="promo-count" class="input-3d" min="100" max="100000" step="100" value="1000" inputmode="numeric" style="direction:ltr;" aria-label="Members">
         </div>
         <input type="text" id="promo-title" class="input-3d" maxlength="40" autocomplete="off" placeholder="Task title" aria-label="Task title" style="margin-top:8px;" hidden>
-        <div class="promo-price"><span id="promo-price-lbl">Price</span><b id="promo-price">$10</b></div>
+        <div class="promo-price"><span id="promo-price-lbl">Price</span><span class="pp-r"><i class="vip-tag" id="promo-vip" hidden></i><b id="promo-price">$10</b></span></div>
         <button type="button" class="pill primary wide" id="btn-promo-send" data-i18n="promo_send">Pay and send for review</button>
         <div class="promo-list" id="promo-list"></div>
       </div>
@@ -1221,14 +1283,22 @@
         <div id="ton-connect-container" style="display:none;"></div>
       </div>
 
+      <button type="button" class="card-3d vip-card" id="vip-card" hidden>
+        <span class="vip-emb"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-crown" xlink:href="#pl-crown"/></svg></span>
+        <span><strong id="vip-card-t">PULSAR VIP</strong><small id="vip-card-s"></small></span>
+        <span class="vip-price" id="vip-card-p"></span>
+      </button>
+
       <div class="card-3d wd-card">
         <div class="pn-head"><h4 class="wd-title"><span data-i18n="withdraw_title">Withdraw</span><span class="coin-sym">$PLSR</span></h4></div>
+        <div class="wd-line" id="wd-line" hidden></div>
         <div class="amt-field">
           <input type="number" id="wd-input-amt" class="input-3d" value="5000" min="5000" step="500" inputmode="numeric" aria-label="Amount to withdraw">
           <button type="button" class="pill ghost" id="btn-wd-max" data-i18n="max_btn">Max</button>
         </div>
         <div class="kv-list">
           <div class="kv"><span data-i18n="min_wd_lbl">Minimum</span><strong id="wd-min-ui">5,000</strong></div>
+          <div class="kv" id="wd-max-row" hidden><span data-i18n="max_wd_lbl">Maximum</span><strong id="wd-max-ui"></strong></div>
           <div class="kv"><span data-i18n="wd_fee_lbl">Fee</span><strong class="c-rose">-<span id="wd-fee-calc">250</span></strong></div>
           <div class="kv"><span data-i18n="hold_cond_lbl">Hold required</span><strong id="wd-req-hold-num">1,250</strong></div>
           <div class="kv"><span data-i18n="your_hold_lbl">Your hold</span><strong id="wd-cur-hold-num">0</strong></div>
@@ -1265,7 +1335,7 @@
         </button>
         <div class="row">
           <span class="ico ico-slate" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 1.7-2.5 3-2.5s2.4.9 3 2.5M14.5 10h4M14.5 13h3"/></svg></span>
-          <span class="row-body"><span class="row-title"><span id="prof-name">Player</span><svg class="acct-seal" viewBox="0 0 100 100" role="img" aria-label="Verified"><title>Verified</title><use href="#pl-seal" xlink:href="#pl-seal"/></svg></span><span class="row-sub"><bdi id="prof-username">@user</bdi> <bdi id="prof-id">ID</bdi></span></span>
+          <span class="row-body"><span class="row-title"><span id="prof-name">Player</span><svg class="acct-seal" viewBox="0 0 100 100" role="img" aria-label="Verified"><title>Verified</title><use href="#pl-seal" xlink:href="#pl-seal"/></svg><i class="vip-tag my-vip" role="img" aria-label="VIP"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-crown" xlink:href="#pl-crown"/></svg>VIP</i></span><span class="row-sub"><bdi id="prof-username">@user</bdi> <bdi id="prof-id">ID</bdi></span></span>
         </div>
       </div>
     </div>
@@ -1455,6 +1525,9 @@
               <div><label for="adm-wdfee-pct">رسوم السحب %</label><input type="number" min="0" max="100" id="adm-wdfee-pct" class="input-3d"></div>
             </div>
             <p class="adm-hint">الاحتفاظ: اللاعب لازم يكون في محفظته النسبة دي من المبلغ اللي بيسحبه.</p>
+            <label for="adm-wd-day">🎟️ بتدفع كام سحب في اليوم؟</label>
+            <input type="number" min="0" max="1000" step="1" id="adm-wd-day" class="input-3d" placeholder="3">
+            <p class="adm-hint">كل لاعب مستني بيشوف دوره وميعاده المتوقع في صفحة حسابي، والميعاد بيتحسب من الرقم ده. لو غيّرت عدد السحوبات اللي بتدفعها، غيّره هنا. 0 = الدور من غير ميعاد.</p>
             <label for="adm-payout-ch">قناة إثباتات السحب (@...)</label>
             <input type="text" id="adm-payout-ch" class="input-3d" style="direction:ltr;" placeholder="@channel">
           </section>
@@ -1469,6 +1542,39 @@
               <div><label for="adm-auto-day">أقصى إجمالي في اليوم (0 = من غير حد)</label><input type="number" min="0" id="adm-auto-day" class="input-3d"></div>
             </div>
             <div id="adm-auto-status" class="adm-preview"></div>
+          </section>
+
+          <section class="adm-sec">
+            <h4>👑 عضوية VIP</h4>
+            <p class="adm-hint">اشتراك مدفوع بـ USDT أو GRAM من محفظة اللاعب، والفلوس بتوصل على «محفظة رسوم التفعيل». بيبدأ لوحده أول ما الدفع يوصل، وبيوصلك رسالة.</p>
+            <label for="adm-vip-on">الحالة</label>
+            <select id="adm-vip-on" class="input-3d"><option value="off">🔒 مقفول: مش ظاهر للاعيبة</option><option value="on">✅ مفتوح: أي لاعب يقدر يشترك</option></select>
+            <div class="grid-3">
+              <div><label for="adm-vip-price">السعر (دولار)</label><input type="number" min="0.5" max="1000" step="0.5" id="adm-vip-price" class="input-3d"></div>
+              <div><label for="adm-vip-days">المدة (يوم)</label><input type="number" min="1" max="365" step="1" id="adm-vip-days" class="input-3d"></div>
+              <div><label for="adm-vip-max">أقصى أعضاء (0 = من غير حد)</label><input type="number" min="0" step="1" id="adm-vip-max" class="input-3d"></div>
+            </div>
+            <div class="grid-3">
+              <div><label for="adm-vip-ref">نسبة الإحالة %</label><input type="number" min="0" max="100" step="0.5" id="adm-vip-ref" class="input-3d"></div>
+              <div><label for="adm-vip-off">خصم الترويج %</label><input type="number" min="0" max="90" step="1" id="adm-vip-off" class="input-3d"></div>
+              <div><label for="adm-vip-hours">السحب يتدفع خلال (ساعة)</label><input type="number" min="1" max="720" step="1" id="adm-vip-hours" class="input-3d"></div>
+            </div>
+            <div class="grid-2">
+              <div><label for="adm-vip-wdmax">أقصى مبلغ للسحب الواحد (0 = من غير حد)</label><input type="number" min="0" id="adm-vip-wdmax" class="input-3d"></div>
+              <div><label for="adm-vip-day">عملات سحوبات VIP كلها في اليوم (0 = من غير حد)</label><input type="number" min="0" id="adm-vip-day" class="input-3d"></div>
+            </div>
+            <p class="adm-hint">عملات VIP اليومية زيادة على الدور العادي، فمحدش في الدور بيتأخر بسببهم. السحب بيبقى VIP لو اتطلب بعد الاشتراك بس. ولو قفلت VIP، الأعضاء بيفضلوا بمميزاتهم لحد آخر مدتهم.</p>
+            <div id="adm-vip-status" class="adm-preview"></div>
+            <details class="adm-po" id="adm-vip-box">
+              <summary>👑 الأعضاء</summary>
+              <div id="adm-vip-list" style="margin-top:8px;"></div>
+              <p class="adm-po-note">لو لاعب دفع والبوت مشافش الدفع، ضيفه من هنا برقم حسابه (ID). لو هو عضو، الأيام بتزيد على مدته.</p>
+              <div class="grid-3" style="align-items:end;grid-template-columns:1.5fr .9fr 1fr;">
+                <div><label for="adm-vip-id">رقم الحساب</label><input type="text" inputmode="numeric" id="adm-vip-id" class="input-3d" dir="ltr" autocomplete="off" placeholder="123456789"></div>
+                <div><label for="adm-vip-add-days">عدد الأيام</label><input type="number" min="1" max="365" step="1" id="adm-vip-add-days" class="input-3d" placeholder="30"></div>
+                <div><button type="button" class="btn-3d-dark" id="btn-adm-vip-add" style="margin-bottom:8px;">➕ ضيفه</button></div>
+              </div>
+            </details>
           </section>
 
           <section class="adm-sec">
@@ -1521,8 +1627,8 @@
             <p class="adm-hint">البوت بينشر البوست بنفسه، وإيموجي باقته (<span dir="ltr">🌌 ⚡ 🛰️ 🧑‍🚀 🚀 🌠 🔋 🌟 ✅ 💎 📢 💸</span>) بيظهر مميز. اكتب **الكلام** بين نجمتين عشان يبقى Bold. لازم البوت يكون أدمن في القناة، ولينكها محفوظ في الإعدادات.</p>
             <p class="adm-hint">⚠️ تيليجرام بيسمح للبوت بالإيموجي المميز في الجروب بس، مش في القنوات. للقنوات دوس «📩 ابعتهولي»: البوست هيوصلك في شات البوت، حوّله (<bdi dir="ltr">Forward</bdi>) للقناة واختار <bdi dir="ltr" style="white-space:nowrap">«Hide sender name»</bdi>، والإيموجي المميز هيفضل.</p>
             <div class="grid-2">
-              <div><label for="adm-post-to">فين</label><select id="adm-post-to" class="input-3d"><option value="news">📢 قناة التحديثات: التعريف</option><option value="payouts">💸 قناة السحوبات</option><option value="chat">💬 جروب الشات: القواعد والأسئلة</option><option value="coin">🪙 قناة التحديثات: إطلاق العملة (بعد البول)</option><option value="promo_ar">📣 منشور دعاية بالعربي (لقناتك)</option><option value="promo_en">📣 منشور دعاية بالإنجليزي (لقناتك)</option><option value="verify_ar">🛡️ قناة التحديثات: طلب توثيق العملة (عربي)</option><option value="verify_en">🛡️ قناة التحديثات: طلب توثيق العملة (إنجليزي)</option><option value="verified_ar">✅ قناة التحديثات: العملة اتوثّقت (عربي)</option><option value="verified_en">✅ قناة التحديثات: العملة اتوثّقت (إنجليزي)</option><option value="upd_chat">⚙️ تحديث المكافآت ← جروب الشات</option><option value="upd_news">⚙️ تحديث المكافآت ← قناة التحديثات</option><option value="liq_news">💧 فلوس الإعلانات للسيولة ← قناة التحديثات</option><option value="liq_chat">💧 فلوس الإعلانات للسيولة ← جروب الشات</option><option value="contest_news">🏆 مسابقة الدعوات ← قناة التحديثات</option><option value="contest_chat">🏆 مسابقة الدعوات ← جروب الشات</option><option value="winners_news">🏆 فايزين المسابقة ← قناة التحديثات</option><option value="winners_chat">🏆 فايزين المسابقة ← جروب الشات</option></select></div>
-              <div><label for="adm-post-img">الصورة</label><select id="adm-post-img" class="input-3d"><option value="news">صورة التحديثات</option><option value="payouts">صورة السحوبات</option><option value="chat">صورة الشات</option><option value="promo_ar">صورة الدعاية (عربي)</option><option value="promo_en" selected>صورة الدعاية (إنجليزي)</option><option value="verify_ar">صورة طلب التوثيق (عربي)</option><option value="verify_en">صورة طلب التوثيق (إنجليزي)</option><option value="verified_ar">صورة العملة اتوثّقت (عربي)</option><option value="verified_en">صورة العملة اتوثّقت (إنجليزي)</option><option value="contest">صورة مسابقة الدعوات</option><option value="">من غير صورة</option></select></div>
+              <div><label for="adm-post-to">فين</label><select id="adm-post-to" class="input-3d"><option value="news">📢 قناة التحديثات: التعريف</option><option value="payouts">💸 قناة السحوبات</option><option value="chat">💬 جروب الشات: القواعد والأسئلة</option><option value="coin">🪙 قناة التحديثات: إطلاق العملة (بعد البول)</option><option value="promo_ar">📣 منشور دعاية بالعربي (لقناتك)</option><option value="promo_en">📣 منشور دعاية بالإنجليزي (لقناتك)</option><option value="verify_ar">🛡️ قناة التحديثات: طلب توثيق العملة (عربي)</option><option value="verify_en">🛡️ قناة التحديثات: طلب توثيق العملة (إنجليزي)</option><option value="verified_ar">✅ قناة التحديثات: العملة اتوثّقت (عربي)</option><option value="verified_en">✅ قناة التحديثات: العملة اتوثّقت (إنجليزي)</option><option value="upd_chat">⚙️ تحديث المكافآت ← جروب الشات</option><option value="upd_news">⚙️ تحديث المكافآت ← قناة التحديثات</option><option value="liq_news">💧 فلوس الإعلانات للسيولة ← قناة التحديثات</option><option value="liq_chat">💧 فلوس الإعلانات للسيولة ← جروب الشات</option><option value="contest_news">🏆 مسابقة الدعوات ← قناة التحديثات</option><option value="contest_chat">🏆 مسابقة الدعوات ← جروب الشات</option><option value="winners_news">🏆 فايزين المسابقة ← قناة التحديثات</option><option value="winners_chat">🏆 فايزين المسابقة ← جروب الشات</option><option value="line_news">🎟️ دور السحب ← قناة التحديثات</option><option value="line_chat">🎟️ دور السحب ← جروب الشات</option><option value="vip_news">👑 عضوية VIP ← قناة التحديثات</option><option value="vip_chat">👑 عضوية VIP ← جروب الشات</option></select></div>
+              <div><label for="adm-post-img">الصورة</label><select id="adm-post-img" class="input-3d"><option value="news">صورة التحديثات</option><option value="payouts">صورة السحوبات</option><option value="chat">صورة الشات</option><option value="promo_ar">صورة الدعاية (عربي)</option><option value="promo_en" selected>صورة الدعاية (إنجليزي)</option><option value="verify_ar">صورة طلب التوثيق (عربي)</option><option value="verify_en">صورة طلب التوثيق (إنجليزي)</option><option value="verified_ar">صورة العملة اتوثّقت (عربي)</option><option value="verified_en">صورة العملة اتوثّقت (إنجليزي)</option><option value="contest">صورة مسابقة الدعوات</option><option value="vip">صورة VIP</option><option value="">من غير صورة</option></select></div>
             </div>
             <div id="adm-post-where" class="adm-preview"></div>
             <div id="adm-post-coin" class="adm-preview" hidden></div>
@@ -1616,6 +1722,23 @@
       <button type="button" class="act-pay" id="btn-act-pay"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg><span id="act-pay-lbl"></span></button>
       <button type="button" class="act-recon" id="btn-act-recon" hidden data-i18n="act_reconnect">Reconnect wallet</button>
       <button type="button" class="link-btn act-later" id="btn-act-later" data-i18n="act_later">Later</button>
+    </div>
+  </div>
+
+  <!-- VIP (24-12-2026): what it gives, and the payment from the player's wallet in USDT or GRAM -->
+  <div class="sheet-back" id="vip-sheet" hidden>
+    <div class="sheet vip-sheet" role="dialog" aria-modal="true" aria-labelledby="vip-title">
+      <div class="sheet-grip"></div>
+      <div class="sheet-head"><h3 id="vip-title"><span class="vip-emb"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-crown" xlink:href="#pl-crown"/></svg></span><span>PULSAR VIP<small id="vip-sub"></small></span></h3><button type="button" class="sheet-x" id="btn-close-vip" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="vip-body">
+        <ul class="vip-perks" id="vip-perks"></ul>
+      </div>
+      <p class="vip-note" id="vip-note"></p>
+      <div id="vip-buy">
+        <div class="seg vip-cur" role="radiogroup" aria-label="USDT / GRAM"><button type="button" role="radio" data-cur="usdt">USDT</button><button type="button" role="radio" data-cur="gram">GRAM</button></div>
+        <button type="button" class="act-pay vip-pay" id="btn-vip-pay"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-crown" xlink:href="#pl-crown"/></svg><span id="vip-pay-lbl"></span></button>
+        <p class="vip-foot" id="vip-foot"></p>
+      </div>
     </div>
   </div>
 
@@ -1804,6 +1927,40 @@
         day:"День", claimed:"Получено", no_refs_yet:"Пока нет приглашённых друзей.", day_of:"День {n} из 7", daily_next:"Следующая награда через {t}", claim_today:"Забрать {n}", earn_more:"Ещё способы заработать", done_lbl:"Готово", level_lbl:"Уровень", boost_need:"Держите ещё {n} {coin} в кошельке, чтобы открыть уровень {l}", boost_max:"Вы достигли максимального уровня", lvl_cur:"Текущий", lvl_open:"Открыт", lvl_hold:"Нужно {n}", ref_rule_1:"Друг становится активным, когда держит {n}+ монет в подключённом кошельке", ref_rule_2:"Вы получаете {p}% от всего, что собирает активный друг", ref_rule_2l:"Вы получаете {p}% от всего, что собирает друг на уровне {l} и выше", ref_rule_lv:"Друг становится активным на уровне {l}: {n}+ монет в подтверждённом кошельке", wallet_on:"Подключён", wallet_off:"Не подключён", wallet_none:"Кошелёк ещё не подключён", max_btn:"Макс", wd_ok:"Вывод доступен", wd_keep:"Держите {n} {coin} в кошельке с момента заявки до выплаты. Если продать или перевести их даже ненадолго, вывод отклонят.", wd_keep_wait:"{s}: {w}. Держите {n} {coin} в том же кошельке до выплаты. Если продать или перевести их даже ненадолго, вывод отклонят.", wd_lock:"Держите {p}% ({n} {coin}) в подключённом кошельке для вывода", wd_none:"Выводов пока нет", wd_wait:"Следующий вывод через {t}", bounty_wait:"Следующая ссылка через {t}", bounty_r4:"Не удаляйте пост: проверка через {h} ч после отправки", bounty_r5:"Одна ссылка за раз, следующая — через {g} ч", bounty_r5_0:"Одна ссылка за раз", bounty_r6:"В вашем канале или аккаунте должно быть не меньше {n} подписчиков", bounty_subs_low:"В канале должно быть не меньше {n} подписчиков, сейчас {c}", bounty_pending:"Ваша ссылка на проверке. Новую можно отправить после проверки", bounty_sent_h:"Отправлено! Не удаляйте пост: проверка через {h} ч", settings_sub:"Язык и звук", st_pending:"В обработке", st_paid:"Выплачено", st_rejected:"Отклонено", ref_st_active:"Активен", ref_st_pending:"Ожидание", tx_btn:"TX", ranks:"Кадет,Пилот,Штурман,Инженер,Командир,Капитан,Майор,Полковник,Адмирал,Пульсар", levels_title:"Уровни", lvl_rule:"Скорость считается только по монетам, которые оставались в кошельке с последнего сбора.", lvl_soon:"Со след. сбора", lvl_next_collect:"Уровень {l} начнётся со следующего сбора", lvl_connect:"Подключите кошелёк TON и держите {coin}, чтобы майнить быстрее", lvl_verify:"Подтвердите кошелёк, чтобы монеты учитывались для уровней", wverify_btn:"Подтвердить кошелёк", wallet_verified:"Кошелёк подтверждён", verify_failed:"Кошелёк подключён, но не подтверждён. Нажмите «Подтвердить кошелёк» ещё раз", wallet_ver:"Подтверждён", wallet_unver:"Не подтверждён", ref_rule_act:"Вы получаете {n} монет, когда друг активирует майнинг", wallet_loading:"Кошелёк ещё загружается, попробуйте снова", goal_title:"Цели экипажа", goal_meta:"Активировали: {n}", goal_note:"Считаются друзья, активировавшие майнинг по вашей ссылке", goal_all:"Все цели достигнуты", goal_meta_lvl:"Уровень {l}+: {n}", goal_note_lvl:"Считаются друзья по вашей ссылке, достигшие уровня {l}", lv_chip:"Ур. {l}", lvl_all:"Все уровни ({n})", lvl_less:"Свернуть", lt_hold:"Холд", lt_day:"В день", hold_title:"Держите {coin}", hold_verify:"Подтвердите кошелёк, чтобы получать {p} в день", hold_activate:"Сначала активируйте майнинг", hold_start_sub:"{p} в день за монеты, которые лежат 24 ч", hold_need:"Держите {n}+ {coin} в кошельке, чтобы начать", hold_count:"Учитывается {n} {coin}", hold_ready:"24 часа прошли", hold_start_btn:"Начать", hold_claim_btn:"Забрать", hold_verify_btn:"Подтвердить", hold_act_btn:"Активировать", hold_started:"Отсчёт начался: держите {n} {coin} 24 часа", hold_got:"{n} {coin} за холд!", hold_none:"Без награды: в кошельке было меньше {n} {coin} за эти 24 часа", story_btn:"В историю", story_text:"⛏️ Майню {coin} в PULSAR. Присоединяйся к моему экипажу: {link}", story_fail:"Ваш Telegram пока не умеет публиковать истории отсюда", ct_title:"Еженедельный конкурс приглашений", ct_left:"Осталось {t}", ct_mine:"Ваши очки за неделю: {n}", ct_mine_r:"Ваши очки за неделю: {n} · место {r}", ct_note:"Очко за каждого друга по вашей ссылке, достигшего уровня {l} на этой неделе. Призы зачисляются на баланс.", ct_empty:"На этой неделе очков пока нет. Будьте первым!", name_task_title:"Добавьте бота к своему имени", every_h:"Каждые {h} ч", name_copied:"{h} скопирован: вставьте его в имя в Telegram", name_none:"{h} пока нет в вашем имени в Telegram", name_hint:"Добавьте {h} к имени в Telegram (Настройки, затем «Изменить профиль») и снова нажмите «Забрать». Не засчиталось? Закройте приложение и откройте снова.", name_got:"{n} {coin} за бота в имени!", story_task_title:"Поделитесь PULSAR в истории", story_share_btn:"Поделиться", story_early:"Сначала опубликуйте историю, затем нажмите «Забрать»", story_again:"Нажмите «Поделиться» и опубликуйте историю", story_got:"{n} {coin} за историю!", adv_already:"Вы уже в этом канале", adv_need_act:"Сначала активируйте майнинг, чтобы зарабатывать на каналах", adv_got:"{n} {coin} за вступление!", adv_join_first:"Сначала вступите в канал, затем нажмите «Проверить»", adv_ended:"Эта кампания завершена", promo_title:"Продвиньте канал или бота", promo_desc:"Получите реальных подписчиков и пользователей: игроки PULSAR вступают в ваш канал, открывают вашего бота или ссылку за награду. Оплата один раз, в GRAM.", promo_r1:"Только публичные каналы", promo_r2:"Добавьте {bot} в админы канала (без прав), чтобы бот видел, кто вступил", promo_r3:"Сначала вы платите, затем мы проверяем задание. Если не одобрим — вернём оплату", promo_price:"Цена за {n} подписчиков", promo_send:"Оплатить и отправить на проверку", promo_sent:"Отправлено! Напишем вам после проверки", promo_mine:"Ваши кампании", st_review:"На проверке", st_approved:"Одобрено", st_live:"Идёт", st_done:"Завершена", st_rejected:"Отклонено", st_stopped:"Остановлена", promo_pay:"Оплатить {usd}", promo_pay_note:"Одобрено! Оплатите {usd} в GRAM, чтобы запустить кампанию", promo_joined:"Вступили {n} из {t}", promo_wait:"Ждём ваш платёж в блокчейне…", promo_live:"Ваша кампания запущена!", promo_slow:"Платёж ещё не подтверждён. Подождите минуту и нажмите «Оплатить» снова — дважды вы не заплатите", promo_reason:"Причина: {r}",st_unpaid:"Ожидает оплаты",promo_pay_first:"Оплатите {usd} в GRAM, чтобы отправить задание на проверку",promo_paid:"Оплачено! Мы проверим задание и напишем вам",promo_refund:"Мы вернём {gram} на ваш кошелёк",promo_refunded:"{gram} возвращены на ваш кошелёк", promo_members:"{n} подписчиков", promo_users:"{n} пользователей", promo_price_u:"Цена за {n} пользователей", promo_k_channel:"Канал", promo_k_bot:"Бот", promo_k_link:"Ссылка", promo_r1_bot:"Игроки открывают вашего бота со страницы заданий", promo_r2_bot:"Награда — через 10 секунд после открытия", promo_r1_link:"Любая ссылка https: сайт, игра или мини-приложение", promo_r2_link:"Игроки получают награду через 10 секунд после открытия", promo_ph_bot:"@yourbot", promo_ph_link:"https://…", promo_title_bot:"Название (необязательно), например «Сыграй в мою игру»", promo_title_link:"Название задания, например «Сыграй в мою игру»", adv_open:"Открыть", adv_claim:"Забрать", adv_wait:"Откройте и побудьте несколько секунд, затем нажмите «Забрать»", adv_yours:"Ваша кампания", adv_did:"Выполнили: {n}", adv_head:"Спонсорские задания", adv_tag:"Реклама"
       }
     };
+    // the line and VIP (24-12-2026)
+    Object.assign(I18N.en, {
+      line_in:"{w} is in line", line_sent:"{w} is being sent to your wallet", line_of:"of {n}", line_eta:"Expected around {d}", line_by:"Expected by {d}", line_soon:"Next to be paid", line_next:"You can request the next one once this is paid.",
+      wd_waiting:"{w} is still in line. You can request again once it's paid.", max_wd_lbl:"Maximum",
+      vip_row:"Your own withdrawal line", vip_you:"You're a VIP", vip_until:"Active until {d}", vip_left:"{n} of {m} places left", vip_full:"All places are taken right now", vip_full_s:"Full",
+      vip_p1:"Your own withdrawal line", vip_p1s:"Usually paid within {h} hours", vip_p2:"No 24-hour wait", vip_p2s:"Request again as soon as the last one is paid", vip_p2m:"Request again as soon as the last one is paid, up to {n} each",
+      vip_p3:"{p}% of what your friends mine", vip_p3s:"Instead of {o}%", vip_p4:"VIP badge", vip_p4s:"A gold crown next to your name, also in the contest", vip_p5:"No full-screen ads", vip_p5s:"When you collect or claim your daily reward", vip_p6:"{p}% off promotions", vip_p6s:"When you promote your channel, bot or link",
+      vip_note:"VIP covers withdrawals you request after joining. The team's review and one account per person stay the same.", vip_note_h:"VIP covers withdrawals you request after joining. Keeping {p}% in your wallet, the team's review and one account per person stay the same.",
+      vip_pay:"Pay {a}", vip_renew:"Renew for {a}", vip_renew_s:"Renew", vip_in_gram:"{a} in GRAM", vip_foot_usdt:"USDT on the TON network, plus about {g} GRAM for the network fee. It doesn't renew by itself.", vip_foot_gram:"From your TON wallet, at today's rate. It doesn't renew by itself.",
+      vip_done:"You're a VIP now!", vip_slow:"The payment is taking longer than usual. VIP turns on by itself once it arrives.", vip_low:"This wallet has {a} USDT, and VIP costs {b}. Add USDT on the TON network, or pay in GRAM.", vip_closed:"VIP isn't open right now.", vip_connect:"Connect your TON wallet to pay", vip_confirming:"Confirming your payment…",
+      vip_max:"VIP withdrawals go up to {n} each.", vip_off:"VIP −{p}%"
+    });
+    Object.assign(I18N.ar, {
+      line_in:"السحب {w} في الدور", line_sent:"السحب {w} يُرسَل الآن إلى محفظتك", line_of:"من {n}", line_eta:"متوقع حوالي {d}", line_by:"متوقع قبل {d}", line_soon:"التالي في الدفع", line_next:"يمكنك طلب السحب التالي بعد دفع هذا السحب.",
+      wd_waiting:"السحب {w} ما زال في الدور. يمكنك طلب سحب جديد بعد دفعه.", max_wd_lbl:"الحد الأقصى",
+      vip_row:"دور سحب خاص بك", vip_you:"أنت عضو VIP", vip_until:"سارية حتى {d}", vip_left:"متبقي {n} من {m} مكانًا", vip_full:"كل الأماكن محجوزة حاليًا", vip_full_s:"مكتمل",
+      vip_p1:"دور سحب خاص بك", vip_p1s:"عادةً يُدفع خلال {h} ساعة", vip_p2:"بدون انتظار 24 ساعة", vip_p2s:"اطلب السحب التالي فور دفع السابق", vip_p2m:"اطلب السحب التالي فور دفع السابق، حتى {n} لكل سحب",
+      vip_p3:"{p}% من تعدين أصدقائك", vip_p3s:"بدلًا من {o}%", vip_p4:"شارة VIP", vip_p4s:"تاج ذهبي بجانب اسمك، وفي ترتيب المسابقة أيضًا", vip_p5:"بدون إعلانات ملء الشاشة", vip_p5s:"عند الجمع واستلام المكافأة اليومية", vip_p6:"خصم {p}% على الترويج", vip_p6s:"عند الترويج لقناتك أو البوت أو الرابط",
+      vip_note:"تشمل العضوية السحوبات التي تطلبها بعد الاشتراك. مراجعة الفريق وحساب واحد لكل شخص كما هما.", vip_note_h:"تشمل العضوية السحوبات التي تطلبها بعد الاشتراك. الاحتفاظ بـ {p}% في محفظتك ومراجعة الفريق وحساب واحد لكل شخص كما هي.",
+      vip_pay:"ادفع {a}", vip_renew:"جدّد مقابل {a}", vip_renew_s:"جدّد", vip_in_gram:"{a} بعملة GRAM", vip_foot_usdt:"USDT على شبكة TON، وحوالي {g} GRAM لرسوم الشبكة. لا تتجدد العضوية تلقائيًا.", vip_foot_gram:"من محفظة TON الخاصة بك بسعر اليوم. لا تتجدد العضوية تلقائيًا.",
+      vip_done:"أصبحت عضو VIP!", vip_slow:"تأكيد الدفع يستغرق وقتًا أطول من المعتاد. تبدأ العضوية تلقائيًا فور وصول الدفعة.", vip_low:"في هذه المحفظة {a} USDT، وسعر العضوية {b}. أضف USDT على شبكة TON، أو ادفع بعملة GRAM.", vip_closed:"عضوية VIP غير متاحة حاليًا.", vip_connect:"اربط محفظة TON لإتمام الدفع", vip_confirming:"ننتظر تأكيد دفعتك…",
+      vip_max:"الحد الأقصى لسحب VIP هو {n} في المرة.", vip_off:"VIP −{p}%"
+    });
+    Object.assign(I18N.ru, {
+      line_in:"Вывод {w} в очереди", line_sent:"Вывод {w} отправляется в ваш кошелёк", line_of:"из {n}", line_eta:"Ожидается примерно {d}", line_by:"Ожидается до {d}", line_soon:"Следующий на выплату", line_next:"Следующий вывод можно запросить после выплаты этого.",
+      wd_waiting:"Вывод {w} ещё в очереди. Новый можно запросить после его выплаты.", max_wd_lbl:"Максимум",
+      vip_row:"Своя очередь на вывод", vip_you:"Вы VIP", vip_until:"Действует до {d}", vip_left:"Осталось мест: {n} из {m}", vip_full:"Сейчас все места заняты", vip_full_s:"Мест нет",
+      vip_p1:"Своя очередь на вывод", vip_p1s:"Обычно выплачиваем в течение {h} ч", vip_p2:"Без ожидания 24 часов", vip_p2s:"Новый вывод сразу после выплаты прошлого", vip_p2m:"Новый вывод сразу после выплаты прошлого, до {n} за раз",
+      vip_p3:"{p}% от майнинга друзей", vip_p3s:"Вместо {o}%", vip_p4:"Значок VIP", vip_p4s:"Золотая корона рядом с именем, в том числе в конкурсе", vip_p5:"Без полноэкранной рекламы", vip_p5s:"При сборе и получении ежедневной награды", vip_p6:"Скидка {p}% на продвижение", vip_p6s:"При продвижении канала, бота или ссылки",
+      vip_note:"VIP действует для выводов, запрошенных после вступления. Проверка командой и один аккаунт на человека остаются.", vip_note_h:"VIP действует для выводов, запрошенных после вступления. Условие держать {p}% в кошельке, проверка командой и один аккаунт на человека остаются.",
+      vip_pay:"Оплатить {a}", vip_renew:"Продлить за {a}", vip_renew_s:"Продлить", vip_in_gram:"{a} в GRAM", vip_foot_usdt:"USDT в сети TON, плюс около {g} GRAM на комиссию сети. Автопродления нет.", vip_foot_gram:"С вашего TON-кошелька по сегодняшнему курсу. Автопродления нет.",
+      vip_done:"Теперь вы VIP!", vip_slow:"Подтверждение занимает больше времени, чем обычно. VIP включится сам, как только платёж придёт.", vip_low:"В этом кошельке {a} USDT, а VIP стоит {b}. Пополните USDT в сети TON или оплатите в GRAM.", vip_closed:"VIP сейчас недоступен.", vip_connect:"Подключите TON-кошелёк для оплаты", vip_confirming:"Подтверждаем платёж…",
+      vip_max:"Для VIP максимум {n} за один вывод.", vip_off:"VIP −{p}%"
+    });
     // the player's choice, else their Telegram language (04-12-2026: Arabic players opened the app in English)
     let currentLang = localStorage.getItem('vk_lang') || (() => { const lc = String((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || '').toLowerCase(); return lc.startsWith('ar') ? 'ar' : lc.startsWith('ru') ? 'ru' : 'en'; })();
     function applyTranslations() {
@@ -1852,7 +2009,10 @@
     const srvNow = () => Date.now() + srvOff;
     const hms = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return [Math.floor(t / 3600), Math.floor(t % 3600 / 60), t % 60].map(x => String(x).padStart(2, '0')).join(':'); };
     // never more than 24 hours (the network's delay can make the server's time look a moment ahead)
-    const wdWait = () => (lastWithdrawTime ? Math.min(86399000, lastWithdrawTime + 86400000 - srvNow()) : 0); // one withdrawal every 24 hours (the server's rule)
+    // VIP (24-12-2026): until when this player is one, and { left: places left } from the server while it's open to everyone
+    let vipUntil = 0, vipInfo = null;
+    const isVip = () => vipUntil > srvNow();
+    const wdWait = () => (lastWithdrawTime && !isVip() ? Math.min(86399000, lastWithdrawTime + 86400000 - srvNow()) : 0); // one withdrawal every 24 hours (the server's rule), not for a VIP
     const bountyWait = () => Math.max(0, bountyNextAt - srvNow()); // the next bounty link: the server says when (after the last one sent and the last approval, 05-12-2026)
     let pendingRefComm = 0;
     let adsWatched = 0, adTasksDone = 0;
@@ -1876,6 +2036,7 @@
     let needsActivation = false, isActivating = false, actResumeTried = false;
     const rewardF = () => (emission && Number.isFinite(Number(emission.factor)) ? Number(emission.factor) : 1);
     const trx = (k) => ((I18N[currentLang] || I18N.en)[k] || I18N.en[k] || k);
+    const fill = (k, o) => Object.entries(o).reduce((t, [a, b]) => t.split('{' + a + '}').join(b), trx(k)); // a text with its {parts} filled in
     const fmtR = (x) => Number(x || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
     const iso = (x) => '\u2066' + x + '\u2069'; // keeps numbers and $SYMBOLS in order inside Arabic text
     const fmtBig = (n) => n >= 1e6 ? +(n / 1e6).toFixed(n >= 1e7 ? 1 : 2) + 'M' : n >= 1e3 ? +(n / 1e3).toFixed(n < 1e4 ? 2 : 1) + 'K' : String(Math.floor(n));
@@ -2192,7 +2353,9 @@
     function promoPrice() {
       const n = Math.max(0, Math.floor(Number(document.getElementById('promo-count').value) || 0));
       document.getElementById('promo-price-lbl').textContent = trx(promoKind === 'channel' ? 'promo_price' : 'promo_price_u').replace('{n}', iso(cnt(n)));
-      document.getElementById('promo-price').textContent = usdTxt(Math.round((Number(config.advUsd) || 0) * n / 10) / 100);
+      const off = isVip() ? Math.min(90, Math.max(0, Number(config.vipAdOff) || 0)) : 0, tag = document.getElementById('promo-vip');
+      document.getElementById('promo-price').textContent = usdTxt(Math.round((Number(config.advUsd) || 0) * n * (100 - off) / 1000) / 100); // as the server counts it
+      tag.hidden = !off; tag.textContent = fill('vip_off', { p: off });
     }
     function renderPromo() {
       const card = document.getElementById('promo-card'), usd = Number(config.advUsd) || 0;
@@ -2417,6 +2580,7 @@
       refCommissionEarned = d.refCommissionEarned || 0;
       pendingRefComm = d.pendingRefComm || 0;
       lastWithdrawTime = d.lastWithdrawTime || 0;
+      vipUntil = Number(d.vipUntil) || 0; vipInfo = j.vip && typeof j.vip === 'object' ? j.vip : null;
       bountyLastAt = Number(d.bountyLastAt) || 0;
       bountyNextAt = d.bountyNextAt !== undefined ? Number(d.bountyNextAt) || 0 : (bountyLastAt ? bountyLastAt + 86400000 : 0);
       bountyPendingN = Number(d.bountyPending) || 0; // one link at a time
@@ -2442,6 +2606,7 @@
       renderBountyWait();
       finishBoot();
       resumeActivation();
+      resumeVip();
     }
 
     async function initCloudSync() {
@@ -2512,7 +2677,9 @@
             if (announce) {
               const kind = r.proven ? 'verified' : unverified ? 'unverified' : 'connected';
               // a new player: paying the activation is the next step, so it's asked right away
-              if (needsActivation && Number(config.activationFee) > 0) { SoundFX.buySuccess(); openActSheet(kind); }
+              const toVip = vipAfter; vipAfter = false;
+              if (toVip) { SoundFX.buySuccess(); openVip(); }
+              else if (needsActivation && Number(config.activationFee) > 0) { SoundFX.buySuccess(); openActSheet(kind); }
               else if (kind === 'verified') { SoundFX.buySuccess(); showToast("✅ " + trx('wallet_verified'), "#22c55e"); }
               else if (kind === 'unverified') showToast(trx('verify_failed'), "#d97706");
               else { SoundFX.buySuccess(); showToast("👛 " + trx('wallet_connected')); }
@@ -2630,7 +2797,7 @@
     let lastFullAd = 0;
     async function collectAd() {
       const id = String(config.adsInterBlockId || '').trim();
-      if (!/^int-\d+$/.test(id) || Date.now() - lastFullAd < 180000) return;
+      if (isVip() || !/^int-\d+$/.test(id) || Date.now() - lastFullAd < 180000) return; // a VIP sees none
       if (!window.Adsgram && !(await Promise.race([loadAdsgram(), new Promise((r) => setTimeout(() => r(false), 5000))]))) return;
       if (!window.Adsgram) return;
       lastFullAd = Date.now();
@@ -2735,6 +2902,7 @@
     }
 
     // the verified seal next to a friend who paid the mining activation (the server marks them: paid), 04-12-2026
+    const VIP_TAG = '<i class="vip-tag" role="img" aria-label="VIP"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-crown" xlink:href="#pl-crown"/></svg>VIP</i>';
     const REF_SEAL = '<svg class="ref-seal" viewBox="0 0 100 100" role="img" aria-label="Verified"><title>Verified</title><use href="#pl-seal" xlink:href="#pl-seal"/></svg>';
     function renderMyReferralsList() {
       const box = document.getElementById('my-referrals-list');
@@ -2755,7 +2923,7 @@
         return `
           <div class="ref-row">
             <span class="ref-av" style="background:${hue};">${esc([...name.trim()][0] || 'P').toUpperCase()}</span>
-            <div style="min-width:0;"><div class="ref-name"><bdi>${esc(name)}</bdi>${r.paid ? REF_SEAL : ''}</div><div class="ref-id">ID ${esc(String(r.id).slice(0, 5))}•••</div></div>
+            <div style="min-width:0;"><div class="ref-name"><bdi>${esc(name)}</bdi>${r.paid ? REF_SEAL : ''}${r.vip ? VIP_TAG : ''}</div><div class="ref-id">ID ${esc(String(r.id).slice(0, 5))}•••</div></div>
             <div class="ref-right"><div class="ref-tags">${lvChip}<span class="st ${isVer ? 'ok' : ''}">${esc(trx(isVer ? 'ref_st_active' : 'ref_st_pending'))}</span></div>${r.profit ? `<span class="ref-profit">+${esc(fmtR(r.profit))}</span>` : ''}</div>
           </div>`;
       }).join('');
@@ -2786,7 +2954,7 @@
         ? d.top.map(x => { // 12-12-2026 (owner): each player's Telegram photo and name; the first letter when there's no photo
             const pic = /^https:\/\/t\.me\/i\/userpic\/[\w./-]+$/.test(String(x.photo || '')) ? `<img src="${esc(x.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
             const first = esc((Array.from(String(x.name || 'P').trim())[0] || 'P').toUpperCase());
-            return `<li class="ct-row${x.me ? ' me' : ''}${x.r <= 3 ? ' p' + x.r : ''}"><span class="ct-r">${x.r <= 3 ? medal[x.r - 1] : esc(x.r)}</span><span class="ct-av" aria-hidden="true">${first}${pic}</span><span class="ct-name"><bdi>${esc(x.name)}</bdi></span><b class="ct-n" dir="ltr">${esc(fmtR(x.n))}</b></li>`;
+            return `<li class="ct-row${x.me ? ' me' : ''}${x.r <= 3 ? ' p' + x.r : ''}"><span class="ct-r">${x.r <= 3 ? medal[x.r - 1] : esc(x.r)}</span><span class="ct-av" aria-hidden="true">${first}${pic}</span><span class="ct-name"><bdi>${esc(x.name)}</bdi>${x.vip ? VIP_TAG : ''}</span><b class="ct-n" dir="ltr">${esc(fmtR(x.n))}</b></li>`;
           }).join('')
         : `<li class="ct-empty">${esc(trx('ct_empty'))}</li>`;
       const mine = d.mine || { n: 0, rank: 0 };
@@ -2929,7 +3097,7 @@
           : gl > 1 ? trx('ref_rule_lv').replace('{l}', iso(gl)).replace('{n}', iso(fmtR(glNeed)))
           : trx('ref_rule_1').replace('{n}', Number(config.refMinHold || 200).toLocaleString());
         // the share comes from collects at the friend level (2 by default) or higher; with level 1, from the activation
-        rr[1].textContent = goalLvl() > 1 ? trx('ref_rule_2l').replace('{p}', config.refClaimPercent ?? 5).replace('{l}', iso(goalLvl())) : trx('ref_rule_2').replace('{p}', config.refClaimPercent ?? 5);
+        rr[1].textContent = goalLvl() > 1 ? trx('ref_rule_2l').replace('{p}', myRefPct()).replace('{l}', iso(goalLvl())) : trx('ref_rule_2').replace('{p}', myRefPct());
       }
       renderLevelsGrid();
 
@@ -2952,6 +3120,7 @@
       renderSocial();
       renderAdv(); renderPromo();
 
+      renderVip();
       document.getElementById('prof-name').innerText = tgUser.first_name || "Player";
       document.getElementById('prof-username').innerText = tgUser.username ? "@" + tgUser.username : "@user";
       document.getElementById('prof-id').innerText = "ID " + CURRENT_UID;
@@ -3179,6 +3348,138 @@
       waitActivation(1).then(ok => { if (ok && needsActivation) onActivated(); });
     }
 
+    // ---- VIP (24-12-2026, owner): a 30-day membership paid from the player's wallet in USDT or GRAM ----
+    // The card on Profile shows while VIP is open, and to a member until the end. The server makes the payment (vipPay: a
+    // USDT transfer ready to sign, or a GRAM amount with a comment) and finds it on the blockchain (vipCheck).
+    let vipCur = 'usdt', vipBusy = false, vipAfter = false, vipResumed = false;
+    const vipSheet = document.getElementById('vip-sheet');
+    const myRefPct = () => { const p = Number(config.refClaimPercent ?? 5) || 0; return isVip() ? Math.max(p, Number(config.vipRefPercent) || 0) : p; };
+    const vipOpen = () => config.vipOn === true && !!vipInfo;
+    const vipFull = () => !isVip() && !!vipInfo && vipInfo.left === 0;
+    const vipDate = (ts) => dayText(ts, { day: 'numeric', month: 'short', year: 'numeric' });
+    function daysTxt(n) { // "30 days", with each language's plural
+      if (currentLang === 'ar') return n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n % 100 >= 3 && n % 100 <= 10 ? iso(n) + ' أيام' : iso(n) + ' يومًا';
+      if (currentLang === 'ru') { const a = n % 10, b = n % 100; return n + (a === 1 && b !== 11 ? ' день' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? ' дня' : ' дней'); }
+      return n + (n === 1 ? ' day' : ' days');
+    }
+    const VIP_ICO = { bolt: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', friends: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.7-5 5.5-5s4.9 1.8 5.5 5M16 5.2a3.2 3.2 0 0 1 0 5.9M17.5 14.3c1.7.7 2.7 2.2 3 4.7"/>',
+      crown: '<path d="M4 8l3.8 3.2L12 5l4.2 6.2L20 8l-1.5 9.5h-13z"/>', noad: '<rect x="3.5" y="5" width="17" height="12" rx="2.5"/><path d="M9 21h6M5 3.5l14 15"/>', horn: '<path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17.5 9a4 4 0 0 1 0 6"/>' };
+    function vipPerks() { // what it gives, from the settings; a perk that is off isn't listed
+      const c = config, n = (v) => Number(v) || 0, p = n(c.refClaimPercent), vp = n(c.vipRefPercent), most = n(c.vipWdMax);
+      return [['bolt', trx('vip_p1'), fill('vip_p1s', { h: iso(n(c.vipHours) || 48) })],
+        ['clock', trx('vip_p2'), most > 0 ? fill('vip_p2m', { n: iso(most.toLocaleString('en-US') + '\u00a0' + c.coinSym) }) : trx('vip_p2s')],
+        vp > p ? ['friends', fill('vip_p3', { p: vp }), fill('vip_p3s', { o: p })] : null,
+        ['crown', trx('vip_p4'), trx('vip_p4s')],
+        String(c.adsInterBlockId || '').trim() ? ['noad', trx('vip_p5'), trx('vip_p5s')] : null,
+        n(c.vipAdOff) > 0 && n(c.advUsd) > 0 ? ['horn', fill('vip_p6', { p: n(c.vipAdOff) }), trx('vip_p6s')] : null].filter(Boolean);
+    }
+    function renderVip() {
+      const me = isVip(), open = vipOpen(), full = vipFull(), set = (id, t) => { document.getElementById(id).textContent = t; };
+      const usd = Number(config.vipPrice) || 0, days = Math.floor(Number(config.vipDays)) || 30, max = Number(config.vipMax) || 0, busy = vipBusy || !!vipSent();
+      document.body.classList.toggle('is-vip', me);
+      document.getElementById('vip-card').hidden = !(me || open);
+      if (!me && !open) return closeVip();
+      set('vip-card-t', me ? trx('vip_you') : 'PULSAR VIP');
+      set('vip-card-s', busy ? trx('vip_confirming') : me ? fill('vip_until', { d: vipDate(vipUntil) }) : trx('vip_row'));
+      const price = document.getElementById('vip-card-p');
+      price.hidden = me && !open;
+      price.textContent = me ? trx('vip_renew_s') : full ? trx('vip_full_s') : iso(fmtR(usd) + ' USDT');
+      set('vip-sub', me ? fill('vip_until', { d: vipDate(vipUntil) }) : full ? trx('vip_full') : daysTxt(days) + (max > 0 ? ' · ' + fill('vip_left', { n: iso(vipInfo.left), m: iso(max) }) : ''));
+      document.getElementById('vip-perks').innerHTML = vipPerks().map(([i, t, d]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${VIP_ICO[i]}</svg><div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join('');
+      const hold = Number(config.holdPercentReq) || 0;
+      set('vip-note', hold > 0 ? fill('vip_note_h', { p: hold }) : trx('vip_note'));
+      document.getElementById('vip-buy').hidden = !open || full;
+      document.querySelectorAll('.vip-cur>button').forEach((b) => { const on = b.dataset.cur === vipCur; b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on)); });
+      const amt = vipCur === 'usdt' ? iso(fmtR(usd) + ' USDT') : fill('vip_in_gram', { a: iso(usdTxt(usd)) });
+      set('vip-pay-lbl', busy ? trx('vip_confirming') : fill(me ? 'vip_renew' : 'vip_pay', { a: amt }));
+      document.getElementById('btn-vip-pay').disabled = vipBusy;
+      set('vip-foot', vipCur === 'usdt' ? fill('vip_foot_usdt', { g: iso('0.05') }) : trx('vip_foot_gram'));
+    }
+    function openVip() {
+      if (!isVip() && !vipOpen()) return;
+      renderVip();
+      clearTimeout(vipSheet.__t); vipSheet.hidden = false; requestAnimationFrame(() => { vipSheet.classList.add('open'); vipMore(); });
+    }
+    const vipBody = vipSheet.querySelector('.vip-body'); // on a short screen the list scrolls: its end fades while there is more
+    const vipMore = () => vipBody.classList.toggle('more', vipBody.scrollHeight - vipBody.clientHeight - vipBody.scrollTop > 6);
+    vipBody.addEventListener('scroll', vipMore, { passive: true });
+    function closeVip() {
+      if (vipSheet.hidden) return;
+      vipSheet.classList.remove('open');
+      vipSheet.__t = setTimeout(() => { if (!vipSheet.classList.contains('open')) vipSheet.hidden = true; }, 260);
+    }
+    // a payment sent from this phone that isn't confirmed yet: { t: when, was: the end of VIP before it }, for a day
+    const vipKey = () => 'pl_vip_sent_' + CURRENT_UID;
+    function vipSent() {
+      try { const x = JSON.parse(lsGet(vipKey()) || 'null'); if (x && Date.now() - x.t < 86400000 && vipUntil <= Number(x.was) + 60000) return x; } catch (e) {}
+      return null;
+    }
+    async function vipArrived(tries, was) { // true once the payment is found (VIP runs longer than before it)
+      for (let i = 0; i < tries; i++) {
+        if (i) await new Promise((r) => setTimeout(r, 4000));
+        try { const r = await api('vipCheck'); if (r.paid || Number(r.until) > was + 60000) return true; } catch (e) {} // the network is busy: again
+      }
+      return false;
+    }
+    async function vipDone() {
+      lsDel(vipKey());
+      vipBusy = false;
+      SoundFX.buySuccess();
+      await refreshState().catch(() => {});
+      openVip();
+      showToast('👑 ' + trx('vip_done'), '#F59E0B');
+    }
+    const vipErr = (m) => {
+      const lo = /Not enough USDT in this wallet: ([\d.]+) of ([\d.]+)/.exec(m);
+      return lo ? fill('vip_low', { a: iso(fmtR(lo[1])), b: iso(fmtR(lo[2])) }) : /places are taken/.test(m) ? trx('vip_full') : /VIP is not open/.test(m) ? trx('vip_closed') : m;
+    };
+    async function vipBuy() {
+      if (vipBusy) return;
+      vipBusy = true; renderVip();
+      const was = vipUntil;
+      try {
+        const sent = vipSent();
+        if (sent && Date.now() - sent.t < 10 * 60000) { // sent a moment ago: look for it before asking to pay again
+          showToast(trx('promo_wait'), '#0284c7');
+          if (await vipArrived(4, Number(sent.was) || 0)) return await vipDone();
+          return showToast(trx('vip_slow'), '#d97706');
+        }
+        if (!(await needTonConnect())) return showToast('⚠️ ' + trx('wallet_loading'), '#ef4444');
+        try { await Promise.race([tonConnectUI.connectionRestored, new Promise((r) => setTimeout(r, 3000))]); } catch (e) {}
+        if (!tonConnectUI.connected) { // the wallet first; then this sheet comes back
+          userClickedConnect = true; vipAfter = true;
+          showToast(trx('vip_connect'), '#0284c7');
+          await prepareProof();
+          try { await tonConnectUI.openModal(); } catch (e) {}
+          return;
+        }
+        const acc = tonConnectUI.account || (tonConnectUI.wallet && tonConnectUI.wallet.account) || {};
+        const s = await api('vipPay', { cur: vipCur, from: acc.address || linkedWalletAddr });
+        if (s.paid) return await vipDone(); // one paid before was found
+        try {
+          await tonConnectUI.sendTransaction({ validUntil: Math.floor(Date.now() / 1000) + 360, messages: [{ address: s.to, amount: String(s.amount), payload: s.payload || commentPayload(s.comment) }] });
+        } catch (err) { SoundFX.error(); return showToast('⚠️ ' + trx('act_failed'), '#d97706'); }
+        lsSet(vipKey(), JSON.stringify({ t: Date.now(), was }));
+        showToast(trx('promo_wait'), '#0284c7');
+        if (await vipArrived(30, was)) return await vipDone();
+        showToast(trx('vip_slow'), '#d97706');
+      } catch (err) { SoundFX.error(); showToast('❌ ' + vipErr(err.message), '#ef4444'); }
+      finally { vipBusy = false; renderVip(); }
+    }
+    // the app was closed right after paying: look for the payment once when it opens again
+    function resumeVip() {
+      if (vipResumed || vipBusy) return;
+      vipResumed = true;
+      const x = vipSent();
+      if (!x) return lsDel(vipKey());
+      vipArrived(2, Number(x.was) || 0).then((ok) => { if (ok) vipDone(); });
+    }
+    document.getElementById('vip-card').addEventListener('click', () => { SoundFX.click(); openVip(); });
+    document.getElementById('btn-close-vip').addEventListener('click', closeVip);
+    vipSheet.addEventListener('click', (e) => { if (e.target === vipSheet) closeVip(); });
+    document.querySelectorAll('.vip-cur>button').forEach((b) => b.addEventListener('click', () => { if (vipBusy) return; vipCur = b.dataset.cur; SoundFX.click(); renderVip(); }));
+    document.getElementById('btn-vip-pay').addEventListener('click', (e) => { if (!isHumanClick(e)) return; closeVip(); vipBuy(); }); // the wallet's own window opens over the app
+
     function updateWdCalculation() {
       const amt = Math.max(config.minWithdraw, parseFloat(document.getElementById('wd-input-amt').value) || config.minWithdraw);
       const fee = Math.ceil(amt * (config.withdrawFeePercent / 100));
@@ -3189,16 +3490,43 @@
       document.getElementById('wd-req-hold-num').innerText = reqHold.toLocaleString();
       document.getElementById('wd-cur-hold-num').innerText = Math.floor(walletHold).toLocaleString();
       const sb = document.getElementById('wd-unlock-status'), ok = !!(linkedWalletAddr && walletHold >= reqHold), wait = wdWait();
-      if (wait > 0) { // asked in the last 24 hours: count down to the next one
+      const most = vipMost(), over = most > 0 && amt > most, inLine = wdInLine();
+      document.getElementById('wd-max-row').hidden = !most;
+      document.getElementById('wd-max-ui').innerText = most.toLocaleString();
+      renderWdLine(!!inLine);
+      if (inLine) { // one at a time: its place in line is shown above
+        sb.className = 'wd-status'; sb.innerText = '';
+      } else if (over) {
+        sb.className = 'wd-status lock'; sb.innerText = fill('vip_max', { n: iso(most.toLocaleString()) });
+      } else if (wait > 0) { // asked in the last 24 hours: count down to the next one
         sb.className = 'wd-status wait';
         sb.innerText = trx('wd_wait').replace('{t}', iso(hms(wait)));
       } else {
         sb.className = 'wd-status ' + (ok ? 'ok' : 'lock');
         sb.innerText = ok ? trx('wd_ok') : trx('wd_lock').replace('{p}', config.holdPercentReq).replace('{n}', iso(reqHold.toLocaleString())).replace('{coin}', iso(config.coinSym));
       }
-      document.getElementById('btn-wd-buy').hidden = ok;
-      document.getElementById('btn-request-wd').disabled = wait > 0;
+      document.getElementById('btn-wd-buy').hidden = ok || !!inLine;
+      document.getElementById('btn-request-wd').disabled = wait > 0 || over || !!inLine;
       renderWdKeep(reqHold);
+    }
+    // the line (24-12-2026: the owner pays a few a day, many wait, and players complained in the group). One waiting withdrawal
+    // a player; a VIP has one in the VIP line, whatever still waits in the normal one from before. The server says each one's
+    // place (q: { pos, of, days } or, in the VIP line, { vip, pos, of, by }).
+    const openWds = () => wdHistory.filter((w) => w.kind !== 'bounty' && /Pending|Sending/.test(String(w.status || ''))).sort((a, b) => (a.wdNum || 0) - (b.wdNum || 0));
+    const wdInLine = () => { const o = openWds().filter((w) => !isVip() || w.vip === true); return o[o.length - 1] || null; }; // the one that holds the next request back
+    const vipMost = () => (isVip() ? Math.max(0, Number(config.vipWdMax) || 0) : 0); // the most a VIP can ask for at once (0 = no limit)
+    const dayText = (ts, opt) => { try { return new Date(ts).toLocaleString(currentLang === 'ar' ? 'ar-EG-u-nu-latn' : currentLang === 'ru' ? 'ru-RU' : 'en-US', opt); } catch (e) { return new Date(ts).toDateString(); } };
+    function renderWdLine(holds) {
+      const box = document.getElementById('wd-line'), list = openWds();
+      const html = list.map((w) => {
+        const q = w.q || {}, sending = String(w.status).includes('Sending'), num = iso('#' + (Number(w.wdNum) || 0));
+        const when = sending ? '' : q.vip ? (Number(q.by) > srvNow() ? fill('line_by', { d: dayText(q.by, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) }) : trx('line_soon'))
+          : Number(q.days) > 0 ? fill('line_eta', { d: dayText(srvNow() + q.days * 86400000, { weekday: 'short', month: 'short', day: 'numeric' }) }) : '';
+        const pos = Number(q.pos) > 0 && !sending ? `<b>${esc(q.pos)}</b><small>${esc(fill('line_of', { n: Number(q.of) || 0 }))}</small>` : '<b aria-hidden="true">…</b>';
+        return `<div class="wl${w.vip ? ' vip' : ''}"><div class="wl-pos">${pos}</div><div class="wl-txt"><strong>${esc(fill(sending ? 'line_sent' : 'line_in', { w: num }))}${w.vip ? VIP_TAG : ''}</strong>${when ? `<span>${esc(when)}</span>` : ''}</div></div>`;
+      }).join('') + (list.length && holds ? `<div class="wl-next">${esc(trx('line_next'))}</div>` : '');
+      box.hidden = !list.length;
+      if (box.__html !== html) { box.__html = html; box.innerHTML = html; }
     }
     // the hold rule in words (owner, 24-12-2026, after a player sold his coins while waiting, bought them back and wasn't
     // paid: "add the condition that he must keep the coins from the time of the withdrawal"). The server pays only if the
@@ -3322,6 +3650,8 @@
       if (isWithdrawing || !isHumanClick(e)) return;
       if (!linkedWalletAddr) { SoundFX.error(); return showToast("❌ Connect TON Wallet first!", "#ef4444"); }
       const wait = wdWait();
+      const inLine = wdInLine(), waitTxt = (n) => '⏳ ' + fill('wd_waiting', { w: iso('#' + n) });
+      if (inLine) { SoundFX.error(); return showToast(waitTxt(inLine.wdNum), "#d97706"); }
       if (wait > 0) { SoundFX.error(); return showToast("⏳ " + trx('wd_wait').replace('{t}', iso(hms(wait))), "#d97706"); }
       const amt = parseFloat(document.getElementById('wd-input-amt').value) || 0;
       isWithdrawing = true;
@@ -3330,7 +3660,12 @@
         SoundFX.buySuccess();
         showToast(`✅ Withdrawal #${r.wdNum} Requested!`);
         await refreshState();
-      } catch (err) { SoundFX.error(); showToast("❌ " + err.message, "#ef4444"); }
+      } catch (err) {
+        SoundFX.error();
+        const n = /^Withdrawal #(\d+) is still waiting/.exec(err.message);
+        if (n) { showToast(waitTxt(n[1]), "#d97706"); refreshState().catch(() => {}); } // asked for on another phone
+        else showToast("❌ " + err.message, "#ef4444");
+      }
       finally { isWithdrawing = false; }
     }
 
@@ -3341,7 +3676,7 @@
       box.innerHTML = list.map(w => {
         const s = String(w.status || ''), paid = s.includes('Paid'), rej = s.includes('Reject');
         const tx = paid && /^https:\/\/tonviewer\.com\//.test(w.txLink || '') ? `<button type="button" class="h-tx" data-url="${esc(w.txLink)}">${esc(trx('tx_btn'))}</button>` : '';
-        return `<div class="h-row"><span class="h-num">#${esc(w.wdNum || 1)}${w.kind === 'bounty' ? `<span class="h-kind">${esc(trx('wd_bounty'))}</span>` : ''}</span><span class="h-amt">${esc(fmtR(w.net))} <small>${esc(config.coinSym)}</small></span><span class="h-end">${tx}<span class="st ${paid ? 'ok' : (rej ? 'no' : '')}">${esc(trx(paid ? 'st_paid' : (rej ? 'st_rejected' : 'st_pending')))}</span></span></div>`;
+        return `<div class="h-row"><span class="h-num">#${esc(w.wdNum || 1)}${w.kind === 'bounty' ? `<span class="h-kind">${esc(trx('wd_bounty'))}</span>` : w.vip ? VIP_TAG : ''}</span><span class="h-amt">${esc(fmtR(w.net))} <small>${esc(config.coinSym)}</small></span><span class="h-end">${tx}<span class="st ${paid ? 'ok' : (rej ? 'no' : '')}">${esc(trx(paid ? 'st_paid' : (rej ? 'st_rejected' : 'st_pending')))}</span></span></div>`;
       }).join('');
       box.querySelectorAll('.h-tx').forEach(b => b.addEventListener('click', () => { const u = b.getAttribute('data-url'); if (tg && tg.openLink) tg.openLink(u); else window.open(u, '_blank'); }));
     }
@@ -3440,7 +3775,7 @@
 
       const list = usersDB.filter(u => (!q || (u.name||"").toLowerCase().includes(q) || String(u.id).includes(q) || (qu.length > 1 && String(u.username||"").toLowerCase().includes(qu))) && (currentUserFilter==='all' || (currentUserFilter==='suspect'&&isSuspect(u)) || (currentUserFilter==='banned'&&u.banned)));
       const box = document.getElementById('adm-users-container');
-      box.innerHTML = list.map(u => `<div class="user-row-card ${isSuspect(u)?'suspect':''} ${u.banned?'banned':''}"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><div><strong>${esc(u.name)}</strong> (${esc(u.id)})<div style="font-size:10px;color:#94a3b8;">Last active: ${timeAgo(u.lastSeen)} · Hold: ${Math.floor(u.hold||0).toLocaleString('en-US')}${u.walletAddr ? (Number(u.holdReadAt) > 0 ? ` (read ${timeAgo(Number(u.holdReadAt))})` : ' (old read)') : ''} · Refs: ${(u.referrals||[]).length}${u.refPaidN ? ` (${Number(u.refPaidN)} paid${goalLvl() > 1 ? `, ${Number(u.refGoalN) || 0} at Lv ${goalLvl()}+` : ''})` : ''}${u.refGoalEarned ? ` · 🏆 ${esc(fmtR(u.refGoalEarned))}` : ''}${dupRefs(u) ? ` · <span style="color:#ef4444;">⚠️ ${dupRefs(u)} إحالة من نفس نوع جهازه</span>` : ''}</div></div><span class="badge-tag" style="background:${u.banned?'#ef4444':'#10b981'};">${u.banned?'Banned 🚫':'Active ✅'}</span></div><div class="grid-2"><button class="btn-3d-dark adm-ed" data-id="${esc(u.id)}">➕/➖ Balance (${Math.floor(u.mined||0)})</button><button class="btn-3d-dark adm-bn" data-id="${esc(u.id)}" style="color:${u.banned?'#22c55e':'#ef4444'};">${u.banned?'✅ Unban':'🚫 Ban'}</button></div><button type="button" class="adm-ck" data-id="${esc(u.id)}">🔍 فحص تعدد الحسابات</button><div class="adm-ck-out" data-id="${esc(u.id)}" hidden></div></div>`).join('');
+      box.innerHTML = list.map(u => `<div class="user-row-card ${isSuspect(u)?'suspect':''} ${u.banned?'banned':''}"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><div><strong>${esc(u.name)}</strong>${Number(u.vipUntil) > Date.now() ? ' 👑' : ''} (${esc(u.id)})<div style="font-size:10px;color:#94a3b8;">Last active: ${timeAgo(u.lastSeen)} · Hold: ${Math.floor(u.hold||0).toLocaleString('en-US')}${u.walletAddr ? (Number(u.holdReadAt) > 0 ? ` (read ${timeAgo(Number(u.holdReadAt))})` : ' (old read)') : ''} · Refs: ${(u.referrals||[]).length}${u.refPaidN ? ` (${Number(u.refPaidN)} paid${goalLvl() > 1 ? `, ${Number(u.refGoalN) || 0} at Lv ${goalLvl()}+` : ''})` : ''}${u.refGoalEarned ? ` · 🏆 ${esc(fmtR(u.refGoalEarned))}` : ''}${dupRefs(u) ? ` · <span style="color:#ef4444;">⚠️ ${dupRefs(u)} إحالة من نفس نوع جهازه</span>` : ''}</div></div><span class="badge-tag" style="background:${u.banned?'#ef4444':'#10b981'};">${u.banned?'Banned 🚫':'Active ✅'}</span></div><div class="grid-2"><button class="btn-3d-dark adm-ed" data-id="${esc(u.id)}">➕/➖ Balance (${Math.floor(u.mined||0)})</button><button class="btn-3d-dark adm-bn" data-id="${esc(u.id)}" style="color:${u.banned?'#22c55e':'#ef4444'};">${u.banned?'✅ Unban':'🚫 Ban'}</button></div><button type="button" class="adm-ck" data-id="${esc(u.id)}">🔍 فحص تعدد الحسابات</button><div class="adm-ck-out" data-id="${esc(u.id)}" hidden></div></div>`).join('');
       
       box.querySelectorAll('.adm-ed').forEach(b => b.addEventListener('click', async () => {
         const v = prompt("Enter amount (+ to add, - to subtract):");
@@ -3485,11 +3820,40 @@
       }, wait);
     }
 
-    let adminCfg = null;
+    let adminCfg = null, admLine = null, admVip = null; // today's line (paid so far) and the VIP members, from the server
+    // the VIP members, and VIP by hand for a payment the bot didn't see (24-12-2026)
+    function renderAdminVip() {
+      const v = admVip, st = document.getElementById('adm-vip-status'), box = document.getElementById('adm-vip-list');
+      if (!v) { st.textContent = ''; box.textContent = ''; return; }
+      const got = [v.usdt > 0 ? iso(fmtR(v.usdt) + ' USDT') : '', v.gram > 0 ? iso(fmtR(v.gram) + ' GRAM') : ''].filter(Boolean).join(' و');
+      st.style.color = v.on ? '#86EFAC' : 'var(--m)';
+      st.textContent = `${v.on ? '✅ مفتوح' : '🔒 مقفول'} · الأعضاء دلوقتي: ${iso(nf(v.n))}${v.max ? ' من ' + iso(nf(v.max)) : ''} · وصل لحد دلوقتي: ${got || 'مفيش'}`;
+      const list = v.list || [];
+      box.innerHTML = list.length ? list.map((m) => `<div class="adm-po-row"><span><b><bdi>${esc(m.name || '؟')}</bdi></b>${m.user && m.user !== 'user' ? ' <bdi dir="ltr">@' + esc(m.user) + '</bdi>' : ''}<small><bdi dir="ltr">${esc(m.id)}</bdi> · لحد ${esc(new Date(m.until).toLocaleDateString('en-GB'))}</small></span><button type="button" class="btn-3d-dark adm-vip-end" data-id="${esc(m.id)}">إنهاء</button></div>`).join('') : '<div class="adm-po-note">مفيش أعضاء لسه.</div>';
+      box.querySelectorAll('.adm-vip-end').forEach((b) => b.addEventListener('click', () => {
+        const m = list.find((x) => x.id === b.dataset.id);
+        if (m && confirm(`تنهي عضوية VIP بتاعة ${m.name || m.id} دلوقتي؟ الفلوس اللي دفعها مش بترجع لوحدها.`)) adminVipDo({ op: 'end', id: m.id }, b);
+      }));
+    }
+    async function adminVipDo(body, btn) {
+      const done = busyBtn(btn, '⏳');
+      try {
+        const r = await api('adminVip', body);
+        admVip = r; renderAdminVip();
+        showToast(body.op === 'give' ? `👑 ${r.name || body.id} بقى VIP لحد ${new Date(r.until).toLocaleDateString('en-GB')}` : 'العضوية انتهت');
+        if (body.op === 'give') { document.getElementById('adm-vip-id').value = ''; document.getElementById('adm-vip-add-days').value = ''; }
+      } catch (err) { showToast('❌ ' + err.message, '#ef4444'); }
+      done();
+    }
+    document.getElementById('btn-adm-vip-add').addEventListener('click', (e) => {
+      const id = document.getElementById('adm-vip-id').value.trim(), days = document.getElementById('adm-vip-add-days').value.trim();
+      if (!id) return showToast('✍️ اكتب رقم حساب اللاعب الأول', '#d97706');
+      adminVipDo({ op: 'give', id, ...(days ? { days } : {}) }, e.currentTarget);
+    });
     async function loadAdminData() {
       const j = await api("adminState");
-      usersDB = j.players || []; allWithdrawalsDB = j.withdrawals || []; adminCfg = j.config || null; autoPayInfo = j.autoPay || null; admCounts = j.counts || null;
-      renderAdminUsersList(); renderAdminWithdrawals(); renderAutoPayStatus(); postFill(false); adminFindSoon(0);
+      usersDB = j.players || []; allWithdrawalsDB = j.withdrawals || []; adminCfg = j.config || null; autoPayInfo = j.autoPay || null; admCounts = j.counts || null; admLine = j.line || null; admVip = j.vip || null;
+      renderAdminUsersList(); renderAdminWithdrawals(); renderAutoPayStatus(); renderAdminVip(); postFill(false); adminFindSoon(0);
       document.getElementById('adm-ads-url').value = j.adsRewardUrl || '';
       document.getElementById('adm-ads-task-url').value = j.adsTaskRewardUrl || '';
       const chs = (j.channels || []).filter(x => x && x.text);
@@ -3770,7 +4134,7 @@
       const a = autoPayInfo;
       if (!a || (!a.ready && !a.error && !a.wallet)) { el.style.color = 'var(--m)'; el.textContent = '➖ السحب التلقائي مش متظبط'; return; }
       const head = a.wallet ? `محفظة ${a.version || ''}: ${iso(fmtR(Math.floor(a.coins || 0)))} ${config.coinSym} و${iso(Number(a.ton || 0).toFixed(2))} GRAM` : '';
-      const today = a.max > 0 ? `اتبعت النهارده ${iso(fmtR(a.used || 0))}${a.day > 0 ? ' من ' + iso(fmtR(a.day)) : ''}` : '';
+      const today = a.max > 0 ? `اتبعت النهارده ${iso(fmtR(a.used || 0))}${a.day > 0 ? ' من ' + iso(fmtR(a.day)) : ''}${admVip && (admVip.on || admVip.n || a.vipUsed) ? `، و VIP: ${iso(fmtR(a.vipUsed || 0))}${a.vipDay > 0 ? ' من ' + iso(fmtR(a.vipDay)) : ''}` : ''}` : '';
       el.style.color = a.ready ? '#86EFAC' : '#f87171';
       el.innerHTML = [(a.ready ? '✅ شغال' : '❌ ' + (a.error || 'مش شغال')), head, today].filter(Boolean).map(esc).join('<br>');
     }
@@ -3912,11 +4276,24 @@
     function renderAdminWithdrawals() {
       const box = document.getElementById('adm-wd-requests-list');
       if (!allWithdrawalsDB.length) { box.innerHTML = "No withdrawal requests."; return; }
-      allWithdrawalsDB.sort((a, b) => (b.wdNum || 0) - (a.wdNum || 0));
-      box.innerHTML = allWithdrawalsDB.map(w => `
-        <div class="user-row-card">
+      // 24-12-2026: who waits comes first, in the order they're paid (VIP, bounties, then the oldest), and what's done is
+      // newest first, as before. Each one in the normal line shows its turn, and a VIP one the time it should be paid by.
+      const waits = (w) => /Pending|Sending/.test(String(w.status)), up = (a, b) => (a.wdNum || 0) - (b.wdNum || 0), L = admLine || {};
+      const open = allWithdrawalsDB.filter(waits).sort(up), bnt = open.filter((w) => w.kind === 'bounty'), vips = open.filter((w) => w.kind !== 'bounty' && w.vip === true), line = open.filter((w) => w.kind !== 'bounty' && w.vip !== true);
+      const past = allWithdrawalsDB.filter((w) => !waits(w)).sort((a, b) => up(b, a)), left = Math.max(0, (Number(L.perDay) || 0) - (Number(L.paid) || 0));
+      const vipH = Number((adminCfg || {}).vipHours) || 48, by = (w) => Number(w.timestamp) + vipH * 3600000;
+      const turn = (w) => {
+        const i = line.indexOf(w);
+        if (vips.includes(w)) { const late = Date.now() > by(w); return `<div class="adm-turn ${late ? 'late' : 'vip'}">👑 VIP · ${late ? '⏰ ميعاده فات' : 'ادفعه قبل'} <bdi dir="ltr">${esc(fmtDT(by(w)))}</bdi></div>`; }
+        return i < 0 ? '' : `<div class="adm-turn${i < left ? ' now' : ''}">${i < left ? 'دوره النهارده · ' : ''}الدور ${iso(i + 1)} من ${iso(line.length)}</div>`;
+      };
+      const head = (t, sub) => `<div class="adm-wl">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+      const group = (list, t, sub) => (list.length ? head(t, sub) + list.map(card).join('') : '');
+      const card = (w) => `
+        <div class="user-row-card${w.vip ? ' vip' : ''}">
+          ${turn(w)}
           <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-            <strong>🔢 #${esc(w.wdNum)} — ${esc(w.userName)}${w.kind === 'bounty' ? ' <span style="color:#FBBF24;">· 📣 بونتي</span>' : ''}</strong>
+            <strong>🔢 #${esc(w.wdNum)} — ${esc(w.userName)}${w.kind === 'bounty' ? ' <span style="color:#FBBF24;">· 📣 بونتي</span>' : w.vip && !waits(w) ? ' <span style="color:#FCD34D;">· 👑 VIP</span>' : ''}</strong>
             <span style="color:${w.status.includes('Paid') ? '#22c55e' : (w.status.includes('Rejected') ? '#ef4444' : (w.status.includes('Sending') ? '#fbbf24' : 'var(--gb)'))};font-weight:800;">${esc(w.status)}</span>
           </div>
           <div style="font-size:10px;color:var(--m);word-break:break-all;direction:ltr;margin-bottom:6px;">${esc(w.walletAddr)}</div>
@@ -3941,7 +4318,11 @@
             <button class="btn-3d-danger adm-wd-no" data-id="${esc(w.docId)}" style="padding:7px;font-size:10px;">❌ Reject</button>
             <button class="btn-3d-dark adm-wd-ban" data-id="${esc(w.docId)}" style="padding:7px;font-size:10px;color:#ef4444;grid-column:1/-1;">🚫 Ban user</button>
           </div>` : ''}
-        </div>`).join('');
+        </div>`;
+      box.innerHTML = group(vips, '👑 سحوبات VIP: ادفعها الأول', `${iso(vips.length)} مستني · اتدفع النهارده ${iso(fmtR(L.vipPaid || 0))}${L.vipDay ? ' من ' + iso(fmtR(L.vipDay)) : ''} ${config.coinSym}`)
+        + group(bnt, '📣 بونتي وافقت عليها')
+        + (line.length ? group(line, '🎟️ الدور: الأقدم فوق', `${iso(line.length)} مستني · اتدفع النهارده ${iso(L.paid || 0)}${L.perDay ? ' من ' + iso(L.perDay) : ''}`) : head('🎟️ الدور', 'مفيش حد مستني'))
+        + group(past, '✅ خلص');
 
       box.querySelectorAll('.adm-wd-ban').forEach(b => b.addEventListener('click', async () => {
         const item = allWithdrawalsDB.find(x => x.docId === b.getAttribute('data-id'));
@@ -3980,7 +4361,8 @@
       }));
     }
 
-    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-task-hours':'taskHours','adm-name-rew':'nameTaskReward','adm-story-rew':'storyTaskReward','adm-story-h':'storyTaskHours','adm-adv-usd':'advUsd','adm-adv-rew':'advReward','adm-adv-min':'advMin','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-ads-inter':'adsInterBlockId','adm-ads-task':'adsTaskBlockId','adm-adtask-rew':'adTaskReward','adm-adtask-max':'maxAdTasksPerDay','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-ch3':'channel3','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-chat-url':'chatUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-bounty-hold':'bountyHoldHours','adm-bounty-gap':'bountyGapHours','adm-bounty-subs':'bountyMinSubs','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-contest-prizes':'contestPrizes','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay' };
+    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-task-hours':'taskHours','adm-name-rew':'nameTaskReward','adm-story-rew':'storyTaskReward','adm-story-h':'storyTaskHours','adm-adv-usd':'advUsd','adm-adv-rew':'advReward','adm-adv-min':'advMin','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-ads-inter':'adsInterBlockId','adm-ads-task':'adsTaskBlockId','adm-adtask-rew':'adTaskReward','adm-adtask-max':'maxAdTasksPerDay','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-ch3':'channel3','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-chat-url':'chatUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-bounty-hold':'bountyHoldHours','adm-bounty-gap':'bountyGapHours','adm-bounty-subs':'bountyMinSubs','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-contest-prizes':'contestPrizes','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay',
+      'adm-wd-day':'wdPerDay','adm-vip-price':'vipPrice','adm-vip-days':'vipDays','adm-vip-max':'vipMax','adm-vip-ref':'vipRefPercent','adm-vip-off':'vipAdOff','adm-vip-hours':'vipHours','adm-vip-wdmax':'vipWdMax','adm-vip-day':'vipDayCoins' };
     // "3=1000, 5=2000" -> [{ n, r }]; [] = off; null = can't be read (the server checks the same way)
     function parseGoalsText(v) {
       const s = String(v ?? '').replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0).trim();
@@ -4063,6 +4445,7 @@
       const c = adminCfg || config;
       for (const [id, key] of Object.entries(ADMIN_FIELDS)) document.getElementById(id).value = c[key] ?? "";
       document.getElementById('adm-ads-verify').value = c.adsVerify === true ? 'on' : (c.adsVerify === false ? 'off' : 'auto');
+      document.getElementById('adm-vip-on').value = c.vipOn === true ? 'on' : 'off';
       previewGoals(); previewLevels(); previewDaily();
       document.getElementById('adm-minebal').value = Math.floor(minedInApp);
       document.getElementById('adm-holdbal').value = Math.floor(walletHold);
@@ -4090,7 +4473,7 @@
     document.getElementById('btn-settings').addEventListener('click', openSettings);
     document.getElementById('btn-wd-max').addEventListener('click', () => {
       const inp = document.getElementById('wd-input-amt');
-      inp.value = Math.max(Number(config.minWithdraw) || 0, Math.floor(minedInApp));
+      inp.value = Math.max(Number(config.minWithdraw) || 0, Math.min(vipMost() || Infinity, Math.floor(minedInApp)));
       wdTyped = true;
       updateWdCalculation();
     });
@@ -4233,6 +4616,7 @@
       }
       const av = document.getElementById('adm-ads-verify').value;
       if (av !== 'auto') settings.adsVerify = av;
+      settings.vipOn = document.getElementById('adm-vip-on').value;
       try {
         await api("adminSettings", { settings });
         await refreshState();
@@ -4268,8 +4652,8 @@
     // ("📩 ابعتهولي", then forward it), or the news channel
     // verify_ar / verify_en (05-12-2026): the Tonkeeper verification request is in, and why wallets warn about the coin
     // verified_ar / verified_en (07-12-2026): Tonkeeper accepted the request (ton-assets #6982 merged), with a green seal
-    const POST_TO = { news: 'news', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'news', promo_en: 'news', verify_ar: 'news', verify_en: 'news', verified_ar: 'news', verified_en: 'news', upd_chat: 'chat', upd_news: 'news', liq_news: 'news', liq_chat: 'chat', contest_news: 'news', contest_chat: 'chat', winners_news: 'news', winners_chat: 'chat' }; // the channel each post goes to
-    const POST_IMG = { news: 'promo_en', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'promo_ar', promo_en: 'promo_en', verify_ar: 'verify_ar', verify_en: 'verify_en', verified_ar: 'verified_ar', verified_en: 'verified_en', upd_chat: 'news', upd_news: 'news', liq_news: 'news', liq_chat: 'news', contest_news: 'contest', contest_chat: 'contest', winners_news: 'contest', winners_chat: 'contest' }; // the intro post: the app-screens picture (owner, 04-12-2026) // its picture (each fits the 1,024 a picture allows)
+    const POST_TO = { news: 'news', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'news', promo_en: 'news', verify_ar: 'news', verify_en: 'news', verified_ar: 'news', verified_en: 'news', upd_chat: 'chat', upd_news: 'news', liq_news: 'news', liq_chat: 'chat', contest_news: 'news', contest_chat: 'chat', winners_news: 'news', winners_chat: 'chat', line_news: 'news', line_chat: 'chat', vip_news: 'news', vip_chat: 'chat' }; // the channel each post goes to
+    const POST_IMG = { news: 'promo_en', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'promo_ar', promo_en: 'promo_en', verify_ar: 'verify_ar', verify_en: 'verify_en', verified_ar: 'verified_ar', verified_en: 'verified_en', upd_chat: 'news', upd_news: 'news', liq_news: 'news', liq_chat: 'news', contest_news: 'contest', contest_chat: 'contest', winners_news: 'contest', winners_chat: 'contest', line_news: 'payouts', line_chat: 'payouts', vip_news: 'vip', vip_chat: 'vip' }; // the intro post: the app-screens picture (owner, 04-12-2026) // its picture (each fits the 1,024 a picture allows)
     function postTemplate(to) {
       const c = adminCfg || {}, sym = c.coinSym || '$PLSR', at = (to2) => { const w = postWhere(to2); return w.startsWith('@') ? w : ''; };
       const pay = at('payouts'), news = at('news'), chat = at('chat'), bot = chanName(c.botUsername), play = bot ? ['🚀 Play: @' + bot] : [];
@@ -4277,7 +4661,7 @@
       const lv = buildLevelsText(num(c.lvl1PerDay), String(c.levelsHead || ''), num(c.levelStepHold), num(c.levelStepDay), num(c.levelCount)).levels || [[0, num(c.lvl1PerDay)]];
       const top = lv[lv.length - 1], act = num(c.activationFee) > 0 ? num(c.activationFee) + ' GRAM' : '';
       const minWd = n(c.minWithdraw) + ' ' + sym, holdP = num(c.holdPercentReq), feeP = num(c.withdrawFeePercent), refP = num(c.refClaimPercent), gl = Math.max(1, num(c.refGoalLevel));
-      const wdNeed = [minWd].concat(holdP > 0 ? [holdP + '% of the amount in your connected wallet'] : []).concat(['24 hours since your last request']);
+      const wdNeed = [minWd].concat(holdP > 0 ? [holdP + '% of the amount in your connected wallet'] : []).concat(['24 hours since your last request', 'no request still waiting']);
       // the weekly invite contest (14-12-2026, owner: «المسابقه كدا اشتغلت اعمل بقا بوست احترافي»): the prizes, how to score and the
       // week from the settings, English only, with its own picture; while the contest is off the ⟨ ⟩ part stops the send
       const pz = String(c.contestPrizes || '').split(/[^0-9]+/).filter(Boolean).map(Number).filter((x) => x > 0);
@@ -4314,6 +4698,28 @@
             '', '✅ **Fair play:** one account per person. Winners are checked before prizes are paid.',
             '', '🚀 ' + (bot ? `Start inviting: @${bot}` : 'Start inviting now!')]).join('\n');
       }
+      // the withdrawal line (24-12-2026): how it works now, so the group doesn't have to ask when; English only, from the settings
+      if (to === 'line_news' || to === 'line_chat') {
+        const per = num(c.wdPerDay);
+        return ['📢 **Withdrawals: see your place in line**', '', `Many withdrawals are waiting right now, so from today everyone can see their place in line${per > 0 ? " and about when they'll be paid" : ''}.`,
+          '', '⚡ **How it works:**', `• Oldest first${per > 0 ? `, about ${n(per)} a day` : ''}`, '• Open PULSAR → Profile to see your place', '• One request at a time: send the next one once the last is paid']
+          .concat(holdP > 0 ? ['', `🔋 **Keep your coins:** leave ${holdP}% of the amount in your connected wallet from your request until you're paid. If you sell or move it, even for a short time, the withdrawal is rejected.`] : [])
+          .concat(['', '✅ ' + (pay ? `Every payout is posted in ${pay} with its transaction link.` : 'Every payout is posted in our Payouts channel with its transaction link.'),
+            '', '🚀 Thank you for your patience. ' + (bot ? 'Keep mining: @' + bot : 'Keep mining!')]).join('\n');
+      }
+      // VIP (24-12-2026, owner), with its own picture; what is off in the settings is left out, and while VIP is off the ⟨ ⟩ part stops the send
+      if (to === 'vip_news' || to === 'vip_chat') {
+        const vp = num(c.vipRefPercent), most = num(c.vipWdMax), off = num(c.vipAdOff), days = num(c.vipDays) || 30, seats = num(c.vipMax), noAds = !!String(c.adsInterBlockId || '').trim();
+        const small = [noAds ? 'No full-screen ads' : '', off > 0 && num(c.advUsd) > 0 ? `${off}% off promoting your channel or bot` : ''].filter(Boolean).join(', and ');
+        return (c.vipOn === true ? [] : ['⟨عضوية VIP لسه مقفولة: افتحها من ⚙️ الإعدادات ← 👑 عضوية VIP، واحفظ، وبعدين دوس «↺ النص الجاهز»⟩', '']).concat(['👑 **PULSAR VIP is here**', '', `💸 **Your own withdrawal line:** usually paid within ${num(c.vipHours) || 48} hours`,
+          '⚡ **No 24-hour wait:** request again as soon as the last one is paid' + (most > 0 ? `, up to ${n(most)} ${sym} each` : '')])
+          .concat(vp > refP ? [`🧑‍🚀 **${vp}% from your friends' mining** instead of ${refP}%`] : [])
+          .concat(['🌟 **VIP badge** next to your name']).concat(small ? ['📢 ' + small] : [])
+          .concat(['', `💎 **${n(c.vipPrice)} USDT**, or the same in GRAM, for ${days} days.` + (seats > 0 ? ` ${n(seats)} places.` : ''),
+            '', `✅ **Fair for everyone:** VIP withdrawals have their own daily amount, so they don't slow down the normal line. VIP covers withdrawals requested after joining. ` + (holdP > 0 ? `Keeping ${holdP}% in your wallet, the` : 'The') + ` team's review and one account per person stay the same.`,
+            '', `🔋 VIP payments go into the ${sym} liquidity pool on STON.fi.`,
+            '', '🚀 ' + (bot ? `Join: @${bot} → Profile → PULSAR VIP` : 'Join: PULSAR → Profile → PULSAR VIP')]).join('\n');
+      }
       // ad revenue to liquidity (14-12-2026, owner: «ضيف انت البوست في البوت»): every GRAM advertisers pay for sponsored tasks
       // goes into the pool; English only, the price per 1,000 from the settings (left out while promotion is off)
       if (to === 'liq_news' || to === 'liq_chat') {
@@ -4344,7 +4750,7 @@
         .concat(c.hotWallet ? ['', '💎 Automatic payouts are sent from this wallet:', '`' + c.hotWallet + '`'] : [])
         .concat(['', '**How withdrawals work**', `⚡ From ${minWd}` + (feeP > 0 ? `, with a ${feeP}% fee` : '')])
         .concat(holdP > 0 ? [`🔋 Hold ${holdP}% of the amount in your connected wallet, from your request until you're paid`] : [])
-        .concat(['🛰️ One request every 24 hours', '✅ The team reviews each request, then the coins go to your wallet'])
+        .concat(['🛰️ One request at a time, at most one every 24 hours', '✅ Oldest first: the team reviews each request, then the coins go to your wallet'])
         .concat(num(c.bountyMax) > 0 ? ['', '📢 Bounty payouts for posts and videos about PULSAR are posted here too.'] : [])
         .concat(play.length ? [''].concat(play) : []).join('\n');
       if (to === 'chat') return ['🧑‍🚀 **Welcome to PULSAR Chat**', '', '**Rules**', '1. Be respectful. No spam and no links to other projects.',
@@ -4353,7 +4759,7 @@
         .concat(act ? [`⚡ **Why ${act}?** A one-time fee that turns mining on for your account and keeps fake accounts out.`] : [])
         .concat([`🔋 **Bought ${sym} but no new level?** Levels count the coins that stayed in your verified wallet since your last collect. Collect once after adding coins, and you mine at the new level from then on.`,
           `💸 **Can't withdraw yet?** You need ${wdNeed.slice(0, -1).join(', ')} and ${wdNeed[wdNeed.length - 1]}.` + (holdP > 0 ? ` Keep that ${holdP}% there until you're paid.` : ''),
-          '🛰️ **When do I get paid?** After the team reviews your request. ' + (pay ? `Every payout is posted in ${pay}.` : 'Every payout is posted in our Payouts channel.')])
+          '🛰️ **When do I get paid?** Oldest first: see your place in Profile. ' + (pay ? `Every payout is posted in ${pay}.` : 'Every payout is posted in our Payouts channel.')])
         .concat(refP > 0 ? [`🌟 **Referrals?** You get ${refP}% of what a friend mines` + (gl > 1 ? ` once they reach Level ${gl}.` : '.')] : [])
         .concat(news || play.length ? [''] : []).concat(play).concat(news ? ['📢 News: ' + news] : []).join('\n');
       // 04-12-2026: no line about locked liquidity (the owner isn't locking it yet), and "minting is closed" only once the
@@ -4465,7 +4871,7 @@
       if (/^winners_/.test(document.getElementById('adm-post-to').value)) postFill(true);
     }
     document.getElementById('adm-post-to').addEventListener('change', (e) => {
-      document.getElementById('adm-post-img').value = POST_IMG[e.target.value] ?? ''; postFill(/^(upd|liq|contest|winners)_/.test(e.target.value)); // the update, liquidity and contest posts always come up whole
+      document.getElementById('adm-post-img').value = POST_IMG[e.target.value] ?? ''; postFill(/^(upd|liq|contest|winners|line|vip)_/.test(e.target.value)); // the update, liquidity, contest, line and VIP posts always come up whole
       if (e.target.value === 'coin') loadCoin(); else { coinAsk++; document.getElementById('adm-post-coin').hidden = true; }
       if (/^winners_/.test(e.target.value)) loadWinners(); else winAsk++;
     });
