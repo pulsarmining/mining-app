@@ -832,9 +832,11 @@
     .adm-po-row b{font-weight:700;color:#fff}
     .adm-po-row small{display:block;margin-top:3px;font-size:10.5px;color:var(--m)}
     .adm-po-b{color:#FBBF24;font-weight:600}
-    .adm-top-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 0}
-    .adm-top-tab{min-height:36px;padding:6px 4px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:#C7D2FE;font:600 11px/1.2 Inter,sans-serif;cursor:pointer}
-    .adm-top-tab.on{background:rgba(139,92,246,.22);border-color:rgba(167,139,250,.7);color:#fff}
+    .adm-top-tabs,.adm-ny-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 0}
+    .adm-ny-tabs{margin:0 0 10px}
+    .adm-top-tab,.adm-ny-tab{min-height:36px;padding:6px 4px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:#C7D2FE;font:600 11px/1.2 Inter,sans-serif;cursor:pointer}
+    .adm-ny-tab{min-height:42px}.adm-ny-tab:disabled{opacity:.6}
+    .adm-top-tab.on,.adm-ny-tab.on{background:rgba(139,92,246,.22);border-color:rgba(167,139,250,.7);color:#fff}
     .adm-top-row{cursor:pointer;align-items:flex-start}
     .adm-top-who{min-width:0;flex:1}
     .adm-top-who small{overflow-wrap:anywhere}
@@ -924,12 +926,41 @@
     .ct-empty{font-size:12.5px;color:var(--m);text-align:center;padding:10px 0}
     .ct-mine{margin:10px 0 0;font-size:12.5px;font-weight:600;color:#DDD6FE;text-align:center}
     @media (prefers-reduced-motion: reduce){.dnode.active b::after,.gnode.ready .hex{animation:none}.lr-fill,.row-bar i{transition:none}}
+    /* New Year (24-12-2026, owner: «ونضيف في البوت تلج و حاجات بتاع راس السنه»): the app adds these only while it's on; nothing here takes a tap */
+    .ny-x{pointer-events:none}
+    body.ny .hud-profile{position:relative}
+    .ny-cap{position:absolute;left:-1px;right:-1px;top:-10px;width:calc(100% + 2px);height:24px;overflow:visible;z-index:3}
+    .collect-btn .ny-cap{left:19px;right:19px;top:-8px;width:calc(100% - 38px);height:22px}
+    .ny-lights{position:absolute;inset:0;z-index:3;overflow:hidden;border-radius:24px}
+    .ny-lights svg{position:absolute;left:0;top:0;width:100%;height:auto}
+    .ny-lights .ga,.ny-lights .gb{animation:ny-tw 2.6s ease-in-out infinite alternate}
+    .ny-lights .gb{animation-delay:-2.6s}
+    @keyframes ny-tw{0%,18%{opacity:.18}82%,100%{opacity:1}}
+    .ny-chip{position:absolute;left:50%;top:15%;z-index:4;transform:translateX(-50%);display:flex;align-items:center;gap:7px;height:30px;padding:0 13px 0 10px;border-radius:999px;white-space:nowrap;
+      background:rgba(8,13,38,.72);border:1px solid rgba(191,219,254,.34);box-shadow:0 4px 16px rgba(5,8,22,.45);color:#D7E6FF;font:600 12.5px/1 var(--display);font-variant-numeric:tabular-nums}
+    .ny-chip svg{width:14px;height:14px;flex:none}
+    .ny-snow{position:fixed;inset:0;z-index:50;overflow:hidden;contain:strict}
+    .ny-snow i{position:absolute;top:0;left:var(--x);width:var(--s);height:var(--s);opacity:var(--a);animation:ny-fall var(--d) linear var(--w) infinite}
+    .ny-snow i::before{content:"";display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#fff 22%,rgba(219,236,255,.7) 48%,rgba(219,236,255,0) 71%)}
+    .ny-snow i.c::before{display:none}
+    .ny-snow i svg{display:block;width:100%;height:100%;animation:ny-turn calc(var(--d) * .8) linear infinite}
+    @keyframes ny-fall{from{transform:translate3d(0,-26px,0)}to{transform:translate3d(var(--k),calc(100vh + 26px),0)}}
+    @keyframes ny-turn{to{transform:rotate(360deg)}}
+    .ny-fw{position:fixed;inset:0;width:100%;height:100%;z-index:150}
+    .ny-chip b{font-weight:700;color:#fff}
+    .ny-chip.now{border-color:rgba(252,211,77,.6);box-shadow:0 0 22px rgba(252,211,77,.28),0 4px 16px rgba(5,8,22,.45);color:#FDE68A}
+    @media (max-height:740px){.hud-profile .ny-cap{top:-12px}}
+    @media (max-height:600px){.ny-chip{display:none!important}}
+    @media (max-height:700px){.ny-chip{top:auto;bottom:44px;left:10px;transform:none;height:26px;padding:0 11px 0 8px;font-size:11.5px}} /* the reactor has no room above it there */
     /* light mode (weak phones, see the script in <head>): nothing moves on its own, the big blurs go; taps and sheets still animate */
     html.lite *,html.lite *::before,html.lite *::after{animation:none!important}
     html.lite #space-bg i,html.lite #boot-loader .bl-neb{filter:none}
     html.lite .hs-beams i.soft,html.lite #boot-loader .bl-beams i.soft{filter:none;opacity:.2}
     html.lite #boot-loader .bl-dust{display:none}
     html.lite #boot-loader{transition-duration:.15s}
+    body:has(#page-admin.active) .ny-snow{display:none} /* the owner reads numbers there */
+    html.lite .ny-snow{transition:opacity 2.5s ease} /* weak phones: a few flakes for the first seconds, then none */
+    html.lite .ny-snow i{animation:ny-fall var(--d) linear var(--w) infinite!important}
   </style>
 </head>
 <body oncontextmenu="return false;">
@@ -950,6 +981,8 @@
     <linearGradient id="pg-visor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#312E81"/><stop offset=".6" stop-color="#1E1B4B"/><stop offset="1" stop-color="#0B1236"/></linearGradient>
     <linearGradient id="pg-flame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#FDE68A"/><stop offset=".7" stop-color="#FB923C"/><stop offset="1" stop-color="#DB2777" stop-opacity="0"/></linearGradient>
     <linearGradient id="pg-handle" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4C1D95"/><stop offset="1" stop-color="#A78BFA"/></linearGradient>
+    <linearGradient id="ny-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#EDF5FF"/><stop offset="1" stop-color="#A9CBF0"/></linearGradient>
+    <symbol id="ny-flake" viewBox="0 0 24 24"><g fill="none" stroke="#EAF4FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.34 7l17.32 10M3.34 17L20.66 7"/><path d="M9.6 3.9L12 6.2l2.4-2.3M9.6 20.1l2.4-2.3 2.4 2.3M3.8 10.2L7 9.1l-.7-3.2M20.2 13.8L17 14.9l.7 3.2M3.8 13.8L7 14.9l-.7 3.2M20.2 10.2L17 9.1l.7-3.2"/></g></symbol>
     <linearGradient id="pg-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FEF3C7"/><stop offset=".35" stop-color="#FCD34D"/><stop offset=".75" stop-color="#F59E0B"/><stop offset="1" stop-color="#B45309"/></linearGradient>
   </defs></svg>
 
@@ -1400,6 +1433,18 @@
 
         <div id="adm-sub-set" style="display:none;" dir="rtl">
           <p class="adm-intro">كل رقم هنا بيتطبّق على كل اللاعيبة أول ما تضغط «حفظ» تحت خالص. الخانة اللي تسيبها فاضية بيفضل رقمها القديم.</p>
+
+          <section class="adm-sec" id="adm-ny">
+            <h4>❄️ زينة رأس السنة</h4>
+            <p class="adm-hint">تلج ولمبات وعدّاد لـ 2027، وألعاب نارية أول ما السنة الجديدة تبدأ عند كل لاعب في بلده. شكل بس ومفيهاش عملات، وبتختفي لوحدها يوم 8 يناير.</p>
+            <div class="adm-ny-tabs" role="group" aria-label="مين يشوف الزينة">
+              <button type="button" class="adm-ny-tab" data-v="off">🔒 مقفولة</button>
+              <button type="button" class="adm-ny-tab" data-v="me">👁️ ليا أنا بس</button>
+              <button type="button" class="adm-ny-tab" data-v="all">✅ لكل اللاعيبة</button>
+            </div>
+            <p class="adm-hint">الاختيار بيتحفظ أول ما تدوس عليه، من غير زرار «حفظ».</p>
+            <button type="button" class="btn-3d-dark" id="btn-adm-ny-show" style="margin-bottom:10px;">🎆 شوف احتفال نص الليل</button>
+          </section>
 
           <section class="adm-sec">
             <h4>⛏️ التعدين والمستويات</h4>
@@ -1951,7 +1996,8 @@
       vip_done:"You're a VIP now!", vip_slow:"The payment is taking longer than usual. VIP turns on by itself once it arrives.", vip_low:"This wallet has {a} USDT, and VIP costs {b}. Add USDT on the TON network, or pay in GRAM.", vip_closed:"VIP isn't open right now.", vip_connect:"Connect your TON wallet to pay", vip_confirming:"Confirming your payment…",
       vip_max:"VIP withdrawals go up to {n} each.", vip_off:"VIP −{p}%",
       vip_prep:"Preparing your payment…", vip_approve:"Approve the payment in your wallet", vip_alt:"Payment request didn't show in your wallet?", vip_re:"Or reconnect your wallet", vip_re_s:"The old link between your wallet and PULSAR may have ended. Reconnect, then pay again.",
-      vip_tr:"Pay straight from your wallet", vip_tr_s:"Opens your wallet with the transfer already filled in. Just confirm it.", vip_tr_c:"Sending by hand? Copy the comment exactly as it is: it tells us the payment is yours.", vip_to:"Address", vip_amt:"Amount", vip_cmt:"Comment", vip_open:"Open wallet", vip_tr_w:"Already paid? VIP starts by itself within a minute or two. Don't pay twice.", vip_back:"Back", vip_copied:"Copied"
+      vip_tr:"Pay straight from your wallet", vip_tr_s:"Opens your wallet with the transfer already filled in. Just confirm it.", vip_tr_c:"Sending by hand? Copy the comment exactly as it is: it tells us the payment is yours.", vip_to:"Address", vip_amt:"Amount", vip_cmt:"Comment", vip_open:"Open wallet", vip_tr_w:"Already paid? VIP starts by itself within a minute or two. Don't pay twice.", vip_back:"Back", vip_copied:"Copied",
+      ny_in:"2027 in {t}", ny_happy:"Happy New Year 2027"
     });
     Object.assign(I18N.ar, {
       wd_waiting:"يمكنك طلب السحب التالي بعد دفع السحب {w}.", wd_waiting_vip:"تُدفع سحوبات VIP عادةً خلال {h} ساعة. يمكنك طلب السحب التالي بعد دفع السحب {w}.", max_wd_lbl:"الحد الأقصى",
@@ -1963,7 +2009,8 @@
       vip_done:"أصبحت عضو VIP!", vip_slow:"تأكيد الدفع يستغرق وقتًا أطول من المعتاد. تبدأ العضوية تلقائيًا فور وصول الدفعة.", vip_low:"في هذه المحفظة {a} USDT، وسعر العضوية {b}. أضف USDT على شبكة TON، أو ادفع بعملة GRAM.", vip_closed:"عضوية VIP غير متاحة حاليًا.", vip_connect:"اربط محفظة TON لإتمام الدفع", vip_confirming:"ننتظر تأكيد دفعتك…",
       vip_max:"الحد الأقصى لسحب VIP هو {n} في المرة.", vip_off:"VIP −{p}%",
       vip_prep:"نجهّز الدفع…", vip_approve:"وافق على الدفع من محفظتك", vip_alt:"لم يظهر طلب الدفع في محفظتك؟", vip_re:"أو أعد ربط المحفظة", vip_re_s:"ربما انتهى الربط القديم بين محفظتك وPULSAR. أعد الربط ثم ادفع مرة أخرى.",
-      vip_tr:"ادفع من محفظتك مباشرة", vip_tr_s:"تُفتح محفظتك على تحويل جاهز، وما عليك إلا الموافقة.", vip_tr_c:"تحوّل بنفسك؟ انسخ التعليق (Comment) كما هو، فبه نعرف أن الدفعة لك.", vip_to:"العنوان", vip_amt:"المبلغ", vip_cmt:"التعليق", vip_open:"افتح المحفظة", vip_tr_w:"دفعت بالفعل؟ تبدأ العضوية تلقائيًا خلال دقيقة أو دقيقتين، فلا تدفع مرتين.", vip_back:"رجوع", vip_copied:"تم النسخ"
+      vip_tr:"ادفع من محفظتك مباشرة", vip_tr_s:"تُفتح محفظتك على تحويل جاهز، وما عليك إلا الموافقة.", vip_tr_c:"تحوّل بنفسك؟ انسخ التعليق (Comment) كما هو، فبه نعرف أن الدفعة لك.", vip_to:"العنوان", vip_amt:"المبلغ", vip_cmt:"التعليق", vip_open:"افتح المحفظة", vip_tr_w:"دفعت بالفعل؟ تبدأ العضوية تلقائيًا خلال دقيقة أو دقيقتين، فلا تدفع مرتين.", vip_back:"رجوع", vip_copied:"تم النسخ",
+      ny_in:"باقي {t} على 2027", ny_happy:"سنة جديدة سعيدة 2027"
     });
     Object.assign(I18N.ru, {
       wd_waiting:"Следующий вывод можно запросить после выплаты {w}.", wd_waiting_vip:"VIP-выводы обычно выплачиваются в течение {h} ч. Следующий можно запросить после выплаты {w}.", max_wd_lbl:"Максимум",
@@ -1975,7 +2022,8 @@
       vip_done:"Теперь вы VIP!", vip_slow:"Подтверждение занимает больше времени, чем обычно. VIP включится сам, как только платёж придёт.", vip_low:"В этом кошельке {a} USDT, а VIP стоит {b}. Пополните USDT в сети TON или оплатите в GRAM.", vip_closed:"VIP сейчас недоступен.", vip_connect:"Подключите TON-кошелёк для оплаты", vip_confirming:"Подтверждаем платёж…",
       vip_max:"Для VIP максимум {n} за один вывод.", vip_off:"VIP −{p}%",
       vip_prep:"Готовим платёж…", vip_approve:"Подтвердите платёж в кошельке", vip_alt:"Кошелёк не показал запрос на оплату?", vip_re:"Или переподключите кошелёк", vip_re_s:"Старая связь кошелька с PULSAR могла прерваться. Переподключите его и оплатите снова.",
-      vip_tr:"Оплатите прямо из кошелька", vip_tr_s:"Кошелёк откроется с готовым переводом, останется подтвердить.", vip_tr_c:"Отправляете вручную? Скопируйте комментарий без изменений: по нему мы узнаем ваш платёж.", vip_to:"Адрес", vip_amt:"Сумма", vip_cmt:"Комментарий", vip_open:"Открыть кошелёк", vip_tr_w:"Уже оплатили? VIP включится сам через минуту-две. Не платите дважды.", vip_back:"Назад", vip_copied:"Скопировано"
+      vip_tr:"Оплатите прямо из кошелька", vip_tr_s:"Кошелёк откроется с готовым переводом, останется подтвердить.", vip_tr_c:"Отправляете вручную? Скопируйте комментарий без изменений: по нему мы узнаем ваш платёж.", vip_to:"Адрес", vip_amt:"Сумма", vip_cmt:"Комментарий", vip_open:"Открыть кошелёк", vip_tr_w:"Уже оплатили? VIP включится сам через минуту-две. Не платите дважды.", vip_back:"Назад", vip_copied:"Скопировано",
+      ny_in:"До 2027: {t}", ny_happy:"С Новым 2027 годом!"
     });
     // the player's choice, else their Telegram language (04-12-2026: Arabic players opened the app in English)
     let currentLang = localStorage.getItem('vk_lang') || (() => { const lc = String((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || '').toLowerCase(); return lc.startsWith('ar') ? 'ar' : lc.startsWith('ru') ? 'ru' : 'en'; })();
@@ -2010,7 +2058,7 @@
       adminChatId: "",
       bountyHoldHours: 12, bountyGapHours: 24, bountyMinSubs: 1000,
       buySwapUrl: "https://app.ston.fi/swap?chartVisible=false&tt=EQCj1cQKOFUiJXk2NRPiDKkpQbGLSfczyI2DmChtOyNlP7OL&ft=GRAM",
-      channel1: "", channel2: "", channel3: "", botUsername: ""
+      channel1: "", channel2: "", channel3: "", botUsername: "", season: "off"
     };
     let config = Object.assign({}, defaultConfig);
     delete config.botToken;
@@ -2115,6 +2163,8 @@
         last = t;
         if (t - t0 < 2000) return requestAnimationFrame(f);
         if (n >= 3 && ((t - t0) / n > 40 || late / n > 0.25)) {
+          const snow = document.querySelector('.ny-snow');
+          if (snow) { snow.remove(); lsSet(NY_CALM, '1'); return void idle(probeFrames, 500); } // the New Year snow goes first, and stays away
           document.documentElement.classList.add('lite');
           lsSet('pl_lite', '1:' + Date.now());
           stopLogoShine();
@@ -3136,7 +3186,7 @@
       renderSocial();
       renderAdv(); renderPromo();
 
-      renderVip();
+      renderVip(); renderSeason();
       document.getElementById('prof-name').innerText = tgUser.first_name || "Player";
       document.getElementById('prof-username').innerText = tgUser.username ? "@" + tgUser.username : "@user";
       document.getElementById('prof-id').innerText = "ID " + CURRENT_UID;
@@ -4549,11 +4599,119 @@
       for (const [id, key] of Object.entries(ADMIN_FIELDS)) document.getElementById(id).value = c[key] ?? "";
       document.getElementById('adm-ads-verify').value = c.adsVerify === true ? 'on' : (c.adsVerify === false ? 'off' : 'auto');
       document.getElementById('adm-vip-on').value = c.vipOn === true ? 'on' : 'off';
+      renderAdmSeason();
       previewGoals(); previewLevels(); previewDaily();
       document.getElementById('adm-minebal').value = Math.floor(minedInApp);
       document.getElementById('adm-holdbal').value = Math.floor(walletHold);
       ['adm-minebal', 'adm-holdbal'].forEach(id => document.getElementById(id).disabled = true);
       switchTab('admin');
+    }
+
+    // ---------- New Year (owner, 24-12-2026: «ونضيف في البوت تلج و حاجات بتاع راس السنه») ----------
+    // Snow, snow on the cards, a string of lights over the reactor and a countdown to 2027 at the player's own midnight, with
+    // fireworks once. config.season: 'all' | 'me' (the owner alone, to look at it first) | 'off'. It goes away by itself on 8 January.
+    const NY_END = Date.UTC(2027, 0, 8), nyMid = () => new Date(2027, 0, 1).getTime(), NY_KEY = 'pl_ny27', NY_CALM = 'pl_ny_calm';
+    const NY_CAP = {
+      card: 'M4 18C3.3 17.1 5.3 13.4 7 11.5C8.7 9.6 10.8 7.8 14 6.6C17.2 5.3 20.7 4.7 26 4C31.3 3.3 38.3 2.6 46 2.6C53.7 2.6 63.3 4.2 72 4.1C80.7 4 89 2 98 2C107 1.9 117 3.8 126 3.8C135 3.8 142.3 2.1 152 2.1C161.7 2.1 174.3 3.7 184 3.6C193.7 3.5 200.7 1.6 210 1.7C219.3 1.8 230.7 3.8 240 3.9C249.3 4 257 2.2 266 2.2C275 2.2 285.3 4 294 4C302.7 4 310.7 2.4 318 2.5C325.3 2.6 332.7 3.4 338 4.6C343.3 5.8 347 7.2 350 9.4C353 11.6 356 16.8 356 18C356 19.2 352.2 17.1 350 16.4C347.8 15.7 345.2 14 343 14C340.8 14 339 15.5 337 16.6C335 17.7 333 20.6 331 20.5C329 20.4 327.7 17.2 325 16C322.3 14.8 318.8 13.4 315 13C311.2 12.6 305.7 12.8 302 13.6C298.3 14.4 295.8 17.6 293 17.6C290.2 17.6 288.7 14.4 285 13.6C281.3 12.8 275.3 12.4 271 12.6C266.7 12.8 262.2 13.4 259 15C255.8 16.6 254.3 22.4 252 22.4C249.7 22.4 248.3 16.4 245 14.8C241.7 13.2 236.8 12.9 232 12.6C227.2 12.3 220.2 12.5 216 13.2C211.8 13.9 209.8 16.8 207 16.8C204.2 16.8 203 13.9 199 13.2C195 12.5 187.7 12.2 183 12.4C178.3 12.6 174.2 13 171 14.2C167.8 15.4 166.3 19.5 164 19.4C161.7 19.3 160.7 15 157 13.8C153.3 12.6 147 12.5 142 12.4C137 12.3 130.8 12.5 127 13.4C123.2 14.3 121.7 18 119 18C116.3 18 115 14.1 111 13.2C107 12.3 99.5 12.3 95 12.6C90.5 12.9 87 13.5 84 15.2C81 16.9 79.3 23.1 77 23C74.7 22.9 73.3 16.5 70 14.8C66.7 13.1 61.2 12.8 57 12.6C52.8 12.4 48.3 12.5 45 13.4C41.7 14.3 39.7 17.9 37 18C34.3 18.1 32 14.6 29 14C26 13.4 22 13.9 19 14.4C16 14.9 13.5 16.4 11 17C8.5 17.6 4.7 18.9 4 18z',
+      bar: 'M5 19C4.3 18.2 6.2 14.4 8 12.4C9.8 10.4 12.3 8.3 16 7C19.7 5.7 23.3 5.3 30 4.6C36.7 3.9 46 2.8 56 2.8C66 2.8 79.3 4.5 90 4.4C100.7 4.3 110 2.4 120 2.4C130 2.4 139 4.2 150 4.2C161 4.2 174.3 2.2 186 2.2C197.7 2.2 209.3 4 220 4C230.7 4 239.7 2 250 2C260.3 2 271.7 4.1 282 4.2C292.3 4.3 303.3 2.7 312 2.8C320.7 2.9 328 3.8 334 5C340 6.2 344.5 7.7 348 10C351.5 12.3 355 17.9 355 19C355 20.1 350.5 17.4 348 16.6C345.5 15.8 342.8 14 340 14C337.2 14 333.8 16.9 331 16.8C328.2 16.7 327.2 14.2 323 13.4C318.8 12.6 310.8 12 306 12C301.2 12 297.2 12.3 294 13.2C290.8 14.1 289.3 17.4 287 17.4C284.7 17.4 284.2 13.9 280 13C275.8 12.1 267.7 12 262 12C256.3 12 250 12.2 246 12.8C242 13.4 240.8 15.5 238 15.4C235.2 15.3 234 13 229 12.4C224 11.8 213.5 11.8 208 12C202.5 12.2 199.2 12.4 196 13.4C192.8 14.4 191.3 18.3 189 18.2C186.7 18.1 186.2 14 182 13C177.8 12 170 12.1 164 12C158 11.9 150.5 11.9 146 12.6C141.5 13.3 140 16 137 16C134 16 132.8 13.1 128 12.4C123.2 11.7 113.2 11.9 108 12C102.8 12.1 100 12.4 97 13.2C94 14 92.3 17.1 90 17C87.7 16.9 87 13.6 83 12.8C79 12 71.5 12 66 12C60.5 12 54 12.2 50 13C46 13.8 44.7 16.5 42 16.6C39.3 16.7 37.3 13.8 34 13.4C30.7 13 25.7 13.4 22 14C18.3 14.6 14.8 16.2 12 17C9.2 17.8 5.7 19.8 5 19z',
+      cta: 'M1 11C0.7 10 4.5 7.6 8 6.4C11.5 5.2 15.3 4.5 22 3.8C28.7 3.1 38.3 2.4 48 2.4C57.7 2.4 69.3 4.1 80 4C90.7 3.9 101 2 112 2C123 2 134.7 3.8 146 3.8C157.3 3.8 168.7 1.8 180 1.8C191.3 1.8 202.7 3.7 214 3.8C225.3 3.9 237 2.2 248 2.2C259 2.2 269.3 4 280 4C290.7 4 302.3 2.4 312 2.4C321.7 2.4 331.3 3.3 338 4C344.7 4.7 348.5 5.4 352 6.6C355.5 7.8 359.3 10 359 11C358.7 12 353.2 11.8 350 12.4C346.8 13 343 13.4 340 14.4C337 15.4 334.7 18.6 332 18.6C329.3 18.6 328.3 15.2 324 14.2C319.7 13.2 311.3 12.5 306 12.4C300.7 12.3 295.7 12.7 292 13.4C288.3 14.1 286.8 16.7 284 16.6C281.2 16.5 280 13.5 275 12.8C270 12.1 259.7 12.1 254 12.2C248.3 12.3 244.3 12.3 241 13.6C237.7 14.9 236.5 20 234 20C231.5 20 230.7 14.9 226 13.6C221.3 12.3 212 12.3 206 12.2C200 12.1 194.2 12.2 190 12.8C185.8 13.4 184 16 181 16C178 16 177.2 13.2 172 12.6C166.8 12 155.8 12.1 150 12.2C144.2 12.3 140.3 12.4 137 13.4C133.7 14.4 132.5 18.4 130 18.4C127.5 18.4 126.7 14.2 122 13.2C117.3 12.2 108 12.2 102 12.2C96 12.2 90.2 12.2 86 13C81.8 13.8 80 17 77 17C74 17 72.8 13.8 68 13C63.2 12.2 53.3 12.2 48 12.4C42.7 12.6 39.2 12.8 36 14C32.8 15.2 31.5 19.5 29 19.4C26.5 19.3 24.2 14.8 21 13.6C17.8 12.4 13.3 12.6 10 12.2C6.7 11.8 1.3 12 1 11z'
+    };
+    const nyStill = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); // the phone is set to "reduce motion"
+    let nyTimer = 0, nyShow = 0;
+    function renderSeason() {
+      const on = (config.season === 'all' || (config.season === 'me' && IS_OWNER)) && srvNow() < NY_END, is = document.body.classList.contains('ny');
+      if (on && is) return nyClock();
+      if (!on && !is) return;
+      document.body.classList.toggle('ny', on);
+      document.querySelectorAll('.ny-x').forEach((e) => e.remove());
+      clearInterval(nyTimer); nyTimer = 0;
+      if (!on) return;
+      const add = (q, html) => { const e = typeof q === 'string' ? document.querySelector(q) : q; if (e) e.insertAdjacentHTML('beforeend', html); };
+      const cap = (k) => `<svg class="ny-x ny-cap" viewBox="0 0 360 24" preserveAspectRatio="none" aria-hidden="true"><g fill="#1E0B4B"><path d="${NY_CAP[k]}" transform="translate(0 2.8)" opacity=".13"/><path d="${NY_CAP[k]}" transform="translate(0 1.3)" opacity=".2"/></g><path d="${NY_CAP[k]}" fill="url(#ny-snow)"/></svg>`;
+      add('.hud-profile', cap('card')); add('.bottom-nav-3d', cap('bar')); add('#btn-collect-main', cap('cta'));
+      add('.hero', nyLights() + `<div class="ny-x ny-chip"><svg aria-hidden="true"><use href="#ny-flake" xlink:href="#ny-flake"/></svg><span id="ny-txt"></span></div>`);
+      if (!nyStill && lsGet(NY_CALM) !== '1') {
+        add(document.body, nySnow());
+        if (isLite()) setTimeout(() => { const e = document.querySelector('.ny-snow'); if (e) { e.style.opacity = 0; setTimeout(() => e.remove(), 2600); } }, 20000);
+      }
+      nyClock(); nyTimer = setInterval(() => { if (!document.hidden) nyClock(); }, 1000);
+    }
+    function nyLights() { // the wire in three swags, a bulb at each fifth; two layers of light that take turns
+      const col = ['#A78BFA', '#22D3EE', '#FCD34D', '#F472B6', '#7DD3FC'], at = [[-4, 2], [120, 3], [240, 3], [364, 2]], low = [31, 35, 30], r = (x) => Math.round(x * 10) / 10;
+      let wire = '', bulbs = '', n = 0; const glow = ['', ''];
+      for (let k = 0; k < 3; k++) {
+        const [x0, y0] = at[k], [x2, y2] = at[k + 1], x1 = (x0 + x2) / 2;
+        wire += `M${x0} ${y0}Q${x1} ${low[k]} ${x2} ${y2}`;
+        for (const t of [.1, .3, .5, .7, .9]) {
+          const u = 1 - t, x = r(u * u * x0 + 2 * u * t * x1 + t * t * x2), y = r(u * u * y0 + 2 * u * t * low[k] + t * t * y2), i = n % 5;
+          bulbs += `<g transform="translate(${x} ${y}) rotate(${r((t - .5) * 22)}) scale(1.14)"><rect x="-1.7" y="-.6" width="3.4" height="3.8" rx=".9" fill="#5B5F8F"/><path d="M0 2.8C2.7 2.8 3.7 5.2 3.4 7.4 3.1 10 1.4 12.6 0 12.6S-3.1 10-3.4 7.4C-3.7 5.2-2.7 2.8 0 2.8z" fill="${col[i]}"/><ellipse cx="-1.2" cy="6" rx=".7" ry="1.6" fill="#fff" opacity=".8"/></g>`;
+          glow[n % 2] += `<circle cx="${x}" cy="${r(y + 8.5)}" r="14.5" fill="url(#ny-g${i})"/>`; n++;
+        }
+      }
+      const svg = (cls, body) => `<svg class="${cls}" viewBox="0 0 360 46" aria-hidden="true">${body}</svg>`;
+      const defs = '<defs>' + col.map((c, i) => `<radialGradient id="ny-g${i}"><stop offset="0" stop-color="${c}" stop-opacity=".95"/><stop offset=".4" stop-color="${c}" stop-opacity=".38"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('') + '</defs>';
+      return `<div class="ny-x ny-lights">${svg('w', defs + `<path d="${wire}" fill="none" stroke="#6068AE" stroke-opacity=".8" stroke-width="1.2"/>`)}${svg('ga', glow[0])}${svg('gb', glow[1])}${svg('b', bulbs)}</div>`;
+    }
+    function nySnow() { // every flake is moved by the phone's own compositor: nothing is redrawn. 26 of them, 12 on a weak phone
+      const n = isLite() ? 12 : 26; let h = '';
+      for (let i = 0; i < n; i++) {
+        const big = i % 6 === 0, near = i % 3 === 0, z = (a, b) => a + Math.random() * (b - a), size = big ? z(13, 18) : near ? z(6.5, 10) : z(3, 5.5), dur = big ? z(13, 18) : near ? z(9, 13) : z(14, 22);
+        h += `<i class="${big ? 'c' : ''}" style="--x:${((i * 37 + z(0, 9)) % 100).toFixed(1)}%;--s:${size.toFixed(1)}px;--a:${(big ? z(.6, .85) : near ? z(.65, .9) : z(.4, .65)).toFixed(2)};--d:${dur.toFixed(1)}s;--w:-${z(0, dur).toFixed(1)}s;--k:${z(-34, 34).toFixed(0)}px">${big ? '<svg aria-hidden="true"><use href="#ny-flake" xlink:href="#ny-flake"/></svg>' : ''}</i>`;
+      }
+      return `<div class="ny-x ny-snow" aria-hidden="true">${h}</div>`;
+    }
+    function nyClock() { // "2027 in 7 days", counted the way people count them, and a clock for the last 24 hours
+      const el = document.getElementById('ny-txt'); if (!el) return;
+      const left = nyMid() - srvNow(), s = Math.max(0, Math.ceil(left / 1000)), p = (x) => String(x).padStart(2, '0'), d = Math.ceil(s / 86400);
+      const say = left <= 0 || Date.now() < nyShow ? trx('ny_happy') : fill('ny_in', { t: d > 1 ? (currentLang === 'ar' && d === 2 ? 'يومين' : daysTxt(d)) : iso(`${p(Math.floor(s / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`) });
+      if (el.dataset.say !== say) { el.dataset.say = say; el.innerHTML = esc(say).replace('2027', '<b>2027</b>'); el.parentElement.classList.toggle('now', say === trx('ny_happy')); }
+      if (left <= 0 && left > -3 * 86400000 && lsGet(NY_KEY) !== '1' && bootFinished) { lsSet(NY_KEY, '1'); nyParty(); } // at midnight, or when the app opens in the first 3 days
+    }
+    function nyParty() {
+      const chip = document.querySelector('.ny-chip');
+      if (!chip || !chip.offsetParent) showToast('🎆 ' + trx('ny_happy'), '#7C3AED'); // on the mining page the line over the reactor says it
+      if (!nyStill) nyFireworks();
+    }
+    function renderAdmSeason() { // the owner's switch, first in the settings; it goes with the season
+      const v = (adminCfg || config).season || 'off';
+      document.querySelectorAll('.adm-ny-tab').forEach((b) => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      document.getElementById('adm-ny').hidden = srvNow() >= NY_END;
+    }
+    async function setSeason(v) { // saved at once, on its own
+      const all = document.querySelectorAll('.adm-ny-tab');
+      all.forEach((b) => { b.disabled = true; });
+      try {
+        await api('adminSettings', { settings: { season: v } });
+        config.season = v; if (adminCfg) adminCfg.season = v;
+        renderAdmSeason(); renderSeason(); SoundFX.buySuccess();
+        showToast({ off: 'الزينة اتقفلت', me: 'الزينة ظاهرة ليك إنت بس', all: 'الزينة ظاهرة لكل اللاعيبة دلوقتي' }[v]);
+      } catch (err) { showToast('❌ ' + err.message, '#ef4444'); }
+      all.forEach((b) => { b.disabled = false; });
+    }
+    function nyFireworks() { // rockets for 6 seconds, over everything but the sheets; then the canvas goes. Fewer and lighter on a weak phone
+      if (document.querySelector('.ny-fw')) return;
+      const cv = document.createElement('canvas'), W = innerWidth, H = innerHeight, weak = isLite(), k = weak ? 1 : Math.min(2, window.devicePixelRatio || 1), g = cv.getContext('2d'), rnd = (a, b) => a + Math.random() * (b - a);
+      cv.className = 'ny-x ny-fw'; cv.width = W * k; cv.height = H * k; document.body.appendChild(cv); g.scale(k, k); g.lineCap = 'round';
+      const col = ['#FCD34D', '#A78BFA', '#22D3EE', '#F472B6', '#7DD3FC'], up = [], ps = []; let t0 = 0, last = 0, shots = 0;
+      const launch = () => { up.push({ x: W * (.2 + .6 * ((shots * .381 + .3) % 1)), y: H * .8, to: H * rnd(.16, .4), c: col[shots % 5] }); shots++; };
+      const burst = (r) => { for (let i = 0; i < (weak ? 40 : 90); i++) { const a = rnd(0, 6.2832), v = 215 * Math.sqrt(rnd(.04, 1)); ps.push({ x: r.x, y: r.to, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, f: rnd(.55, .95), c: i % 5 ? r.c : '#fff' }); } };
+      const line = (x0, y0, x1, y1, w) => { g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+      const step = (t) => {
+        if (!cv.isConnected) return;
+        if (!t0) t0 = last = t;
+        const dt = Math.min(.05, (t - last) / 1000), e = (t - t0) / 1000; last = t;
+        if (e < 5.4 && shots <= e / (weak ? 1 : .62)) launch();
+        g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; g.fillStyle = `rgba(0,0,0,${1 - Math.pow(.0012, dt)})`; g.fillRect(0, 0, W, H); // what was drawn fades: the trails
+        g.globalCompositeOperation = 'lighter';
+        for (let i = up.length; i--;) { const r = up[i], y = r.y; r.y += (r.to - r.y) * Math.min(1, 4.2 * dt) - 40 * dt; g.globalAlpha = .4; g.strokeStyle = r.c; line(r.x, y, r.x, r.y, 1.6); g.globalAlpha = 1; line(r.x, r.y + 5, r.x, r.y, 2.4); if (r.y <= r.to + 3) { up.splice(i, 1); burst(r); } }
+        for (let i = ps.length; i--;) {
+          const q = ps[i], x = q.x, y = q.y; q.l -= dt * q.f; if (q.l <= 0) { ps.splice(i, 1); continue; }
+          const d = Math.max(0, 1 - 2.1 * dt); q.vx *= d; q.vy = q.vy * d + 62 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+          g.globalAlpha = q.l < .45 && Math.random() < .35 ? .15 : Math.min(1, q.l * 1.5); g.strokeStyle = q.c; line(x, y, q.x, q.y, .8 + q.l * 1.5);
+        }
+        if (e < 5.4 || up.length || ps.length) requestAnimationFrame(step); else cv.remove();
+      };
+      requestAnimationFrame(step);
     }
 
     function switchTab(id) {
@@ -4697,6 +4855,8 @@
     }));
     document.getElementById('adm-po').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminPayouts(); });
     document.getElementById('adm-top').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminTop(); });
+    document.querySelectorAll('.adm-ny-tab').forEach(b => b.addEventListener('click', () => { if (IS_OWNER && !b.classList.contains('on')) setSeason(b.dataset.v); }));
+    document.getElementById('btn-adm-ny-show').addEventListener('click', () => { switchTab('mine'); nyShow = Date.now() + 9000; nyClock(); nyParty(); });
     document.querySelectorAll('.adm-top-tab').forEach(b => b.addEventListener('click', () => { topKind = b.dataset.k; if (topData) renderAdminTop(); else loadAdminTop(); }));
     document.getElementById('adm-blog').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadBountyLog(); });
     document.getElementById('adm-ct').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminContest(); });
