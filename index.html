@@ -4711,15 +4711,15 @@
       // VIP (24-12-2026, owner), with its own picture; what is off in the settings is left out, and while VIP is off the ⟨ ⟩ part stops the send
       if (to === 'vip_news' || to === 'vip_chat') {
         const vp = num(c.vipRefPercent), most = num(c.vipWdMax), off = num(c.vipAdOff), days = num(c.vipDays) || 30, seats = num(c.vipMax), noAds = !!String(c.adsInterBlockId || '').trim();
-        const small = [noAds ? 'No full-screen ads' : '', off > 0 && num(c.advUsd) > 0 ? `${off}% off promoting your channel or bot` : ''].filter(Boolean).join(', and ');
-        return (c.vipOn === true ? [] : ['⟨عضوية VIP لسه مقفولة: افتحها من ⚙️ الإعدادات ← 👑 عضوية VIP، واحفظ، وبعدين دوس «↺ النص الجاهز»⟩', '']).concat(['👑 **PULSAR VIP is here**', '', `💸 **Your own withdrawal line:** usually paid within ${num(c.vipHours) || 48} hours`,
-          '⚡ **No 24-hour wait:** request again as soon as the last one is paid' + (most > 0 ? `, up to ${n(most)} ${sym} each` : '')])
-          .concat(vp > refP ? [`🧑‍🚀 **${vp}% from your friends' mining** instead of ${refP}%`] : [])
-          .concat(['🌟 **VIP badge** next to your name']).concat(small ? ['📢 ' + small] : [])
-          .concat(['', `💎 **${n(c.vipPrice)} USDT**, or the same in GRAM, for ${days} days.` + (seats > 0 ? ` ${n(seats)} places.` : ''),
-            '', `✅ **Fair for everyone:** VIP withdrawals have their own daily amount, so they don't slow down the normal line. VIP covers withdrawals requested after joining. ` + (holdP > 0 ? `Keeping ${holdP}% in your wallet, the` : 'The') + ` team's review and one account per person stay the same.`,
-            '', `🔋 VIP payments go into the ${sym} liquidity pool on STON.fi.`,
-            '', '🚀 ' + (bot ? `Join: @${bot} → Profile → PULSAR VIP` : 'Join: PULSAR → Profile → PULSAR VIP')]).join('\n');
+        return (c.vipOn === true ? [] : ['⟨عضوية VIP لسه مقفولة: افتحها من ⚙️ الإعدادات ← 👑 عضوية VIP، واحفظ، وبعدين دوس «↺ النص الجاهز»⟩', '']).concat(['👑 **Introducing PULSAR VIP**', '', 'The membership for miners who want to go further.',
+          '', `**What you get for ${days} days**`, `💸 Your own withdrawal line, usually paid within ${num(c.vipHours) || 48} hours`,
+          '⚡ No 24-hour wait: request again as soon as the last one is paid' + (most > 0 ? `, up to ${n(most)} ${sym} each` : '')])
+          .concat(vp > refP ? [`🧑‍🚀 ${vp}% of what your friends mine, instead of ${refP}%`] : [])
+          .concat(['🌟 A gold VIP badge next to your name']).concat(noAds ? ['🛰️ No full-screen ads'] : []).concat(off > 0 && num(c.advUsd) > 0 ? [`📢 ${off}% off promoting your channel or bot`] : [])
+          .concat(['', `💎 **Price:** ${n(c.vipPrice)} USDT, or the same in GRAM.` + (seats > 0 ? ` Only ${n(seats)} places.` : ''),
+            '', `🔋 **Liquidity:** part of the VIP money goes into the ${sym} pool on STON.fi.`, // owner, 24-12-2026: «جزء من الفلوس هيروح لي السيولة»
+            '', '✅ **Fair for everyone:** VIP withdrawals have their own daily amount, so the normal line keeps its pace. VIP covers withdrawals requested after joining. ' + (holdP > 0 ? `Keeping ${holdP}% in your wallet, the` : 'The') + ` team's review and one account per person still apply.`,
+            '', '🚀 **Join:** ' + (bot ? `@${bot} → Profile → PULSAR VIP` : 'PULSAR → Profile → PULSAR VIP')]).join('\n');
       }
       // ad revenue to liquidity (14-12-2026, owner: «ضيف انت البوست في البوت»): every GRAM advertisers pay for sponsored tasks
       // goes into the pool; English only, the price per 1,000 from the settings (left out while promotion is off)
