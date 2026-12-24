@@ -215,7 +215,7 @@
     #boot-loader .bl-wave.w2{animation-delay:1.4s}
     @keyframes bl-wave{0%{transform:translate(-50%,-50%) scale(.3);opacity:.9}100%{transform:translate(-50%,-50%) scale(2.3);opacity:0}}
     #banned-screen{position:fixed;inset:0;background:var(--bg);z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
-    #toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;min-width:220px;max-width:calc(100vw - 32px);padding:10px 16px 10px 14px;border-radius:14px;background:var(--card2);border:1px solid var(--line2);color:var(--text);font-size:13px;font-weight:600;z-index:100000;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+    #toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;min-width:220px;max-width:calc(100vw - 32px);padding:10px 16px 10px 14px;border-radius:14px;background:var(--card2);border:1px solid var(--line2);color:var(--text);font-size:13px;font-weight:600;z-index:200001;box-shadow:0 12px 30px rgba(0,0,0,.5)}
     #toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tc,#7C3AED);flex:none}
     @media (max-height:800px){#page-mine.page.active{gap:8px}.pulsar-btn svg{width:124px;height:124px}.live-counter{font-size:20px}.shift-card{padding:8px 12px!important}.balance-num{font-size:34px}.card-3d.stat-card{padding:10px 12px}}
     @media (max-height:740px){.chip{display:none}}
@@ -794,6 +794,25 @@
     .vip-pay svg{fill:currentColor}
     .vip-pay:disabled{filter:grayscale(.5)}
     .vip-foot{margin:10px 2px 0;font-size:11.5px;line-height:1.5;text-align:center;color:#94A3C4}
+    .vip-foot.warn{color:#FCD34D}
+    #vip-buy .link-btn{margin-top:10px;padding:4px 0}
+    .vip-alt{display:grid;gap:10px}
+    .vip-alt[hidden]{display:none}
+    .vip-sheet.alt .vip-body,.vip-sheet.alt .vip-note,.vip-sheet.alt #btn-vip-pay,.vip-sheet.alt #vip-foot,.vip-sheet.alt #btn-vip-alt{display:none}
+    .vip-sheet.alt #vip-buy{flex:0 1 auto;min-height:0;overflow-y:auto}
+    .va-box{padding:12px 13px 13px;border-radius:16px;background:rgba(5,8,22,.5);border:1px solid rgba(252,211,77,.16)}
+    .va-box>b{display:block;font:600 14px/1.35 Inter,system-ui,sans-serif;color:#fff}
+    .va-box p{margin:3px 0 10px;font-size:12px;line-height:1.5;color:#A9B4D6;text-wrap:pretty}
+    .va-box .vip-foot{margin:9px 2px 0;font-size:11.5px;color:#94A3C4;text-wrap:balance}
+    .va-box .vip-foot.warn{color:#FCD34D}
+    .vip-alt .link-btn{margin-top:0}
+    .va-row{display:grid;grid-template-columns:auto minmax(0,1fr) 18px;align-items:center;gap:11px;width:100%;padding:11px 0;border:0;border-top:1px solid rgba(252,211,77,.12);background:none;color:#fff;font:inherit;text-align:start;cursor:pointer}
+    .va-row small{font-size:12px;color:#A9B4D6}
+    .va-row b{direction:ltr;text-align:right;font:600 13.5px/1.25 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    body.rtl-mode .va-row b{text-align:left}
+    .va-row svg{width:17px;height:17px;fill:none;stroke:#FCD34D;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .va-row:active{opacity:.6}
+    .va-box .vip-pay{height:48px;margin:0 0 13px}
     .wd-line{display:grid;gap:8px;margin-bottom:12px}
     .wd-line[hidden]{display:none}
     .wl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;border-radius:14px;background:linear-gradient(120deg,rgba(124,58,237,.3),rgba(34,211,238,.1));border:1px solid rgba(167,139,250,.38);overflow:hidden}
@@ -1738,6 +1757,13 @@
         <div class="seg vip-cur" role="radiogroup" aria-label="USDT / GRAM"><button type="button" role="radio" data-cur="usdt">USDT</button><button type="button" role="radio" data-cur="gram">GRAM</button></div>
         <button type="button" class="act-pay vip-pay" id="btn-vip-pay"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-crown" xlink:href="#pl-crown"/></svg><span id="vip-pay-lbl"></span></button>
         <p class="vip-foot" id="vip-foot"></p>
+        <button type="button" class="link-btn" id="btn-vip-alt" data-i18n="vip_alt">Payment request didn't show in your wallet?</button>
+        <!-- the wallet opened and showed nothing (an old connection it no longer knows): a ready transfer that needs no connection, or connect again -->
+        <div class="vip-alt" id="vip-alt" hidden>
+          <div class="va-box"><b data-i18n="vip_tr">Pay straight from your wallet</b><div id="vip-alt-link"><p data-i18n="vip_tr_s"></p><button type="button" class="act-pay vip-pay" id="btn-vip-open"><span data-i18n="vip_open">Open wallet</span></button></div><p data-i18n="vip_tr_c"></p><div id="vip-alt-rows"></div><p class="vip-foot" data-i18n="vip_tr_w"></p></div>
+          <div class="va-box"><b data-i18n="vip_re">Or reconnect your wallet</b><p data-i18n="vip_re_s"></p><button type="button" class="pill ghost wide" id="btn-vip-recon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span data-i18n="act_reconnect">Reconnect wallet</span></button></div>
+          <button type="button" class="link-btn" id="btn-vip-back" data-i18n="vip_back">Back</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1937,7 +1963,9 @@
       vip_note:"VIP covers withdrawals you request after joining. The team's review and one account per person stay the same.", vip_note_h:"VIP covers withdrawals you request after joining. Keeping {p}% in your wallet, the team's review and one account per person stay the same.",
       vip_pay:"Pay {a}", vip_renew:"Renew for {a}", vip_renew_s:"Renew", vip_in_gram:"{a} in GRAM", vip_foot_usdt:"USDT on the TON network, plus about {g} GRAM for the network fee. It doesn't renew by itself.", vip_foot_gram:"From your TON wallet, at today's rate. It doesn't renew by itself.",
       vip_done:"You're a VIP now!", vip_slow:"The payment is taking longer than usual. VIP turns on by itself once it arrives.", vip_low:"This wallet has {a} USDT, and VIP costs {b}. Add USDT on the TON network, or pay in GRAM.", vip_closed:"VIP isn't open right now.", vip_connect:"Connect your TON wallet to pay", vip_confirming:"Confirming your payment…",
-      vip_max:"VIP withdrawals go up to {n} each.", vip_off:"VIP −{p}%"
+      vip_max:"VIP withdrawals go up to {n} each.", vip_off:"VIP −{p}%",
+      vip_prep:"Preparing your payment…", vip_approve:"Approve the payment in your wallet", vip_alt:"Payment request didn't show in your wallet?", vip_re:"Or reconnect your wallet", vip_re_s:"The old link between your wallet and PULSAR may have ended. Reconnect, then pay again.",
+      vip_tr:"Pay straight from your wallet", vip_tr_s:"Opens your wallet with the transfer already filled in. Just confirm it.", vip_tr_c:"Sending by hand? Copy the comment exactly as it is: it tells us the payment is yours.", vip_to:"Address", vip_amt:"Amount", vip_cmt:"Comment", vip_open:"Open wallet", vip_tr_w:"Already paid? VIP starts by itself within a minute or two. Don't pay twice.", vip_back:"Back", vip_copied:"Copied"
     });
     Object.assign(I18N.ar, {
       line_in:"السحب {w} في الدور", line_sent:"السحب {w} يُرسَل الآن إلى محفظتك", line_of:"من {n}", line_eta:"متوقع حوالي {d}", line_by:"متوقع قبل {d}", line_soon:"التالي في الدفع", line_next:"يمكنك طلب السحب التالي بعد دفع هذا السحب.",
@@ -1948,7 +1976,9 @@
       vip_note:"تشمل العضوية السحوبات التي تطلبها بعد الاشتراك. مراجعة الفريق وحساب واحد لكل شخص كما هما.", vip_note_h:"تشمل العضوية السحوبات التي تطلبها بعد الاشتراك. الاحتفاظ بـ {p}% في محفظتك ومراجعة الفريق وحساب واحد لكل شخص كما هي.",
       vip_pay:"ادفع {a}", vip_renew:"جدّد مقابل {a}", vip_renew_s:"جدّد", vip_in_gram:"{a} بعملة GRAM", vip_foot_usdt:"USDT على شبكة TON، وحوالي {g} GRAM لرسوم الشبكة. لا تتجدد العضوية تلقائيًا.", vip_foot_gram:"من محفظة TON الخاصة بك بسعر اليوم. لا تتجدد العضوية تلقائيًا.",
       vip_done:"أصبحت عضو VIP!", vip_slow:"تأكيد الدفع يستغرق وقتًا أطول من المعتاد. تبدأ العضوية تلقائيًا فور وصول الدفعة.", vip_low:"في هذه المحفظة {a} USDT، وسعر العضوية {b}. أضف USDT على شبكة TON، أو ادفع بعملة GRAM.", vip_closed:"عضوية VIP غير متاحة حاليًا.", vip_connect:"اربط محفظة TON لإتمام الدفع", vip_confirming:"ننتظر تأكيد دفعتك…",
-      vip_max:"الحد الأقصى لسحب VIP هو {n} في المرة.", vip_off:"VIP −{p}%"
+      vip_max:"الحد الأقصى لسحب VIP هو {n} في المرة.", vip_off:"VIP −{p}%",
+      vip_prep:"نجهّز الدفع…", vip_approve:"وافق على الدفع من محفظتك", vip_alt:"لم يظهر طلب الدفع في محفظتك؟", vip_re:"أو أعد ربط المحفظة", vip_re_s:"ربما انتهى الربط القديم بين محفظتك وPULSAR. أعد الربط ثم ادفع مرة أخرى.",
+      vip_tr:"ادفع من محفظتك مباشرة", vip_tr_s:"تُفتح محفظتك على تحويل جاهز، وما عليك إلا الموافقة.", vip_tr_c:"تحوّل بنفسك؟ انسخ التعليق كما هو، فبه نعرف أن الدفعة لك.", vip_to:"العنوان", vip_amt:"المبلغ", vip_cmt:"التعليق (Comment)", vip_open:"افتح المحفظة", vip_tr_w:"دفعت بالفعل؟ تبدأ العضوية تلقائيًا خلال دقيقة أو دقيقتين، فلا تدفع مرتين.", vip_back:"رجوع", vip_copied:"تم النسخ"
     });
     Object.assign(I18N.ru, {
       line_in:"Вывод {w} в очереди", line_sent:"Вывод {w} отправляется в ваш кошелёк", line_of:"из {n}", line_eta:"Ожидается примерно {d}", line_by:"Ожидается до {d}", line_soon:"Следующий на выплату", line_next:"Следующий вывод можно запросить после выплаты этого.",
@@ -1959,7 +1989,9 @@
       vip_note:"VIP действует для выводов, запрошенных после вступления. Проверка командой и один аккаунт на человека остаются.", vip_note_h:"VIP действует для выводов, запрошенных после вступления. Условие держать {p}% в кошельке, проверка командой и один аккаунт на человека остаются.",
       vip_pay:"Оплатить {a}", vip_renew:"Продлить за {a}", vip_renew_s:"Продлить", vip_in_gram:"{a} в GRAM", vip_foot_usdt:"USDT в сети TON, плюс около {g} GRAM на комиссию сети. Автопродления нет.", vip_foot_gram:"С вашего TON-кошелька по сегодняшнему курсу. Автопродления нет.",
       vip_done:"Теперь вы VIP!", vip_slow:"Подтверждение занимает больше времени, чем обычно. VIP включится сам, как только платёж придёт.", vip_low:"В этом кошельке {a} USDT, а VIP стоит {b}. Пополните USDT в сети TON или оплатите в GRAM.", vip_closed:"VIP сейчас недоступен.", vip_connect:"Подключите TON-кошелёк для оплаты", vip_confirming:"Подтверждаем платёж…",
-      vip_max:"Для VIP максимум {n} за один вывод.", vip_off:"VIP −{p}%"
+      vip_max:"Для VIP максимум {n} за один вывод.", vip_off:"VIP −{p}%",
+      vip_prep:"Готовим платёж…", vip_approve:"Подтвердите платёж в кошельке", vip_alt:"Кошелёк не показал запрос на оплату?", vip_re:"Или переподключите кошелёк", vip_re_s:"Старая связь кошелька с PULSAR могла прерваться. Переподключите его и оплатите снова.",
+      vip_tr:"Оплатите прямо из кошелька", vip_tr_s:"Кошелёк откроется с готовым переводом, останется подтвердить.", vip_tr_c:"Отправляете вручную? Скопируйте комментарий без изменений: по нему мы узнаем ваш платёж.", vip_to:"Адрес", vip_amt:"Сумма", vip_cmt:"Комментарий", vip_open:"Открыть кошелёк", vip_tr_w:"Уже оплатили? VIP включится сам через минуту-две. Не платите дважды.", vip_back:"Назад", vip_copied:"Скопировано"
     });
     // the player's choice, else their Telegram language (04-12-2026: Arabic players opened the app in English)
     let currentLang = localStorage.getItem('vk_lang') || (() => { const lc = String((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || '').toLowerCase(); return lc.startsWith('ar') ? 'ar' : lc.startsWith('ru') ? 'ru' : 'en'; })();
@@ -3351,7 +3383,8 @@
     // ---- VIP (24-12-2026, owner): a 30-day membership paid from the player's wallet in USDT or GRAM ----
     // The card on Profile shows while VIP is open, and to a member until the end. The server makes the payment (vipPay: a
     // USDT transfer ready to sign, or a GRAM amount with a comment) and finds it on the blockchain (vipCheck).
-    let vipCur = 'usdt', vipBusy = false, vipAfter = false, vipResumed = false;
+    // vipStep: '' | 'prep' (the server makes the payment) | 'wallet' (waiting for the wallet) | 'chain' (sent, not confirmed yet)
+    let vipCur = 'usdt', vipStep = '', vipAfter = false, vipResumed = false, vipAlt = false, vipLow = {};
     const vipSheet = document.getElementById('vip-sheet');
     const myRefPct = () => { const p = Number(config.refClaimPercent ?? 5) || 0; return isVip() ? Math.max(p, Number(config.vipRefPercent) || 0) : p; };
     const vipOpen = () => !!vipInfo; // the server sends it while VIP is open, and always to the owner, to try it first
@@ -3375,13 +3408,14 @@
     }
     function renderVip() {
       const me = isVip(), open = vipOpen(), full = vipFull(), set = (id, t) => { document.getElementById(id).textContent = t; };
-      const usd = Number(config.vipPrice) || 0, days = Math.floor(Number(config.vipDays)) || 30, max = Number(config.vipMax) || 0, busy = vipBusy || !!vipSent();
+      const usd = Number(config.vipPrice) || 0, days = Math.floor(Number(config.vipDays)) || 30, max = Number(config.vipMax) || 0;
+      const doing = vipStep === 'wallet' ? trx('vip_approve') : vipStep === 'chain' || (!vipStep && vipSent()) ? trx('vip_confirming') : ''; // what it waits for
       document.body.classList.toggle('is-vip', me);
       document.getElementById('vip-card').hidden = !(me || open);
       if (!me && !open) return closeVip();
       set('vip-card-t', me ? trx('vip_you') : 'PULSAR VIP');
       const mine = IS_OWNER && config.vipOn !== true; // closed: only the owner sees it
-      set('vip-card-s', busy ? trx('vip_confirming') : mine ? '🔒 مقفول، وظاهر ليك إنت بس عشان تجرّبه' : me ? fill('vip_until', { d: vipDate(vipUntil) }) : trx('vip_row'));
+      set('vip-card-s', doing ? doing : mine ? '🔒 مقفول، وظاهر ليك إنت بس عشان تجرّبه' : me ? fill('vip_until', { d: vipDate(vipUntil) }) : trx('vip_row'));
       const price = document.getElementById('vip-card-p');
       price.hidden = me && !open;
       price.textContent = me ? trx('vip_renew_s') : full ? trx('vip_full_s') : iso(fmtR(usd) + ' USDT');
@@ -3390,15 +3424,22 @@
       const hold = Number(config.holdPercentReq) || 0;
       set('vip-note', hold > 0 ? fill('vip_note_h', { p: hold }) : trx('vip_note'));
       document.getElementById('vip-buy').hidden = !open || full;
+      if (!open || full) vipAlt = false;
+      vipSheet.querySelector('.vip-sheet').classList.toggle('alt', vipAlt);
+      document.getElementById('vip-alt').hidden = !vipAlt;
+      if (vipAlt) renderVipAlt();
       document.querySelectorAll('.vip-cur>button').forEach((b) => { const on = b.dataset.cur === vipCur; b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on)); });
       const amt = vipCur === 'usdt' ? iso(fmtR(usd) + ' USDT') : fill('vip_in_gram', { a: iso(usdTxt(usd)) });
-      set('vip-pay-lbl', busy ? trx('vip_confirming') : fill(me ? 'vip_renew' : 'vip_pay', { a: amt }));
-      document.getElementById('btn-vip-pay').disabled = vipBusy;
-      set('vip-foot', vipCur === 'usdt' ? fill('vip_foot_usdt', { g: iso('0.05') }) : trx('vip_foot_gram'));
+      set('vip-pay-lbl', doing ? doing : vipStep ? trx('vip_prep') : fill(me ? 'vip_renew' : 'vip_pay', { a: amt }));
+      document.getElementById('btn-vip-pay').disabled = !!vipStep;
+      const low = vipCur === 'usdt' && vipLow.txt && vipLow.from === vipPayer() ? vipLow.txt : ''; // not enough USDT: said before the tap
+      set('vip-foot', low || (vipCur === 'usdt' ? fill('vip_foot_usdt', { g: iso('0.05') }) : trx('vip_foot_gram')));
+      document.getElementById('vip-foot').classList.toggle('warn', !!low);
     }
-    function openVip() {
+    function openVip(alt) {
       if (!isVip() && !vipOpen()) return;
-      renderVip();
+      vipAlt = alt === true;
+      renderVip(); vipWarm();
       clearTimeout(vipSheet.__t); vipSheet.hidden = false; requestAnimationFrame(() => { vipSheet.classList.add('open'); vipMore(); });
     }
     const vipBody = vipSheet.querySelector('.vip-body'); // on a short screen the list scrolls: its end fades while there is more
@@ -3409,12 +3450,14 @@
       vipSheet.classList.remove('open');
       vipSheet.__t = setTimeout(() => { if (!vipSheet.classList.contains('open')) vipSheet.hidden = true; }, 260);
     }
-    // a payment sent from this phone that isn't confirmed yet: { t: when, was: the end of VIP before it }, for a day
+    // a payment sent from this phone that isn't confirmed yet: { t: when, was: the end of VIP before it }, for a day.
+    // m: 1 = the player took the details to send it by hand, so it may or may not have been sent
     const vipKey = () => 'pl_vip_sent_' + CURRENT_UID;
-    function vipSent() {
+    function vipMark() {
       try { const x = JSON.parse(lsGet(vipKey()) || 'null'); if (x && Date.now() - x.t < 86400000 && vipUntil <= Number(x.was) + 60000) return x; } catch (e) {}
       return null;
     }
+    const vipSent = () => { const x = vipMark(); return x && !x.m ? x : null; };
     async function vipArrived(tries, was) { // true once the payment is found (VIP runs longer than before it)
       for (let i = 0; i < tries; i++) {
         if (i) await new Promise((r) => setTimeout(r, 4000));
@@ -3424,7 +3467,7 @@
     }
     async function vipDone() {
       lsDel(vipKey());
-      vipBusy = false;
+      vipStep = ''; vipPrep = {}; vipHand = {};
       SoundFX.buySuccess();
       await refreshState().catch(() => {});
       openVip();
@@ -3434,52 +3477,137 @@
       const lo = /Not enough USDT in this wallet: ([\d.]+) of ([\d.]+)/.exec(m);
       return lo ? fill('vip_low', { a: iso(fmtR(lo[1])), b: iso(fmtR(lo[2])) }) : /places are taken/.test(m) ? trx('vip_full') : /VIP is not open/.test(m) ? trx('vip_closed') : m;
     };
+    // The payment is made on the server while the sheet is open, so the wallet opens the moment Pay is tapped (owner,
+    // 24-12-2026, the wallet opened with nothing to approve: «تقدر تسرع الموضوع ده شويه»). Kept 5 minutes for the same wallet and price.
+    let vipPrep = {};
+    const vipPayer = () => { const a = tonConnectUI && tonConnectUI.connected && (tonConnectUI.account || (tonConnectUI.wallet && tonConnectUI.wallet.account)); return (a && a.address) || ''; };
+    function vipPrepare(cur) {
+      const from = vipPayer(), old = vipPrep[cur];
+      if (old && old.from === from && old.usd === config.vipPrice && Date.now() - old.t < 5 * 60000) return old.p;
+      const mine = vipPrep[cur] = { t: Date.now(), from, usd: config.vipPrice, p: api('vipPay', { cur, from }) };
+      mine.p.then(() => { if (cur === 'usdt' && vipLow.txt) { vipLow = {}; renderVip(); } }, (e) => {
+        if (vipPrep[cur] === mine) delete vipPrep[cur];
+        if (/Not enough USDT/.test(e.message)) { vipLow = { from, txt: vipErr(e.message) }; renderVip(); }
+      });
+      return mine.p;
+    }
+    async function vipReady() { // the wallet library, with the wallet kept from before if there is one
+      if (!(await needTonConnect())) return false;
+      try { await Promise.race([tonConnectUI.connectionRestored, new Promise((r) => setTimeout(r, 3000))]); } catch (e) {}
+      return true;
+    }
+    async function vipWarm() {
+      if (isVip() && vipUntil - Date.now() > 5 * 86400000) return; // a member looking at the card isn't about to renew
+      if (vipStep || vipSent() || document.getElementById('vip-buy').hidden || !(await vipReady()) || !vipPayer() || vipStep) return;
+      try { const r = await vipPrepare(vipCur); if (r.paid && !vipStep) vipDone(); } catch (e) {} // one paid before was found; an error shows when Pay is tapped
+    }
     async function vipBuy() {
-      if (vipBusy) return;
-      vipBusy = true; renderVip();
-      const was = vipUntil;
+      if (vipStep) return;
+      const was = vipUntil, step = (x) => { vipStep = x; renderVip(); };
+      let alt = false;
+      step('prep');
       try {
         const sent = vipSent();
         if (sent && Date.now() - sent.t < 10 * 60000) { // sent a moment ago: look for it before asking to pay again
+          step('chain'); closeVip();
           showToast(trx('promo_wait'), '#0284c7');
           if (await vipArrived(4, Number(sent.was) || 0)) return await vipDone();
           return showToast(trx('vip_slow'), '#d97706');
         }
-        if (!(await needTonConnect())) return showToast('⚠️ ' + trx('wallet_loading'), '#ef4444');
-        try { await Promise.race([tonConnectUI.connectionRestored, new Promise((r) => setTimeout(r, 3000))]); } catch (e) {}
-        if (!tonConnectUI.connected) { // the wallet first; then this sheet comes back
-          userClickedConnect = true; vipAfter = true;
-          showToast(trx('vip_connect'), '#0284c7');
-          await prepareProof();
-          try { await tonConnectUI.openModal(); } catch (e) {}
-          return;
-        }
-        const acc = tonConnectUI.account || (tonConnectUI.wallet && tonConnectUI.wallet.account) || {};
-        const s = await api('vipPay', { cur: vipCur, from: acc.address || linkedWalletAddr });
+        if (!(await vipReady())) return showToast('⚠️ ' + trx('wallet_loading'), '#ef4444');
+        if (!vipPayer()) return await vipConnect(false); // the wallet first; then this sheet comes back
+        const s = await vipPrepare(vipCur);
         if (s.paid) return await vipDone(); // one paid before was found
+        step('wallet'); closeVip(); // the wallet's own window opens over the app
         try {
           await tonConnectUI.sendTransaction({ validUntil: Math.floor(Date.now() / 1000) + 360, messages: [{ address: s.to, amount: String(s.amount), payload: s.payload || commentPayload(s.comment) }] });
-        } catch (err) { SoundFX.error(); return showToast('⚠️ ' + trx('act_failed'), '#d97706'); }
+        } catch (err) { // said no in the wallet; anything else = the wallet never showed it and the player came back: offer the other ways
+          SoundFX.error(); alt = !/reject|declin/i.test(String(err && err.message));
+          return showToast('⚠️ ' + trx('act_failed'), '#d97706');
+        }
         lsSet(vipKey(), JSON.stringify({ t: Date.now(), was }));
+        step('chain');
         showToast(trx('promo_wait'), '#0284c7');
         if (await vipArrived(30, was)) return await vipDone();
         showToast(trx('vip_slow'), '#d97706');
       } catch (err) { SoundFX.error(); showToast('❌ ' + vipErr(err.message), '#ef4444'); }
-      finally { vipBusy = false; renderVip(); }
+      finally { vipStep = ''; if (alt) openVip(true); else renderVip(); }
     }
+    async function vipConnect(again) { // connect a wallet (again: drop the old session first), and back to the sheet
+      closeVip();
+      if (again && !(await dropWalletSession())) return showToast('⚠️ ' + trx('wallet_loading'), '#ef4444');
+      userClickedConnect = true; vipAfter = true;
+      showToast(trx('vip_connect'), '#0284c7');
+      await prepareProof(again);
+      try { await tonConnectUI.openModal(); } catch (e) {}
+    }
+    // sending it by hand: the address, the amount and the comment from the server, each one copied with a tap, and the
+    // wallet's send screen with all of it filled in. While this is open the app looks for the payment every 6 seconds.
+    let vipHand = {}, vipWatch = 0;
+    const vipHandOf = () => { const x = vipHand[vipCur]; return x && x.usd === config.vipPrice && Date.now() - x.t < 10 * 60000 ? x : null; };
+    function renderVipAlt() {
+      const box = document.getElementById('vip-alt-rows'), x = vipHandOf(), open = document.getElementById('btn-vip-open');
+      open.disabled = !(x && x.r);
+      document.getElementById('vip-alt-link').hidden = /telegram/i.test(vipApp()); // the wallet inside Telegram takes no transfer links: only the details to copy
+      if (!x) {
+        const mine = vipHand[vipCur] = { t: Date.now(), usd: config.vipPrice };
+        api('vipPay', { cur: vipCur, manual: true }).then((r) => { if (r.paid) return vipDone(); mine.r = r; if (vipAlt) renderVipAlt(); }, (e) => { mine.err = vipErr(e.message); mine.t = 0; if (vipAlt && vipHand[vipCur] === mine) box.innerHTML = `<p class="vip-foot warn">${esc(mine.err)}</p>`; });
+      }
+      const r = x && x.r;
+      if (!r) { box.innerHTML = `<p class="vip-foot">${esc(trx('vip_prep'))}</p>`; return; }
+      const amt = r.jetton ? fmtR(r.usd) : String(Number(r.amount) / 1e9), cp = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
+      const row = (k, show, v) => `<button type="button" class="va-row" data-copy="${esc(v)}"><small>${esc(trx(k))}</small><b>${esc(show)}</b>${cp}</button>`;
+      box.innerHTML = row('vip_to', r.to.slice(0, 8) + '…' + r.to.slice(-8), r.to) + row('vip_amt', amt + (r.jetton ? ' USDT' : ' GRAM'), amt) + row('vip_cmt', r.comment, r.comment);
+      vipLook();
+    }
+    function vipLook() { // the payment by hand, looked for while its details are on screen (15 minutes at most)
+      if (vipWatch) return;
+      const was = vipUntil, t0 = Date.now();
+      const stop = () => { clearInterval(vipWatch); vipWatch = 0; };
+      let busy = false;
+      vipWatch = setInterval(async () => {
+        if (!vipAlt || vipSheet.hidden || Date.now() - t0 > 15 * 60000) return stop();
+        if (document.hidden || busy || vipStep) return;
+        busy = true;
+        if (await vipArrived(1, was)) { stop(); vipDone(); }
+        busy = false;
+      }, 6000);
+    }
+    const vipApp = () => String((tonConnectUI && tonConnectUI.wallet && tonConnectUI.wallet.device && tonConnectUI.wallet.device.appName) || '');
+    const vipByHand = () => { if (!vipSent()) lsSet(vipKey(), JSON.stringify({ t: Date.now(), was: vipUntil, m: 1 })); }; // looked for when the app opens again, too
+    function vipLink(r) { // the wallet's send screen, filled in (TON's transfer link; Tonkeeper has an https one, which opens from Telegram like its own)
+      const q = (r.jetton ? 'jetton=' + r.jetton + '&' : '') + 'amount=' + r.amount + '&text=' + encodeURIComponent(r.comment);
+      return (/keeper/i.test(vipApp()) ? 'https://app.tonkeeper.com/' : 'ton://') + 'transfer/' + r.to + '?' + q;
+    }
+    async function copyText(v) {
+      try { await navigator.clipboard.writeText(v); } catch (e) {
+        const t = document.createElement('textarea'); t.value = v; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove();
+      }
+      showToast('📋 ' + trx('vip_copied'));
+    }
+    document.getElementById('vip-alt-rows').addEventListener('click', (e) => { const b = e.target.closest('.va-row'); if (b) { vipByHand(); copyText(b.dataset.copy); } });
+    document.getElementById('btn-vip-open').addEventListener('click', () => {
+      const x = vipHandOf(); if (!x || !x.r) return;
+      vipByHand(); SoundFX.click();
+      const u = vipLink(x.r);
+      if (/^https:/.test(u) && tg && tg.openLink) tg.openLink(u); else window.open(u, '_blank');
+    });
+    document.getElementById('btn-vip-alt').addEventListener('click', () => { if (vipStep) return; SoundFX.click(); vipAlt = true; renderVip(); });
+    document.getElementById('btn-vip-back').addEventListener('click', () => { SoundFX.click(); vipAlt = false; renderVip(); vipMore(); vipWarm(); });
+    document.getElementById('btn-vip-recon').addEventListener('click', (e) => { if (isHumanClick(e)) vipConnect(true); });
     // the app was closed right after paying: look for the payment once when it opens again
     function resumeVip() {
-      if (vipResumed || vipBusy) return;
+      if (vipResumed || vipStep) return;
       vipResumed = true;
-      const x = vipSent();
+      const x = vipMark();
       if (!x) return lsDel(vipKey());
       vipArrived(2, Number(x.was) || 0).then((ok) => { if (ok) vipDone(); });
     }
     document.getElementById('vip-card').addEventListener('click', () => { SoundFX.click(); openVip(); });
     document.getElementById('btn-close-vip').addEventListener('click', closeVip);
     vipSheet.addEventListener('click', (e) => { if (e.target === vipSheet) closeVip(); });
-    document.querySelectorAll('.vip-cur>button').forEach((b) => b.addEventListener('click', () => { if (vipBusy) return; vipCur = b.dataset.cur; SoundFX.click(); renderVip(); }));
-    document.getElementById('btn-vip-pay').addEventListener('click', (e) => { if (!isHumanClick(e)) return; closeVip(); vipBuy(); }); // the wallet's own window opens over the app
+    document.querySelectorAll('.vip-cur>button').forEach((b) => b.addEventListener('click', () => { if (vipStep) return; vipCur = b.dataset.cur; SoundFX.click(); renderVip(); if (!vipAlt) vipWarm(); }));
+    document.getElementById('btn-vip-pay').addEventListener('click', (e) => { if (isHumanClick(e)) vipBuy(); });
 
     function updateWdCalculation() {
       const amt = Math.max(config.minWithdraw, parseFloat(document.getElementById('wd-input-amt').value) || config.minWithdraw);
