@@ -859,6 +859,16 @@
     .adm-ties{margin:0 0 8px;padding:7px 9px;border-radius:9px;background:rgba(124,58,237,.14);font-size:11.5px;line-height:1.7;color:#E9E3FF}
     .adm-rk-wait{display:flex;align-items:center;gap:8px;font-size:10.5px;line-height:1.6;color:#94A3B8;border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:8px;direction:rtl;text-align:right}
     .adm-rk-wait.no{color:#FBBF24;border-color:rgba(251,191,36,.45);justify-content:space-between}
+    /* the multi-account box (25-12-2026): the verdict, what to do, the accounts tied to him with what was seen, and when his wallets were read */
+    .rk{border:1px solid var(--rk);border-radius:12px;padding:10px 11px;margin-bottom:8px;font-size:11.5px;line-height:1.65;color:#CBD5E1;direction:rtl;text-align:right;overflow-wrap:anywhere}
+    .rk.high{--rk:rgba(239,68,68,.6)}.rk.medium{--rk:rgba(245,158,11,.55)}.rk.low{--rk:rgba(34,197,94,.45)}
+    .rk>b:first-child{display:block;font-size:12.5px;font-weight:700}.rk.high>b:first-child{color:#F87171}.rk.medium>b:first-child{color:#FBBF24}.rk.low>b:first-child{color:#4ADE80}
+    .rk-do{margin:2px 0 7px;color:#F1F5F9}.rk-why{margin:0 0 7px;color:#94A3B8}.rk-why div{padding-inline-start:10px;text-indent:-10px}
+    .rk-acc{padding:7px 0;border-top:1px solid rgba(255,255,255,.09)}.rk-acc b{color:#fff;font-weight:600}.rk-acc small{display:block;font-size:10.5px;color:#94A3B8}
+    .rk-ev{margin-top:3px;color:#FDE68A}.rk-acc.on .rk-ev{color:#FECACA}
+    .rk-net{display:flex;align-items:center;gap:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.09);font-size:10.5px;color:#94A3B8}.rk-net span{flex:1;min-width:0}.rk-net.no{color:#FBBF24}
+    .rk-read{flex:none;padding:7px 11px;border:1px solid rgba(148,163,184,.4);border-radius:9px;background:none;color:#E2E8F0;font-family:inherit;font-size:10.5px;font-weight:600;line-height:1.3}
+    .rk .adm-ring{margin-top:8px}
     .adm-rk-again{flex:none;padding:5px 10px;border:1px solid rgba(251,191,36,.45);border-radius:9px;background:none;color:#FDE68A;font-family:inherit;font-size:10.5px;font-weight:600;line-height:1.3}
     .adm-po-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:11.5px;color:#C7D2FE}
     .adm-po-top .btn-3d-danger,.adm-po-row .btn-3d-dark{width:auto;min-height:34px;padding:6px 10px;font-size:11px;border-radius:10px;flex:none}
@@ -4012,11 +4022,7 @@
       box.querySelectorAll('.adm-top-row').forEach(r => r.addEventListener('click', async () => {
         const out = r.nextElementSibling;
         if (!out.hidden) { out.hidden = true; return; }
-        out.hidden = false; out.textContent = '⏳ بيفحص…';
-        try {
-          out.innerHTML = bountyWho(await api('adminRisk', { id: r.getAttribute('data-id') }));
-          out.querySelectorAll('.adm-b-open').forEach(x => x.addEventListener('click', () => { const u = x.getAttribute('data-url'); if (tg.openLink) tg.openLink(u); else window.open(u, '_blank'); }));
-        } catch (err) { out.textContent = '❌ ' + err.message; }
+        out.hidden = false; await riskLook(r.getAttribute('data-id'), out);
       }));
     }
 
@@ -4052,12 +4058,7 @@
       box.querySelectorAll('.adm-ck').forEach(b => b.addEventListener('click', async () => {
         const uid = b.getAttribute('data-id'), out = box.querySelector(`.adm-ck-out[data-id="${uid}"]`);
         if (!out.hidden) { out.hidden = true; b.textContent = '🔍 فحص تعدد الحسابات'; return; }
-        out.hidden = false; out.textContent = '⏳ بيفحص…'; b.textContent = '🔼 اقفل الفحص';
-        try {
-          const r = await api('adminRisk', { id: uid });
-          out.innerHTML = bountyWho(r);
-          out.querySelectorAll('.adm-b-open').forEach(x => x.addEventListener('click', () => { const u = x.getAttribute('data-url'); if (tg.openLink) tg.openLink(u); else window.open(u, '_blank'); }));
-        } catch (err) { out.textContent = '❌ ' + err.message; }
+        out.hidden = false; b.textContent = '🔼 اقفل الفحص'; await riskLook(uid, out);
       }));
       box.querySelectorAll('.adm-bn').forEach(b => b.addEventListener('click', async () => {
         const uid = b.getAttribute('data-id'), u = usersDB.find(x => String(x.id) === String(uid));
@@ -4212,6 +4213,7 @@
     let admRest = 0;
     async function admRestRates() {
       const my = ++admRest;
+      admDeepNext();
       for (let i = 0; i < 24; i++) {
         if (my !== admRest || admTab() !== 'wd' || !document.getElementById('page-admin').classList.contains('active')) return;
         const ids = [...new Set(allWithdrawalsDB.filter((w) => wdPending(w) && !w.risk && !(admRates[w.userId] || {}).no).map((w) => String(w.userId)))].slice(0, 25);
@@ -4242,6 +4244,15 @@
     document.getElementById('adm-wd-requests-list').addEventListener('click', (e) => {
       const b = e.target.closest && e.target.closest('.adm-rk-again'); if (!b) return;
       const u = b.dataset.u; delete admRates[u]; admTake({}, admSeq, [u]); admRate([u]);
+    });
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('.rk-read'); if (!b) return;
+      const out = b.closest('.adm-ck-out');
+      if (b.dataset.d) riskDeep(b.dataset.u, allWithdrawalsDB.find((w) => w.docId === b.dataset.d)); else if (out) riskLook(b.dataset.u, out);
+      else { // the bounty reviews: the box itself is drawn again
+        const box = b.closest('.rk'), u = b.dataset.u; b.disabled = true; b.textContent = '⏳ بيراجع…';
+        api('adminRisk', { id: u }).then((r) => { if (r.risk) admTake({ [u]: r.risk }, admSeq, [u]); if (box.isConnected) box.outerHTML = riskHtml({ userId: u, risk: r.risk, readOk: r.readOk }); }).catch((err) => { b.disabled = false; b.textContent = '🔄 راجعها دلوقتي'; showToast('❌ ' + err.message, '#ef4444'); });
+      }
     });
 
     // owner: the weekly invite contest, this week so far and last week's winners to pay (to their balance, once each)
@@ -4548,12 +4559,24 @@
     // a payout whose message can't be taken any more, and 'تحقق' couldn't settle it: the owner looks at the payout wallet
     const sendStuck = (w) => !!(w.auto && Date.now() > Number(w.auto.until) + 90000);
     const busyBtn = (btn, text) => { if (!btn) return () => {}; const old = btn.textContent; btn.disabled = true; btn.textContent = text; return () => { if (btn.isConnected) { btn.disabled = false; btn.textContent = old; } }; };
+    // what stopped a payment, in the phone's own question: the accounts tied to him by strong evidence, and what was seen
+    function multiAsk(r) {
+      const on = ((r.risk || {}).linked || []).filter((x) => x.strong || r.why !== 'strong'), one = (x) => `• ${x.name || 'بدون اسم'} (${x.id}): ${(x.ev || []).map((e) => e.s).join('، ') || (x.via || []).join('، ')}`;
+      return r.why === 'strong'
+        ? `🔴 استنى: فيه دليل قوي إن اللاعب ده عنده حساب تاني.\n\n${on.slice(0, 3).map(one).join('\n')}${on.length > 3 ? `\nو${on.length - 3} كمان` : ''}\n\nالسحب لسه متدفعش. تدفعه برضه؟`
+        : `⚠️ اللاعب ده مرتبط بحساب تاني، وشبكة TON مشغولة ومقدرتش أراجع محفظته.\n\n${on.slice(0, 3).map(one).join('\n')}\n\nالأحسن تجرّب بعد دقيقة. تدفعه دلوقتي برضه؟`;
+    }
     async function autoPayout(w, btn) {
       if (!confirm(`${w.risk ? '' : '⚠️ السحب ده لسه ما اتفحصش من تعدد الحسابات.\n\n'}ابعت ${fmtR(w.net)} ${config.coinSym} لمحفظة ${shortAddr(w.walletAddr)} دلوقتي؟`)) return;
       const done = busyBtn(btn, '⏳ بيتبعت… استنى');
       showToast('⏳ بيتبعت…', '#7c3aed');
       try {
-        const r = await api("adminWd", { docId: w.docId, decision: "pay", auto: true });
+        let r = await api("adminWd", { docId: w.docId, decision: "pay", auto: true, ask: true });
+        if (r.status === 'multi') { // his wallets were read once more, and something showed (25-12-2026): nothing was sent
+          if (r.risk) { admDeep[w.userId] = r.why === 'busy' ? 2 : 0; admTake({ [w.userId]: r.risk }, admSeq, [String(w.userId)]); }
+          if (!confirm(multiAsk(r))) { done(); return showToast('✋ السحب متدفعش. التفاصيل في كارت السحب', '#d97706'); }
+          r = await api("adminWd", { docId: w.docId, decision: "pay", auto: true, ask: true, sure: true });
+        }
         autoResultToast(r);
       } catch (err) { showToast('❌ ' + err.message, '#ef4444'); }
       await loadAdminData().catch(() => {});
@@ -4603,20 +4626,67 @@
       } catch (error) { showToast("Error: " + error.message, "#ef4444"); }
     }
 
+    // 25-12-2026, night (owner: «ازاي الشخص ده مرتبط في حساب تاني ومش ظاهر عليه إنو عامل تعدد او كلام بي الاحمر»): never green while anybody is tied to
+    // him, what to do in one line, what each account shares with him (how much moved between the wallets, when, and its link), and
+    // when his wallets were read. w: a withdrawal, or the check's answer (then reading / readOk say how the reading went)
     function riskHtml(w) {
       const r = w.risk;
       if (!r) return "";
-      const col = r.level === 'high' ? '#ef4444' : r.level === 'medium' ? '#f59e0b' : '#22c55e';
-      // 05-12-2026: strong evidence (🔴) apart from weak signs (🟡), so the type of phone alone isn't read as proof
-      const lab = r.level === 'high' ? '🚨 تعدد حسابات: فيه دليل قوي' : r.level === 'medium' ? '⚠️ مشتبه: مؤشرات ضعيفة بس' : '✅ مفيش مؤشرات تعدد';
-      const hint = r.level === 'high' ? 'دليل قوي يعني: نفس نسخة التطبيق، أو نفس الموبايل ونفس النت في نفس الساعة أكتر من مرة، أو رابط على البلوكتشين بمحفظة شخص. بص على الحسابات اللي جنبها 🔴، وبعدين ارفض أو احظر.'
-        : r.level === 'medium' ? 'نوع الموبايل لوحده، أو إحالات دخلت ورا بعض، أو محفظة مشتركة مش معروف بتاعة مين، ممكن يكونوا صدفة (نفس الموديل، أو ناس من قناة واحدة، أو منصة بتبعت لناس كتير). متحظرش على أساسهم لوحدهم، وافحص الحسابات المرتبطة.' : '';
-      const lines = (r.reasons || []).map(x => `<div>• ${esc(x)}</div>`).join('');
-      const rows = (r.linked || []).map(l => `<div>${l.strong ? '🔴' : '🟡'} ${esc(l.name)} (${esc(l.id)}) · ${esc((l.via || []).join('، '))}${l.banned ? ' 🚫' : ''} · ${Math.floor(Number(l.mined) || 0)}</div>`).join('');
+      const L = r.linked || [], n = L.length, hi = r.level === 'high', mid = r.level === 'medium', at = r.readAt === undefined ? -1 : Number(r.readAt) || 0, uid = String(w.userId || w.id || '');
+      const num = (v) => `<bdi dir="ltr">${esc(fmtR(Math.floor(Number(v) || 0)))}</bdi>`;
+      const lab = hi ? '🚨 تعدد حسابات: فيه دليل قوي' : mid ? (r.ipOnly ? `🟡 مرتبط ${n > 2 ? 'بـ ' + arN(n, '', '', 'حسابات تانية', 'حساب تاني') : n === 2 ? 'بحسابين تانيين' : 'بحساب تاني'} بالـ IP بس` : '⚠️ مشتبه: مؤشرات ضعيفة بس') : '✅ مفيش رابط بحساب تاني';
+      const todo = hi ? 'بقاعدتك ده تعدد: ارفض السحب، واحظر الحسابات اللي جنبها 🔴.'
+        : at === 0 || w.reading || w.readOk === false ? 'راجع محفظته الأول قبل ما تدفع.'
+        : mid ? (r.ipOnly ? `محفظته اتراجعت، ومفيش تحويل ظاهر بينه وبين ${n > 1 ? 'الحسابات دي' : 'الحساب ده'}. الـ IP لوحده مش كفاية للحظر.` : 'ده لوحده مش كفاية للحظر. بص على التفاصيل، والقرار ليك.') : '';
+      const why = (r.reasons || []).filter((x) => x !== `مرتبط بـ ${n} حساب تاني`).map((x) => `<div>• ${esc(x)}</div>`).join(''); // (how many: they are all listed below)
+      const acc = L.map((l) => `<div class="rk-acc${l.strong ? ' on' : ''}">${l.strong ? '🔴' : '🟡'} <b><bdi>${esc(l.name || 'بدون اسم')}</bdi></b> <bdi dir="ltr">${esc(l.id)}</bdi>${l.vip ? ' 👑' : ''}${l.banned ? ' 🚫 محظور' : ''}<small>${[esc((l.via || []).join('، ')), 'رصيده ' + num(l.mined), l.got ? 'اتدفعله قبل كده ' + num(l.got) : '', l.wait ? '🎟️ مستني ' + esc(arWd(l.wait)) : ''].filter(Boolean).join(' · ')}</small>${(l.ev || []).map((e) => `<div class="rk-ev">↳ ${esc(e.s)}${e.link ? ` <button type="button" class="adm-tx-a adm-tx-go" data-url="${esc(e.link)}">🔗 TX</button>` : ''}</div>`).join('')}</div>`).join('');
       // 24-12-2026: the wallet that funded this player and others, to open on tonviewer, and whose it looks like
       const whose = { person: '🔴 شكلها محفظة شخص', service: '✅ منصة أو بوت', unsure: '🟡 مش مؤكد هي بتاعة مين' };
-      const funds = (r.funds || []).map(f => `<div>👛 المحفظة اللي موّلته:${txAddr(f.addr)} · ${f.name ? '✅ ' + esc(f.name) : whose[f.kind] || '⏳ لسه بتتفحص'}</div>`).join('');
-      return `<div style="font-size:10.5px;border:1px solid ${col};border-radius:8px;padding:6px;margin-bottom:8px;color:#e2e8f0;direction:rtl;text-align:right;"><strong style="color:${col}">${lab}</strong>${hint ? `<div style="color:#94a3b8;margin:2px 0 4px;">${hint}</div>` : ''}${lines}${rows}${funds}${r.level === 'high' && Number(r.strongN) > 0 && (w.userId || w.id) ? `<button type="button" class="btn-3d-danger adm-ring" data-id="${esc(w.userId || w.id)}">${RING_BTN}</button><div class="adm-ring-out" hidden></div>` : ''}</div>`;
+      const funds = (r.funds || []).map((f) => `<div class="rk-acc">👛 المحفظة اللي موّلته:${txAddr(f.addr)} · ${f.name ? '✅ ' + esc(f.name) : whose[f.kind] || '⏳ لسه بتتفحص'}</div>`).join('');
+      const old = Date.now() + srvOff - at, busy = w.reading || admDeep[uid] === 1, no = w.readOk === false || admDeep[uid] === 2;
+      const btn = uid ? `<button type="button" class="rk-read" data-u="${esc(uid)}"${w.docId ? ` data-d="${esc(w.docId)}"` : ''}>🔄 راجعها دلوقتي</button>` : '';
+      const net = at < 0 ? '' : busy ? '<div class="rk-net"><i class="adm-spin"></i><span>بيراجع محفظته على البلوكتشين…</span></div>'
+        : no ? `<div class="rk-net no"><span>⚠️ شبكة TON مشغولة، ومقدرتش أراجع محفظته كلها. جرّب تاني بعد دقيقة.</span>${btn}</div>`
+        : at ? `<div class="rk-net"><span>🔗 محفظته اتراجعت على البلوكتشين ${old < 60000 ? 'دلوقتي' : 'من ' + agoAr(at)}</span>${old > 120000 ? btn : ''}</div>`
+        : `<div class="rk-net no"><span>⚠️ محفظته لسه ما اتراجعتش بالفحص الجديد.</span>${btn}</div>`;
+      return `<div class="rk ${hi ? 'high' : mid ? 'medium' : 'low'}"><b>${lab}</b>${todo ? `<div class="rk-do">${todo}</div>` : ''}${why ? `<div class="rk-why">${why}</div>` : ''}${acc}${funds}${net}${hi && Number(r.strongN) > 0 && uid ? `<button type="button" class="btn-3d-danger adm-ring" data-id="${esc(uid)}">${RING_BTN}</button><div class="adm-ring-out" hidden></div>` : ''}</div>`;
+    }
+    // his wallets read now: 1 on its way, 2 the network was busy. The answer is the rating everywhere it shows
+    const admDeep = {};
+    async function riskDeep(uid, w) {
+      const u = String(uid); if (admDeep[u] === 1) return;
+      admDeep[u] = 1; admTake({}, admSeq, [u]);
+      let r = null;
+      try { r = await api('adminRisk', { id: u, ...(w && w.walletAddr ? { wallet: w.walletAddr } : {}) }); } catch (e) { console.warn('wallet look', e.message); }
+      admDeep[u] = r && r.risk && r.readOk !== false ? 0 : 2;
+      admTake(r && r.risk ? { [u]: r.risk } : {}, admSeq, [u]);
+    }
+    // whoever is next to be paid has them read again without asking: VIPs first, then today's turns
+    let admDeepOn = false;
+    async function admDeepNext() {
+      if (admDeepOn || admTab() !== 'wd') return; admDeepOn = true;
+      const wait = allWithdrawalsDB.filter((w) => wdPending(w) && w.kind !== 'bounty').sort((a, b) => (b.vip === true) - (a.vip === true) || (a.wdNum || 0) - (b.wdNum || 0)).slice(0, 6), seen = new Set();
+      for (const w of wait) {
+        if (admTab() !== 'wd' || !document.getElementById('page-admin').classList.contains('active')) break;
+        const u = String(w.userId), r = w.risk;
+        if (seen.has(u) || !r || r.readAt === undefined || admDeep[u] === 2 || Date.now() + srvOff - r.readAt < 6 * 3600000) continue;
+        seen.add(u); await riskDeep(u, w);
+      }
+      admDeepOn = false;
+    }
+    // the check in the players tab: what is known shows at once, and the whole answer takes its place when his wallets have been read
+    let ckSeq = 0;
+    async function riskLook(uid, out) {
+      const my = String(++ckSeq), here = () => out.isConnected && !out.hidden && out.dataset.ck === my;
+      const put = (r) => { out.innerHTML = bountyWho(r); out.querySelectorAll('.adm-b-open').forEach((x) => x.addEventListener('click', () => { const u = x.getAttribute('data-url'); if (tg.openLink) tg.openLink(u); else window.open(u, '_blank'); })); };
+      out.dataset.ck = my; out.textContent = '⏳ بيفحص…';
+      let known = null, whole = false;
+      api('adminRisk', { id: uid, quick: true }).then((r) => { known = r; if (!whole && here()) put({ ...r, reading: true }); }).catch(() => {});
+      try {
+        const r = await api('adminRisk', { id: uid }); whole = true;
+        if (r.risk) { admDeep[uid] = 0; admTake({ [uid]: r.risk }, admSeq, [String(uid)]); } // the withdrawals tab says the same
+        if (here()) put(r);
+      } catch (err) { whole = true; if (here()) { if (known) put({ ...known, readOk: false }); else out.textContent = '❌ ' + err.message; } }
     }
     // 25-12-2026 (owner: «واعمل رقم 3»): everyone tied to this player by strong evidence, to ban together. The list comes first,
     // ticked, so he can leave someone out; what they wait for is refused and goes back to their balances
@@ -4770,7 +4840,10 @@
       holdBusy = '';
       const miss = left.length ? ` ⚠️ ${iso(left.length)} لسه: ${why || 'شبكة TON مشغولة'}. دوس تاني بعد دقيقة.` : '';
       holdSay = op === 'cancel' ? `اتلغى ${iso(off)} سحب، والسبب وصل لـ ${iso(told)} منهم على البوت.${off > told ? ` الباقي قافلين البوت، وهيشوفوا السبب جوه التطبيق.` : ''}${miss}` : `الفحص خلص: ${iso(holdIs('ok').length)} محتفظ بعملاته، و${iso(holdIs('sold').length)} باع أو نقل.${miss}`;
-      SoundFX.buySuccess(); renderAdminWithdrawals();
+      SoundFX.buySuccess();
+      if (op === 'check') { allWithdrawalsDB.forEach((w) => { if (wdPending(w)) delete w.risk; }); admForget(); } // their wallets were read too: the ratings are asked for again
+      renderAdminWithdrawals();
+      if (op === 'check') admRestRates();
       if (op === 'cancel') await loadAdminData().catch(() => {});
     }
 
@@ -4844,6 +4917,7 @@
       }));
       box.querySelectorAll('.adm-wd-pay').forEach(b => b.addEventListener('click', () => {
         const item = allWithdrawalsDB.find(x => x.docId === b.getAttribute('data-id'));
+        if (item && item.risk && item.risk.level === 'high' && !confirm('🔴 فيه دليل قوي إن اللاعب ده عنده حساب تاني. التفاصيل في الكارت.\n\nتدفعله برضه؟')) return;
         if (item) window.open(`ton://transfer/${encodeURIComponent(item.walletAddr)}?jetton=${OFFICIAL_JETTON}&amount=${Math.floor(item.net * 1e9)}`, '_blank');
       }));
       box.querySelectorAll('.adm-wd-auto').forEach(b => b.addEventListener('click', () => {
