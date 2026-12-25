@@ -4821,7 +4821,7 @@
       const want = op === 'cancel' ? holdIs('sold') : holdWaits().filter((w) => !(w.holdChk && w.holdChk.st === 'sold')), total = want.length, vips = want.filter((w) => w.vip === true).length;
       if (op === 'cancel' && (!total || !confirm(`هيتلغي ${total} سحب${vips ? ` (منهم ${vips} VIP)` : ''}.\n\nعملات كل واحد هترجع لرصيده في البوت، والبوت هيبعتله السبب.\n\nتكمّل؟`))) return;
       const nap = (ms) => new Promise((r) => setTimeout(r, ms));
-      let left = want.map((w) => w.docId), done = 0, off = 0, told = 0, why = '';
+      let left = want.map((w) => w.docId), done = 0, off = 0, told = 0, why = '', unread = 0;
       holdBusy = op; holdSay = ''; renderAdmHold(0, total);
       for (let round = 0; left.length && round < 4; round++) {
         if (round) await nap(3000); // TON's sources were busy
@@ -4829,6 +4829,7 @@
         for (let i = 0; i < left.length; i += 5) {
           const part = left.slice(i, i + 5); let r = null;
           try { r = await api('adminHold', { op, ids: part }); } catch (err) { why = err.message; again.push(...part); await nap(1500); continue; }
+          unread += Number(r.unread) || 0; // their coins were checked, but TON was too busy to read where the money went
           for (const x of r.done || []) {
             if (x.st === 'busy' || x.st === 'later') { again.push(x.id); continue; }
             const w = allWithdrawalsDB.find((y) => y.docId === x.id); done++;
@@ -4841,7 +4842,7 @@
       }
       holdBusy = '';
       const miss = left.length ? ` ⚠️ ${iso(left.length)} لسه: ${why || 'شبكة TON مشغولة'}. دوس تاني بعد دقيقة.` : '';
-      holdSay = op === 'cancel' ? `اتلغى ${iso(off)} سحب، والسبب وصل لـ ${iso(told)} منهم على البوت.${off > told ? ` الباقي قافلين البوت، وهيشوفوا السبب جوه التطبيق.` : ''}${miss}` : `الفحص خلص: ${iso(holdIs('ok').length)} محتفظ بعملاته، و${iso(holdIs('sold').length)} باع أو نقل.${miss}`;
+      holdSay = op === 'cancel' ? `اتلغى ${iso(off)} سحب، والسبب وصل لـ ${iso(told)} منهم على البوت.${off > told ? ` الباقي قافلين البوت، وهيشوفوا السبب جوه التطبيق.` : ''}${miss}` : `الفحص خلص: ${iso(holdIs('ok').length)} محتفظ بعملاته، و${iso(holdIs('sold').length)} باع أو نقل.${unread ? ` ⚠️ ${iso(unread)} لسه محفظتهم ما اتراجعتش من التعدد لأن شبكة TON مشغولة. دوس تاني بعد دقيقة.` : ''}${miss}`;
       SoundFX.buySuccess();
       if (op === 'check') { allWithdrawalsDB.forEach((w) => { if (wdPending(w)) delete w.risk; }); admForget(); } // their wallets were read too: the ratings are asked for again
       renderAdminWithdrawals();
