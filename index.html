@@ -818,6 +818,20 @@
     .adm-wl{direction:rtl;text-align:right;margin:14px 2px 8px;font:700 13px/1.4 var(--display);color:#fff}
     .adm-wl:first-child{margin-top:4px}
     .adm-wl small{display:block;margin-top:2px;font:500 11.5px/1.5 Inter,system-ui,sans-serif;color:var(--m)}
+    /* everyone waiting checked at once */
+    .adm-hold{direction:rtl;text-align:right;margin:0 0 14px;padding:12px;border-radius:16px;border:1px solid rgba(124,58,237,.35);background:rgba(10,14,36,.6)}
+    .adm-hold>*{margin:0}.adm-hold>*+*:not([hidden]){margin-top:10px}
+    .adm-hold [hidden]{display:none!important} /* the buttons are flex */
+    .adm-hold button:disabled{opacity:.75}
+    .adm-hold-bar{height:6px;border-radius:6px;overflow:hidden;background:rgba(148,163,184,.18)}
+    .adm-hold-bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#7C3AED,#22D3EE);transition:width .3s ease}
+    .adm-hold-n{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .adm-hold-n div{padding:10px 12px;border-radius:12px;background:rgba(148,163,184,.08);font-size:12px;line-height:1.4}
+    .adm-hold-n b{display:block;margin-top:2px;font:700 22px/1.2 var(--display);color:#fff}
+    .adm-hold-n .ok{color:#86EFAC}.adm-hold-n .no{color:#FCA5A5}
+    .adm-hold p{font-size:12px;line-height:1.6;color:var(--m)}.adm-hold p.say{color:#fff}
+    .adm-keep{direction:rtl;text-align:right;margin-bottom:8px;padding:7px 10px;border-radius:10px;font-size:11.5px;font-weight:600;line-height:1.6;background:rgba(148,163,184,.08)}
+    .adm-keep.ok{color:#86EFAC}.adm-keep.no{color:#FCA5A5}.adm-keep.ask{color:#FCD34D}
     .adm-turn{display:inline-block;direction:rtl;margin-bottom:7px;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:700;line-height:1.3;color:#C7D2FE;background:rgba(124,58,237,.18)}
     .adm-turn.now{color:#052E16;background:#4ADE80}
     .adm-turn.vip{color:#3A1D02;background:#FCD34D}
@@ -850,6 +864,7 @@
     .link-btn{display:block;width:100%;margin-top:12px;background:none;border:0;color:#A5B4FC;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
     .link-btn[hidden]{display:none}
     .hist-list .h-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0}
+    .h-why{grid-column:1/-1;margin-top:-5px;font-size:11.5px;line-height:1.5;color:var(--m)}
     .h-row+.h-row{border-top:1px solid rgba(124,58,237,.14)}
     .h-num{font:600 12px/1 var(--display);color:#A5B4FC}
     .h-kind{display:block;margin-top:5px;font:600 10px/1 var(--display);color:#FBBF24;white-space:nowrap}
@@ -1427,6 +1442,14 @@
             <div class="adm-po-top"><span id="adm-po-sum"></span><button type="button" class="btn-3d-danger" id="btn-adm-po-all">🧹 شيل الكل</button></div>
             <div id="adm-po-list"></div>
           </details>
+          <section class="adm-hold" id="adm-hold" hidden>
+            <button type="button" class="btn-3d-gold" id="btn-adm-hold"></button>
+            <div class="adm-hold-bar" id="adm-hold-bar" hidden><i></i></div>
+            <p class="say" id="adm-hold-say" aria-live="polite" hidden></p>
+            <div class="adm-hold-n" id="adm-hold-n" hidden><div class="ok">✅ محتفظ بعملاته<b id="adm-hold-ok"></b></div><div class="no">❌ باع أو نقل<b id="adm-hold-sold"></b></div></div>
+            <button type="button" class="btn-3d-danger" id="btn-adm-hold-no" hidden></button>
+            <p id="adm-hold-more" hidden></p>
+          </section>
           <p style="font-size:11px;color:var(--m);margin-bottom:8px;">Click (Pay) to open your wallet, then (Confirm) to post proof. Or click (Reject) to refund the user.</p>
           <div id="adm-wd-requests-list">No withdrawal requests.</div>
         </div>
@@ -1997,7 +2020,7 @@
       vip_max:"VIP withdrawals go up to {n} each.", vip_off:"VIP −{p}%",
       vip_prep:"Preparing your payment…", vip_approve:"Approve the payment in your wallet", vip_alt:"Payment request didn't show in your wallet?", vip_re:"Or reconnect your wallet", vip_re_s:"The old link between your wallet and PULSAR may have ended. Reconnect, then pay again.",
       vip_tr:"Pay straight from your wallet", vip_tr_s:"Opens your wallet with the transfer already filled in. Just confirm it.", vip_tr_c:"Sending by hand? Copy the comment exactly as it is: it tells us the payment is yours.", vip_to:"Address", vip_amt:"Amount", vip_cmt:"Comment", vip_open:"Open wallet", vip_tr_w:"Already paid? VIP starts by itself within a minute or two. Don't pay twice.", vip_back:"Back", vip_copied:"Copied",
-      ny_in:"2027 in {t}", ny_happy:"Happy New Year 2027"
+      wd_why_hold:"Cancelled: the coins you had to keep left your wallet before the payment. The amount is back in your balance.", ny_in:"2027 in {t}", ny_happy:"Happy New Year 2027"
     });
     Object.assign(I18N.ar, {
       wd_waiting:"يمكنك طلب السحب التالي بعد دفع السحب {w}.", wd_waiting_vip:"تُدفع سحوبات VIP عادةً خلال {h} ساعة. يمكنك طلب السحب التالي بعد دفع السحب {w}.", max_wd_lbl:"الحد الأقصى",
@@ -2010,7 +2033,7 @@
       vip_max:"الحد الأقصى لسحب VIP هو {n} في المرة.", vip_off:"VIP −{p}%",
       vip_prep:"نجهّز الدفع…", vip_approve:"وافق على الدفع من محفظتك", vip_alt:"لم يظهر طلب الدفع في محفظتك؟", vip_re:"أو أعد ربط المحفظة", vip_re_s:"ربما انتهى الربط القديم بين محفظتك وPULSAR. أعد الربط ثم ادفع مرة أخرى.",
       vip_tr:"ادفع من محفظتك مباشرة", vip_tr_s:"تُفتح محفظتك على تحويل جاهز، وما عليك إلا الموافقة.", vip_tr_c:"تحوّل بنفسك؟ انسخ التعليق (Comment) كما هو، فبه نعرف أن الدفعة لك.", vip_to:"العنوان", vip_amt:"المبلغ", vip_cmt:"التعليق", vip_open:"افتح المحفظة", vip_tr_w:"دفعت بالفعل؟ تبدأ العضوية تلقائيًا خلال دقيقة أو دقيقتين، فلا تدفع مرتين.", vip_back:"رجوع", vip_copied:"تم النسخ",
-      ny_in:"باقي {t} على 2027", ny_happy:"سنة جديدة سعيدة 2027"
+      wd_why_hold:"أُلغي لأن العملات المطلوب بقاؤها خرجت من محفظتك قبل الدفع، وعاد المبلغ إلى رصيدك.", ny_in:"باقي {t} على 2027", ny_happy:"سنة جديدة سعيدة 2027"
     });
     Object.assign(I18N.ru, {
       wd_waiting:"Следующий вывод можно запросить после выплаты {w}.", wd_waiting_vip:"VIP-выводы обычно выплачиваются в течение {h} ч. Следующий можно запросить после выплаты {w}.", max_wd_lbl:"Максимум",
@@ -2023,7 +2046,7 @@
       vip_max:"Для VIP максимум {n} за один вывод.", vip_off:"VIP −{p}%",
       vip_prep:"Готовим платёж…", vip_approve:"Подтвердите платёж в кошельке", vip_alt:"Кошелёк не показал запрос на оплату?", vip_re:"Или переподключите кошелёк", vip_re_s:"Старая связь кошелька с PULSAR могла прерваться. Переподключите его и оплатите снова.",
       vip_tr:"Оплатите прямо из кошелька", vip_tr_s:"Кошелёк откроется с готовым переводом, останется подтвердить.", vip_tr_c:"Отправляете вручную? Скопируйте комментарий без изменений: по нему мы узнаем ваш платёж.", vip_to:"Адрес", vip_amt:"Сумма", vip_cmt:"Комментарий", vip_open:"Открыть кошелёк", vip_tr_w:"Уже оплатили? VIP включится сам через минуту-две. Не платите дважды.", vip_back:"Назад", vip_copied:"Скопировано",
-      ny_in:"До 2027: {t}", ny_happy:"С Новым 2027 годом!"
+      wd_why_hold:"Отменено: монеты, которые нужно было держать, ушли с кошелька до выплаты. Сумма вернулась на баланс.", ny_in:"До 2027: {t}", ny_happy:"С Новым 2027 годом!"
     });
     // the player's choice, else their Telegram language (04-12-2026: Arabic players opened the app in English)
     let currentLang = localStorage.getItem('vk_lang') || (() => { const lc = String((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || '').toLowerCase(); return lc.startsWith('ar') ? 'ar' : lc.startsWith('ru') ? 'ru' : 'en'; })();
@@ -3835,7 +3858,7 @@
       box.innerHTML = list.map(w => {
         const s = String(w.status || ''), paid = s.includes('Paid'), rej = s.includes('Reject');
         const tx = paid && /^https:\/\/tonviewer\.com\//.test(w.txLink || '') ? `<button type="button" class="h-tx" data-url="${esc(w.txLink)}">${esc(trx('tx_btn'))}</button>` : '';
-        return `<div class="h-row"><span class="h-num">#${esc(w.wdNum || 1)}${w.kind === 'bounty' ? `<span class="h-kind">${esc(trx('wd_bounty'))}</span>` : w.vip ? VIP_TAG : ''}</span><span class="h-amt">${esc(fmtR(w.net))} <small>${esc(config.coinSym)}</small></span><span class="h-end">${tx}<span class="st ${paid ? 'ok' : (rej ? 'no' : '')}">${esc(trx(paid ? 'st_paid' : (rej ? 'st_rejected' : 'st_pending')))}</span></span></div>`;
+        return `<div class="h-row"><span class="h-num">#${esc(w.wdNum || 1)}${w.kind === 'bounty' ? `<span class="h-kind">${esc(trx('wd_bounty'))}</span>` : w.vip ? VIP_TAG : ''}</span><span class="h-amt">${esc(fmtR(w.net))} <small>${esc(config.coinSym)}</small></span><span class="h-end">${tx}<span class="st ${paid ? 'ok' : (rej ? 'no' : '')}">${esc(trx(paid ? 'st_paid' : (rej ? 'st_rejected' : 'st_pending')))}</span></span>${rej && w.why === 'hold' ? `<span class="h-why">${esc(trx('wd_why_hold'))}</span>` : ''}</div>`;
       }).join('');
       box.querySelectorAll('.h-tx').forEach(b => b.addEventListener('click', () => { const u = b.getAttribute('data-url'); if (tg && tg.openLink) tg.openLink(u); else window.open(u, '_blank'); }));
     }
@@ -4348,7 +4371,7 @@
       try {
         const txHash = isReject ? "" : (prompt("Paste the TX hash or its tonviewer link (optional):") || "");
         const r = await api("adminWd", { docId: w.docId, decision: isReject ? "reject" : "pay", txHash });
-        if (isReject) { SoundFX.error(); showToast(w.kind === 'bounty' ? "↩️ اترفض، والمبلغ اتحط في رصيده في البوت" : "❌ Withdrawal rejected & refunded."); }
+        if (isReject) { SoundFX.error(); showToast(w.kind === 'bounty' ? "↩️ اترفض، والمبلغ اتحط في رصيده في البوت" : r.told === true ? '❌ اتلغى، وعملاته رجعت لرصيده، والسبب وصله على البوت' : "❌ Withdrawal rejected & refunded."); }
         else if (r.posted === false) showToast("⚠️ Paid, but the proof was not posted in the payout channel (" + (r.why || 'no answer') + "). Make the bot an admin there.", "#d97706");
         else if (r.forwarded === false && r.why) showToast('✅ Payout confirmed. الإثبات نزل في القناة بإيموجي عادية، لأن ' + r.why, '#d97706');
         else { SoundFX.buySuccess(); showToast("✅ Payout confirmed!"); }
@@ -4435,7 +4458,58 @@
       } catch (err) { out.textContent = '❌ ' + err.message; }
     });
 
+    // everyone waiting checked at once (owner, 25-12-2026): who kept the coins since the request and who sold or moved them;
+    // then those are cancelled together, and the bot tells each one why. A few at a time, and every answer is kept on the
+    // server, so closing the app in the middle loses nothing.
+    let holdBusy = '', holdSay = '';
+    const holdWaits = () => allWithdrawalsDB.filter((w) => w.kind !== 'bounty' && String(w.status || '').includes('Pending'));
+    const holdIs = (st) => holdWaits().filter((w) => w.holdChk && w.holdChk.st === st);
+    function renderAdmHold(done, total) {
+      const $ = (id) => document.getElementById(id), all = holdWaits(), n = (st) => holdIs(st).length, sold = n('sold'), left = all.filter((w) => !w.holdChk).length, run = $('btn-adm-hold'), no = $('btn-adm-hold-no');
+      $('adm-hold').hidden = !all.length && !holdSay && !holdBusy;
+      run.hidden = !all.length || holdBusy === 'cancel'; run.disabled = no.disabled = !!holdBusy;
+      run.textContent = holdBusy ? `⏳ بيراجع ${iso(done)} من ${iso(total)}…` : `🔍 افحص كل السحوبات المستنية (${iso(all.length)})`;
+      $('adm-hold-bar').hidden = !holdBusy; $('adm-hold-bar').firstElementChild.style.width = holdBusy ? Math.round(100 * done / Math.max(1, total)) + '%' : '0';
+      $('adm-hold-say').hidden = !holdSay || !!holdBusy; $('adm-hold-say').textContent = holdSay;
+      $('adm-hold-n').hidden = left === all.length; $('adm-hold-ok').textContent = n('ok'); $('adm-hold-sold').textContent = sold;
+      no.hidden = holdBusy === 'check' || !(sold || holdBusy);
+      no.textContent = holdBusy ? `⏳ بيلغي ${iso(done)} من ${iso(total)}…` : sold === 1 ? '❌ ألغي السحب اللي صاحبه باع' : `❌ ألغي سحوبات الـ ${iso(sold)} اللي باعوا`;
+      const more = left === all.length ? [] : [n('ask') ? `⚠️ محتاجين تراجعهم بنفسك: ${iso(n('ask'))} (السبب على الكارت)` : '', n('ban') ? `🚫 لاعيبة محظورين: ${iso(n('ban'))} (ارفضهم من الكارت)` : '', left ? `➖ لسه ما اتفحصوش: ${iso(left)}` : ''].filter(Boolean);
+      $('adm-hold-more').hidden = !more.length || !!holdBusy; $('adm-hold-more').innerHTML = more.map(esc).join('<br>');
+    }
+    async function runHold(op) {
+      if (!IS_OWNER || holdBusy) return;
+      // once a wallet went under what it needed it stays so: those are not asked about again
+      const want = op === 'cancel' ? holdIs('sold') : holdWaits().filter((w) => !(w.holdChk && w.holdChk.st === 'sold')), total = want.length, vips = want.filter((w) => w.vip === true).length;
+      if (op === 'cancel' && (!total || !confirm(`هيتلغي ${total} سحب${vips ? ` (منهم ${vips} VIP)` : ''}.\n\nعملات كل واحد هترجع لرصيده في البوت، والبوت هيبعتله السبب.\n\nتكمّل؟`))) return;
+      const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+      let left = want.map((w) => w.docId), done = 0, off = 0, told = 0, why = '';
+      holdBusy = op; holdSay = ''; renderAdmHold(0, total);
+      for (let round = 0; left.length && round < 4; round++) {
+        if (round) await nap(3000); // TON's sources were busy
+        const again = [];
+        for (let i = 0; i < left.length; i += 5) {
+          const part = left.slice(i, i + 5); let r = null;
+          try { r = await api('adminHold', { op, ids: part }); } catch (err) { why = err.message; again.push(...part); await nap(1500); continue; }
+          for (const x of r.done || []) {
+            if (x.st === 'busy' || x.st === 'later') { again.push(x.id); continue; }
+            const w = allWithdrawalsDB.find((y) => y.docId === x.id); done++;
+            if (w && x.k) w.holdChk = x.k;
+            if (x.st === 'off') { off++; if (x.told) told++; if (w) { w.status = 'Rejected ❌'; w.why = 'hold'; } }
+          }
+          renderAdmHold(done, total);
+        }
+        left = again;
+      }
+      holdBusy = '';
+      const miss = left.length ? ` ⚠️ ${iso(left.length)} لسه: ${why || 'شبكة TON مشغولة'}. دوس تاني بعد دقيقة.` : '';
+      holdSay = op === 'cancel' ? `اتلغى ${iso(off)} سحب، والسبب وصل لـ ${iso(told)} منهم على البوت.${off > told ? ` الباقي قافلين البوت، وهيشوفوا السبب جوه التطبيق.` : ''}${miss}` : `الفحص خلص: ${iso(holdIs('ok').length)} محتفظ بعملاته، و${iso(holdIs('sold').length)} باع أو نقل.${miss}`;
+      SoundFX.buySuccess(); renderAdminWithdrawals();
+      if (op === 'cancel') await loadAdminData().catch(() => {});
+    }
+
     function renderAdminWithdrawals() {
+      renderAdmHold();
       const box = document.getElementById('adm-wd-requests-list');
       if (!allWithdrawalsDB.length) { box.innerHTML = "No withdrawal requests."; return; }
       // 24-12-2026: who waits comes first, in the order they're paid (VIP, bounties, then the oldest), and what's done is
@@ -4449,6 +4523,15 @@
         if (vips.includes(w)) { const late = Date.now() > by(w); return `<div class="adm-turn ${late ? 'late' : 'vip'}">👑 VIP · ${late ? '⏰ ميعاده فات' : 'ادفعه قبل'} <bdi dir="ltr">${esc(fmtDT(by(w)))}</bdi></div>`; }
         return i < 0 ? '' : `<div class="adm-turn${i < left ? ' now' : ''}">${i < left ? 'دوره النهارده · ' : ''}الدور ${iso(i + 1)} من ${iso(line.length)}</div>`;
       };
+      const keep = (w) => { // what the last check found
+        const k = w.holdChk, n = (v) => esc(iso(fmtR(v))), at = (t) => `<bdi dir="ltr">${esc(fmtDT(t))}</bdi>`;
+        if (!waits(w)) return w.why === 'hold' ? '<div class="adm-keep no">❌ اتلغى لأن العملات خرجت من محفظته قبل الدفع</div>' : '';
+        if (!k || w.kind === 'bounty') return '';
+        if (k.st === 'ok') return `<div class="adm-keep ok">✅ محتفظ بعملاته · اتفحص ${at(k.t)}</div>`;
+        if (k.st === 'ban') return '<div class="adm-keep no">🚫 اللاعب محظور: ارفض السحب</div>';
+        if (k.st === 'sold') return `<div class="adm-keep no">❌ باع أو نقل: المطلوب ${n(k.need)}، ورصيده نزل لـ ${n(k.low)} يوم ${at(k.at)} · فيها دلوقتي ${n(k.now)}</div>`;
+        return `<div class="adm-keep ask">⚠️ راجعه بنفسك: ${k.more ? 'محفظته عليها حركات كتير، ومقدرتش أقراها كلها' : 'بيانات البلوكتشين عن محفظته مش مظبوطة على بعضها'}</div>`;
+      };
       const head = (t, sub) => `<div class="adm-wl">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
       const group = (list, t, sub) => (list.length ? head(t, sub) + list.map(card).join('') : '');
       const card = (w) => `
@@ -4460,6 +4543,7 @@
           </div>
           <div style="font-size:10px;color:var(--m);word-break:break-all;direction:ltr;margin-bottom:6px;">${esc(w.walletAddr)}</div>
           <div style="font-size:11.5px;margin-bottom:8px;">Amount: ${esc(w.amt)} · <strong>Net: ${esc(w.net)} ${esc(config.coinSym)}</strong></div>
+          ${keep(w)}
           ${riskHtml(w)}
           ${w.proofNote && w.status.includes('Paid') ? `<div style="font-size:10.5px;line-height:1.5;color:#fbbf24;direction:rtl;text-align:right;margin-bottom:8px;">📣 الإثبات نزل في القناة بإيموجي عادية، لأن ${esc(w.proofNote)}</div>` : ''}
           ${w.userId ? txBtn(w.userId, w.walletAddr, w.timestamp, w.wdNum) : ''}
@@ -4864,6 +4948,8 @@
     }));
     document.getElementById('adm-po').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminPayouts(); });
     document.getElementById('adm-top').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminTop(); });
+    document.getElementById('btn-adm-hold').addEventListener('click', () => runHold('check'));
+    document.getElementById('btn-adm-hold-no').addEventListener('click', () => runHold('cancel'));
     document.querySelectorAll('.adm-ny-tab').forEach(b => b.addEventListener('click', () => { if (IS_OWNER && !b.classList.contains('on')) setSeason(b.dataset.v); }));
     document.getElementById('btn-adm-ny-show').addEventListener('click', () => { switchTab('mine'); nyShow = Date.now() + 9000; nyClock(); nyParty(); });
     document.querySelectorAll('.adm-top-tab').forEach(b => b.addEventListener('click', () => { topKind = b.dataset.k; if (topData) renderAdminTop(); else loadAdminTop(); }));
