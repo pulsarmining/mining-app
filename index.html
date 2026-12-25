@@ -239,6 +239,10 @@
     .app-logo .brand-logo-3d{pointer-events:auto;font-size:21px;letter-spacing:.24em;margin-right:-.24em;color:transparent;
       background:linear-gradient(100deg,#C4B5FD 0%,#fff 32%,#A5F3FC 50%,#fff 68%,#C4B5FD 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;
       filter:drop-shadow(0 0 10px rgba(124,58,237,.75))}
+    /* the owner's way into his panel (25-12-2026): one tap on the logo, or close to it */
+    .app-logo.own .brand-logo-3d{position:relative;overflow:visible} /* the word alone is 27px high: too small a target */
+    .app-logo.own .brand-logo-3d::after{content:"";position:absolute;inset:-12px -26px -12px -58px}
+    .app-logo.own .brand-logo-3d:active{opacity:.55}
     /* the logo's light sweeps once every 10 seconds (the app adds .shine), instead of being redrawn on every frame all the time */
     .app-logo .brand-logo-3d.shine{animation:logo-shine 3.6s ease-in-out 1}
     @keyframes logo-shine{from{background-position:100% 0}to{background-position:0 0}}
@@ -840,6 +844,19 @@
     .adm-po{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:0 0 12px;background:rgba(255,255,255,.025)}
     .adm-po summary{cursor:pointer;font-size:12.5px;font-weight:700;color:#E9D5FF}
     .adm-po-note{font-size:11px;line-height:1.6;color:var(--m);margin:8px 0}
+    /* the panel while its data is on the way: opened for the first time there's only this, later what it had stays in sight */
+    #adm-load{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;font-size:12px;line-height:1.6;color:#CBD5E1}
+    #adm-load[hidden],#adm-fresh[hidden]{display:none}
+    .adm-spin{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid rgba(167,139,250,.28);border-top-color:#A78BFA;animation:bl-spin .9s linear infinite}
+    #page-admin.adm-first .adm-tabs,#page-admin.adm-first [id^="adm-sub-"]{display:none!important}
+    #page-admin.adm-first #adm-load{flex-direction:column;gap:14px;margin:0;padding:54px 12px 60px;border:0;font-size:13.5px}
+    #page-admin.adm-first #adm-load .adm-spin{width:32px;height:32px;border-width:3px}
+    #adm-load.fail{border-color:rgba(239,68,68,.5)} #adm-load.fail .adm-spin,#adm-load:not(.fail) button{display:none}
+    #adm-load button{flex:none;width:auto;padding:8px 16px;font-size:12px}
+    #adm-fresh{display:inline-flex;align-items:center;gap:6px;margin-inline-start:8px;font-size:10.5px;font-weight:500;color:var(--m);vertical-align:middle}
+    .adm-rk-wait{display:flex;align-items:center;gap:8px;font-size:10.5px;line-height:1.6;color:#94A3B8;border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:8px;direction:rtl;text-align:right}
+    .adm-rk-wait.no{color:#FBBF24;border-color:rgba(251,191,36,.45);justify-content:space-between}
+    .adm-rk-again{flex:none;padding:5px 10px;border:1px solid rgba(251,191,36,.45);border-radius:9px;background:none;color:#FDE68A;font-family:inherit;font-size:10.5px;font-weight:600;line-height:1.3}
     .adm-po-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:11.5px;color:#C7D2FE}
     .adm-po-top .btn-3d-danger,.adm-po-row .btn-3d-dark{width:auto;min-height:34px;padding:6px 10px;font-size:11px;border-radius:10px;flex:none}
     .adm-po-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line2);font-size:11.5px;color:#E2E8F0}
@@ -1423,9 +1440,10 @@
     <div id="page-admin" class="page admin-wrap">
       <div class="card-3d">
         <div dir="rtl" style="display:flex;justify-content:space-between;margin-bottom:8px;">
-          <h3 style="color:var(--gb);font-size:15px;">🛡️ لوحة التحكم</h3>
+          <h3 style="color:var(--gb);font-size:15px;">🛡️ لوحة التحكم<small id="adm-fresh" hidden><i class="adm-spin"></i>بيتحدّث…</small></h3>
           <button class="btn-3d-dark" id="btn-close-admin" style="width:auto;padding:4px 10px;">إغلاق ✕</button>
         </div>
+        <div id="adm-load" dir="rtl" role="status" hidden><i class="adm-spin"></i><span id="adm-load-say"></span><button type="button" class="btn-3d-dark" id="btn-adm-load">🔄 جرّب تاني</button></div>
         <div class="adm-tabs" dir="rtl" style="margin-bottom:10px;">
           <div class="adm-tab active" id="atab-btn-users">👥 اللاعيبة</div>
           <div class="adm-tab" id="atab-btn-wd">💸 السحوبات</div>
@@ -2700,7 +2718,7 @@
     async function refreshState(tick) {
       const j = await api("state", { deviceHash: deviceFingerprint, fp: FP, lang: currentLang, ...(tick === true ? { tick: 1 } : {}) });
       const d = j.player || {};
-      IS_OWNER = j.owner === true;
+      IS_OWNER = j.owner === true; document.querySelector('.app-logo').classList.toggle('own', IS_OWNER);
       if (Number(j.now) > 0) srvOff = Number(j.now) - Date.now();
       if (d.banned === true) {
         localStorage.setItem('vk_banned_' + CURRENT_UID, '1');
@@ -4000,7 +4018,7 @@
     }
 
     // referrals opened on the inviter's own phone (players never see this mark, only the owner)
-    function dupRefs(u) { return (u.referrals || []).filter(r => r.dup || String(r.status || '').includes('Duplicate')).length; }
+    function dupRefs(u) { return u.refsDup !== undefined ? u.refsDup : (u.referrals || []).filter(r => r.dup || String(r.status || '').includes('Duplicate')).length; }
     function isSuspect(u) { return usersDB.filter(x => x.deviceHash && x.deviceHash === u.deviceHash).length > 1 || dupRefs(u) > 0; }
     
     // the real counts come from the server (05-12-2026): the list is only the 300 who opened the bot last
@@ -4018,7 +4036,7 @@
 
       const list = usersDB.filter(u => (!q || (u.name||"").toLowerCase().includes(q) || String(u.id).includes(q) || (qu.length > 1 && String(u.username||"").toLowerCase().includes(qu))) && (currentUserFilter==='all' || (currentUserFilter==='suspect'&&isSuspect(u)) || (currentUserFilter==='banned'&&u.banned)));
       const box = document.getElementById('adm-users-container');
-      box.innerHTML = list.map(u => `<div class="user-row-card ${isSuspect(u)?'suspect':''} ${u.banned?'banned':''}"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><div><strong>${esc(u.name)}</strong>${Number(u.vipUntil) > Date.now() ? ' 👑' : ''} (${esc(u.id)})<div style="font-size:10px;color:#94a3b8;">Last active: ${timeAgo(u.lastSeen)} · Hold: ${Math.floor(u.hold||0).toLocaleString('en-US')}${u.walletAddr ? (Number(u.holdReadAt) > 0 ? ` (read ${timeAgo(Number(u.holdReadAt))})` : ' (old read)') : ''} · Refs: ${(u.referrals||[]).length}${u.refPaidN ? ` (${Number(u.refPaidN)} paid${goalLvl() > 1 ? `, ${Number(u.refGoalN) || 0} at Lv ${goalLvl()}+` : ''})` : ''}${u.refGoalEarned ? ` · 🏆 ${esc(fmtR(u.refGoalEarned))}` : ''}${dupRefs(u) ? ` · <span style="color:#ef4444;">⚠️ ${dupRefs(u)} إحالة من نفس نوع جهازه</span>` : ''}</div></div><span class="badge-tag" style="background:${u.banned?'#ef4444':'#10b981'};">${u.banned?'Banned 🚫':'Active ✅'}</span></div><div class="grid-2"><button class="btn-3d-dark adm-ed" data-id="${esc(u.id)}">➕/➖ Balance (${Math.floor(u.mined||0)})</button><button class="btn-3d-dark adm-bn" data-id="${esc(u.id)}" style="color:${u.banned?'#22c55e':'#ef4444'};">${u.banned?'✅ Unban':'🚫 Ban'}</button></div><button type="button" class="adm-ck" data-id="${esc(u.id)}">🔍 فحص تعدد الحسابات</button><div class="adm-ck-out" data-id="${esc(u.id)}" hidden></div></div>`).join('');
+      box.innerHTML = list.map(u => `<div class="user-row-card ${isSuspect(u)?'suspect':''} ${u.banned?'banned':''}"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><div><strong>${esc(u.name)}</strong>${Number(u.vipUntil) > Date.now() ? ' 👑' : ''} (${esc(u.id)})<div style="font-size:10px;color:#94a3b8;">Last active: ${timeAgo(u.lastSeen)} · Hold: ${Math.floor(u.hold||0).toLocaleString('en-US')}${u.walletAddr ? (Number(u.holdReadAt) > 0 ? ` (read ${timeAgo(Number(u.holdReadAt))})` : ' (old read)') : ''} · Refs: ${u.refsN !== undefined ? u.refsN : (u.referrals||[]).length}${u.refPaidN ? ` (${Number(u.refPaidN)} paid${goalLvl() > 1 ? `, ${Number(u.refGoalN) || 0} at Lv ${goalLvl()}+` : ''})` : ''}${u.refGoalEarned ? ` · 🏆 ${esc(fmtR(u.refGoalEarned))}` : ''}${dupRefs(u) ? ` · <span style="color:#ef4444;">⚠️ ${dupRefs(u)} إحالة من نفس نوع جهازه</span>` : ''}</div></div><span class="badge-tag" style="background:${u.banned?'#ef4444':'#10b981'};">${u.banned?'Banned 🚫':'Active ✅'}</span></div><div class="grid-2"><button class="btn-3d-dark adm-ed" data-id="${esc(u.id)}">➕/➖ Balance (${Math.floor(u.mined||0)})</button><button class="btn-3d-dark adm-bn" data-id="${esc(u.id)}" style="color:${u.banned?'#22c55e':'#ef4444'};">${u.banned?'✅ Unban':'🚫 Ban'}</button></div><button type="button" class="adm-ck" data-id="${esc(u.id)}">🔍 فحص تعدد الحسابات</button><div class="adm-ck-out" data-id="${esc(u.id)}" hidden></div></div>`).join('');
       
       box.querySelectorAll('.adm-ed').forEach(b => b.addEventListener('click', async () => {
         const v = prompt("Enter amount (+ to add, - to subtract):");
@@ -4040,7 +4058,7 @@
       box.querySelectorAll('.adm-bn').forEach(b => b.addEventListener('click', async () => {
         const uid = b.getAttribute('data-id'), u = usersDB.find(x => String(x.id) === String(uid));
         if (!u) return;
-        try { await api("adminBan", { id: uid, banned: !u.banned }); await loadAdminData(); }
+        try { await api("adminBan", { id: uid, banned: !u.banned }); admForget(uid); await loadAdminData(); }
         catch (err) { showToast("❌ " + err.message, "#ef4444"); }
       }));
     }
@@ -4093,18 +4111,98 @@
       if (!id) return showToast('✍️ اكتب رقم حساب اللاعب الأول', '#d97706');
       adminVipDo({ op: 'give', id, ...(days ? { days } : {}) }, e.currentTarget);
     });
-    async function loadAdminData() {
-      const j = await api("adminState");
-      usersDB = j.players || []; allWithdrawalsDB = j.withdrawals || []; adminCfg = j.config || null; autoPayInfo = j.autoPay || null; admCounts = j.counts || null; admLine = j.line || null; admVip = j.vip || null;
-      renderAdminUsersList(); renderAdminWithdrawals(); renderAutoPayStatus(); renderAdminVip(); postFill(false); adminFindSoon(0);
+    // 25-12-2026 (owner: «لما اجي افتح اللوحه بياخد وقت بفضل ادوس كتير»): one answer used to carry everything, and it came only after
+    // the server had rated everyone waiting and asked Telegram and the TON network. Now the panel asks for its parts at the
+    // same time: what it opens with, the ratings of the next to be paid, and the payout wallet and channels. Each is drawn
+    // when it comes; what was known before stays in sight until then.
+    let admSeq = 0, admLast = null, admGate = true, admNet = 0, admNetAgain = false; // admGate: the list of withdrawals waits for the first ratings; admNet: 0 not asked, 1 on its way, 2 known
+    const admRates = {}, admDirty = { users: false, wd: false }; // the ratings by player's number, for as long as the app is open
+    const wdPending = (w) => String(w.status || '').includes('Pending'), admTab = () => (['users', 'wd', 'bounty', 'set'].find((t) => document.getElementById('atab-btn-' + t).classList.contains('active')));
+    function loadAdminData() { return (admLast = admMain(++admSeq)); }
+    async function admMain(my) {
+      const first = admNextRates(my); loadAdminNet();
+      const j = await api("adminState", { part: 'main' });
+      if (my !== admSeq) return admLast; // asked again meanwhile (something was just paid or refused): that answer counts
+      usersDB = j.players || []; allWithdrawalsDB = j.withdrawals || []; adminCfg = j.config || null; admCounts = j.counts || null; admLine = j.line || null; admVip = j.vip || null;
+      Object.keys(admRates).forEach((k) => { if (admRates[k].no) delete admRates[k]; }); // no answer the last time: asked again
+      for (const w of allWithdrawalsDB) {
+        const k = admRates[w.userId];
+        if (k && k.r && wdPending(w) && (k.n >= my || !w.risk)) w.risk = k.r; else if (w.risk) admRates[w.userId] = { r: w.risk, n: my - 1 };
+      }
+      if (admGate) { if (allWithdrawalsDB.filter(wdPending).every((w) => w.risk)) admGate = false; else first.then(admOpenGate); setTimeout(admOpenGate, 4000); }
+      admDirty.users = admDirty.wd = true; admDraw();
+      renderAutoPayStatus(); renderAdminVip(); postFill(false); adminFindSoon(0); admFill(false); admSay(''); admAt = Date.now();
       document.getElementById('adm-ads-url').value = j.adsRewardUrl || '';
       document.getElementById('adm-ads-task-url').value = j.adsTaskRewardUrl || '';
-      const chs = (j.channels || []).filter(x => x && x.text);
-      const cs = document.getElementById('adm-ch-status');
-      cs.innerHTML = chs.map(x => `<div style="color:${x.ok ? '#22c55e' : (x.ok === false ? '#f87171' : 'var(--m)')};">قناة ${esc(x.n)}: ${esc(x.text)}</div>`).join('');
       const st = j.stats, el = document.getElementById('adm-econ-stats');
       if (el) el.textContent = st ? `✅ اتفعّل: ${Number(st.activations || 0).toLocaleString()} لاعب · ${fmtR(st.activationTon)} GRAM — ⛏️ اتعدّن: ${fmtBig(st.mined || 0)}${st.cap ? ' من ' + fmtBig(st.cap) : ''} — المكافآت ×${st.factor} — 📣 بونتي: ${fmtR(st.bountyPaid || 0)}` : '';
+      first.then(admRestRates);
     }
+    function admOpenGate() { if (admGate) { admGate = false; admDirty.wd = true; admDraw(); } }
+    function admDraw() { // the tab in sight; the other one is drawn when he goes to it
+      const t = admTab();
+      if (!admDirty[t]) return;
+      admDirty[t] = false;
+      if (t === 'users') renderAdminUsersList(); else renderAdminWithdrawals();
+    }
+    // the payout wallet and the task channels: up to 8 seconds, and asked again when the TON network was busy
+    async function loadAdminNet(again = 0) {
+      const my = (loadAdminNet.n = (loadAdminNet.n || 0) + 1), was = !!(autoPayInfo && autoPayInfo.ready), knew = admNet === 2;
+      if (!knew) { admNet = 1; renderAutoPayStatus(); }
+      let j = null;
+      try { j = await api('adminState', { part: 'net' }); } catch (e) { console.warn('panel net', e.message); }
+      if (my !== loadAdminNet.n) return;
+      const a = j && j.autoPay, busy = !j || !!(a && a.busy);
+      if (!(busy && was)) autoPayInfo = a || (j ? null : { ready: false, error: 'السيرفر مردش' }); // a wallet that worked a minute ago stays usable: the server checks it again before it pays
+      admNet = 2; admNetAgain = busy && again < 3;
+      if (admNetAgain) setTimeout(() => { if (my === loadAdminNet.n && document.getElementById('page-admin').classList.contains('active')) loadAdminNet(again + 1); }, 6000);
+      renderAutoPayStatus();
+      const now = !!(autoPayInfo && autoPayInfo.ready);
+      if (!knew) document.querySelectorAll('.adm-wd-auto[data-wait]').forEach((b) => { const w = allWithdrawalsDB.find((x) => x.docId === b.dataset.id); if (!now || !w) return b.remove(); b.removeAttribute('data-wait'); b.disabled = false; b.textContent = payText(w); });
+      else if (was !== now) { admDirty.wd = true; admDraw(); }
+      const chs = ((j && j.channels) || []).filter(x => x && x.text);
+      if (j) document.getElementById('adm-ch-status').innerHTML = chs.map(x => `<div style="color:${x.ok ? '#22c55e' : (x.ok === false ? '#f87171' : 'var(--m)')};">قناة ${esc(x.n)}: ${esc(x.text)}</div>`).join('');
+    }
+    // the multi-account ratings: first those next to be paid (read again each time), then the rest once he's on the list
+    async function admNextRates(my) {
+      let r = null;
+      try { r = (await api('adminState', { part: 'risk', next: true })).risks; } catch (e) { console.warn('panel ratings', e.message); }
+      if (my === admSeq) admTake(r || {}, my);
+    }
+    let admRest = 0;
+    async function admRestRates() {
+      const my = ++admRest;
+      for (let i = 0; i < 24; i++) {
+        if (my !== admRest || admTab() !== 'wd' || !document.getElementById('page-admin').classList.contains('active')) return;
+        const ids = [...new Set(allWithdrawalsDB.filter((w) => wdPending(w) && !w.risk && !(admRates[w.userId] || {}).no).map((w) => String(w.userId)))].slice(0, 25);
+        if (!ids.length) return;
+        await admRate(ids);
+      }
+    }
+    async function admRate(ids) {
+      const my = admSeq; let r = null;
+      try { r = (await api('adminState', { part: 'risk', ids })).risks; } catch (e) { console.warn('panel ratings', e.message); }
+      const got = r || {}; ids.forEach((id) => { if (!got[id]) admRates[id] = { no: true, n: my }; });
+      admTake(got, my, ids);
+    }
+    function admTake(got, my, ids) {
+      Object.keys(got).forEach((id) => { admRates[id] = { r: got[id], n: my }; });
+      const of = new Set(ids || Object.keys(got));
+      allWithdrawalsDB.forEach((w) => { if (got[w.userId] && wdPending(w)) w.risk = got[w.userId]; });
+      document.querySelectorAll('#adm-wd-requests-list .adm-rk').forEach((el) => {
+        if (!of.has(el.dataset.u) || el.querySelector('.adm-ring-out:not([hidden])')) return; // he's choosing who to ban in this one
+        const w = allWithdrawalsDB.find((x) => x.docId === el.dataset.id), h = w ? rateHtml(w) : '';
+        if (el.dataset.h !== hashOf(h)) { el.innerHTML = h; el.dataset.h = hashOf(h); }
+      });
+    }
+    const admForget = (uid) => Object.keys(admRates).forEach((k) => { if (!uid || k === String(uid) || ((admRates[k].r || {}).linked || []).some((x) => String(x.id) === String(uid))) delete admRates[k]; }); // someone was just banned (nobody named: a whole group): the ratings that name him are asked for again
+    const hashOf = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+    const rateHtml = (w) => (w.risk ? riskHtml(w) : !wdPending(w) ? '' : (admRates[w.userId] || {}).no ? `<div class="adm-rk-wait no"><span>⚠️ فحص تعدد الحسابات مردش</span><button type="button" class="adm-rk-again" data-u="${esc(w.userId)}">🔄 افحصه تاني</button></div>` : '<div class="adm-rk-wait"><i class="adm-spin"></i>بيفحص تعدد الحسابات…</div>');
+    const payText = (w) => `⚡ ادفع تلقائي (${iso(fmtR(w.net) + ' ' + config.coinSym)})`;
+    document.getElementById('adm-wd-requests-list').addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('.adm-rk-again'); if (!b) return;
+      const u = b.dataset.u; delete admRates[u]; admTake({}, admSeq, [u]); admRate([u]);
+    });
 
     // owner: the weekly invite contest, this week so far and last week's winners to pay (to their balance, once each)
     let admContest = null;
@@ -4399,6 +4497,7 @@
       const el = document.getElementById('adm-auto-status');
       if (!el) return;
       const a = autoPayInfo;
+      if (admNet !== 2 || (admNetAgain && !(a && a.ready))) { el.style.color = 'var(--m)'; el.textContent = admNet === 2 ? '⏳ شبكة TON مشغولة، بيجرّب تاني…' : '⏳ بيقرا محفظة السحب…'; return; }
       if (!a || (!a.ready && !a.error && !a.wallet)) { el.style.color = 'var(--m)'; el.textContent = '➖ السحب التلقائي مش متظبط'; return; }
       const head = a.wallet ? `محفظة ${a.version || ''}: ${iso(fmtR(Math.floor(a.coins || 0)))} ${config.coinSym} و${iso(Number(a.ton || 0).toFixed(2))} GRAM` : '';
       const today = a.max > 0 ? `اتبعت النهارده ${iso(fmtR(a.used || 0))}${a.day > 0 ? ' من ' + iso(fmtR(a.day)) : ''}${admVip && (admVip.on || admVip.n || a.vipUsed) ? `، و VIP: ${iso(fmtR(a.vipUsed || 0))}${a.vipDay > 0 ? ' من ' + iso(fmtR(a.vipDay)) : ''}` : ''}` : '';
@@ -4410,7 +4509,7 @@
     const sendStuck = (w) => !!(w.auto && Date.now() > Number(w.auto.until) + 90000);
     const busyBtn = (btn, text) => { if (!btn) return () => {}; const old = btn.textContent; btn.disabled = true; btn.textContent = text; return () => { if (btn.isConnected) { btn.disabled = false; btn.textContent = old; } }; };
     async function autoPayout(w, btn) {
-      if (!confirm(`ابعت ${fmtR(w.net)} ${config.coinSym} لمحفظة ${shortAddr(w.walletAddr)} دلوقتي؟`)) return;
+      if (!confirm(`${w.risk ? '' : '⚠️ السحب ده لسه ما اتفحصش من تعدد الحسابات.\n\n'}ابعت ${fmtR(w.net)} ${config.coinSym} لمحفظة ${shortAddr(w.walletAddr)} دلوقتي؟`)) return;
       const done = busyBtn(btn, '⏳ بيتبعت… استنى');
       showToast('⏳ بيتبعت…', '#7c3aed');
       try {
@@ -4514,7 +4613,7 @@
         const r = await api('adminRing', { op: 'ban', id: b.dataset.id, ids });
         const said = [r.banned ? `اتحظر ${arAcc(r.banned)}` : '', r.refused ? `اترفض ${arWd(r.refused)} (${iso(fmtR(r.coins))} ${iso(config.coinSym)} رجعت لأرصدتهم)` : '', r.going ? `${arWd(r.going)} كان بيتبعت ومتلمسش` : '', r.skipped ? `${arAcc(r.skipped)} اتساب لأن الدليل عليه اتغيّر` : ''].filter(Boolean).join('، و');
         out.innerHTML = `<p class="done">✅ ${esc(said || 'مفيش حاجة اتغيّرت')}.</p>`;
-        SoundFX.buySuccess(); showToast('✅ ' + (said || 'مفيش حاجة اتغيّرت'));
+        SoundFX.buySuccess(); showToast('✅ ' + (said || 'مفيش حاجة اتغيّرت')); admForget();
         await loadAdminData();
       } catch (err) { SoundFX.error(); showToast('❌ ' + err.message, '#ef4444'); out.querySelectorAll('input').forEach((i) => { i.disabled = false; }); ringSum(out); }
     }
@@ -4638,6 +4737,7 @@
     function renderAdminWithdrawals() {
       renderAdmHold();
       const box = document.getElementById('adm-wd-requests-list');
+      if (admGate) { box.innerHTML = '<div class="adm-rk-wait"><i class="adm-spin"></i>بيفحص تعدد الحسابات للسحوبات اللي عليها الدور…</div>'; return; }
       if (!allWithdrawalsDB.length) { box.innerHTML = "No withdrawal requests."; return; }
       // 24-12-2026: who waits comes first, in the order they're paid (VIP, bounties, then the oldest), and what's done is
       // newest first, as before. Each one in the normal line shows its turn, and a VIP one the time it should be paid by.
@@ -4671,7 +4771,7 @@
           <div style="font-size:10px;color:var(--m);word-break:break-all;direction:ltr;margin-bottom:6px;">${esc(w.walletAddr)}</div>
           <div style="font-size:11.5px;margin-bottom:8px;">Amount: ${esc(w.amt)} · <strong>Net: ${esc(w.net)} ${esc(config.coinSym)}</strong></div>
           ${keep(w)}
-          ${riskHtml(w)}
+          <div class="adm-rk" data-id="${esc(w.docId)}" data-u="${esc(w.userId)}">${rateHtml(w)}</div>
           ${w.proofNote && w.status.includes('Paid') ? `<div style="font-size:10.5px;line-height:1.5;color:#fbbf24;direction:rtl;text-align:right;margin-bottom:8px;">📣 الإثبات نزل في القناة بإيموجي عادية، لأن ${esc(w.proofNote)}</div>` : ''}
           ${w.userId ? txBtn(w.userId, w.walletAddr, w.timestamp, w.wdNum) : ''}
           ${w.kind === 'bounty' && w.status.includes('Pending') ? `<div style="font-size:10.5px;line-height:1.5;color:#FBBF24;direction:rtl;text-align:right;margin-bottom:8px;">📣 مكافأة بونتي وافقت عليها. الرفض بيحط المبلغ في رصيده في البوت بدل المحفظة.</div>` : ''}
@@ -4683,7 +4783,7 @@
             <button class="btn-3d-dark adm-wd-ok" data-id="${esc(w.docId)}" style="padding:7px;font-size:10.5px;color:#22c55e;">✅ وصل: سجّله مدفوع</button>
             <button class="btn-3d-dark adm-wd-unsend" data-id="${esc(w.docId)}" style="padding:7px;font-size:10.5px;color:#fbbf24;">↩️ موصلش: رجّعه مستني</button>
           </div>` : ''}
-          ${w.status.includes('Pending') && autoPayInfo && autoPayInfo.ready ? `<button class="btn-3d-gold adm-wd-auto" data-id="${esc(w.docId)}" style="padding:9px;font-size:12px;width:100%;margin-bottom:6px;">⚡ ادفع تلقائي (${esc(fmtR(w.net))} ${esc(config.coinSym)})</button>` : ''}
+          ${w.status.includes('Pending') && (admNet === 2 ? autoPayInfo && autoPayInfo.ready : Number((adminCfg || {}).autoPayMax) > 0) ? `<button class="btn-3d-gold adm-wd-auto" data-id="${esc(w.docId)}"${admNet === 2 ? '' : ' data-wait="1" disabled'} style="padding:9px;font-size:12px;width:100%;margin-bottom:6px;">${admNet === 2 ? esc(payText(w)) : '⏳ بيجهّز محفظة السحب…'}</button>` : ''}
           ${w.status.includes('Pending') ? `
           <div class="grid-3">
             <button class="btn-3d-gold adm-wd-pay" data-id="${esc(w.docId)}" style="padding:7px;font-size:10px;">💸 Pay</button>
@@ -4700,7 +4800,7 @@
       box.querySelectorAll('.adm-wd-ban').forEach(b => b.addEventListener('click', async () => {
         const item = allWithdrawalsDB.find(x => x.docId === b.getAttribute('data-id'));
         if (!item || !confirm('Ban ' + item.userName + '?')) return;
-        try { await api('adminBan', { id: item.userId, banned: true }); showToast('🚫 User banned'); await loadAdminData(); } catch (err) { showToast('❌ ' + err.message, '#ef4444'); }
+        try { await api('adminBan', { id: item.userId, banned: true }); showToast('🚫 User banned'); admForget(item.userId); await loadAdminData(); } catch (err) { showToast('❌ ' + err.message, '#ef4444'); }
       }));
       box.querySelectorAll('.adm-wd-pay').forEach(b => b.addEventListener('click', () => {
         const item = allWithdrawalsDB.find(x => x.docId === b.getAttribute('data-id'));
@@ -4812,19 +4912,38 @@
       el.style.color = '#86EFAC';
       el.textContent = '✅ ' + g.map(x => `${iso(x.n)} أصحاب: ${iso(fmtR(x.r))}`).join(' · ');
     }
+    // one tap (25-12-2026; it was five, and then nothing showed until everything had come, so he kept pressing and each five
+    // taps asked for it all again): the page opens at once, and pressing while the data is on its way changes nothing
+    let admOpening = false, admAt = 0; const admPut = {};
     async function openOwnerDashboard() {
-      if (!IS_OWNER) return showToast("❌ Access Denied! (Owner Only)", "#ef4444");
-      try { await loadAdminData(); } catch (err) { return showToast("❌ " + err.message, "#ef4444"); }
-      const c = adminCfg || config;
-      for (const [id, key] of Object.entries(ADMIN_FIELDS)) document.getElementById(id).value = c[key] ?? "";
-      document.getElementById('adm-ads-verify').value = c.adsVerify === true ? 'on' : (c.adsVerify === false ? 'off' : 'auto');
-      document.getElementById('adm-vip-on').value = c.vipOn === true ? 'on' : 'off';
+      if (!IS_OWNER) return;
+      const page = document.getElementById('page-admin'), there = page.classList.contains('active');
+      if (!there) { switchTab('admin'); window.scrollTo(0, 0); if (adminCfg) { admFill(true); admDraw(); } }
+      if (admOpening || (there && Date.now() - admAt < 3000)) return;
+      admOpening = true; admSay(adminCfg ? 'fresh' : 'load');
+      try {
+        await Promise.race([loadAdminData(), new Promise((_, no) => setTimeout(() => no(new Error('late')), 25000))]); // if it comes after all, it's drawn then
+      } catch (err) { admSay('fail', err); }
+      admOpening = false;
+    }
+    function admSay(mode, err) {
+      const box = document.getElementById('adm-load'), e = String((err && err.message) || '');
+      document.getElementById('page-admin').classList.toggle('adm-first', !adminCfg); // no data yet: no empty settings to save by mistake
+      box.hidden = mode !== 'load' && mode !== 'fail'; box.classList.toggle('fail', mode === 'fail');
+      document.getElementById('adm-fresh').hidden = mode !== 'fresh';
+      document.getElementById('adm-load-say').textContent = mode !== 'fail' ? 'بيحمّل اللوحة…' : /Reopen the app|Session expired/.test(e) ? 'البوت مفتوح من أكتر من ساعة. اقفله وافتحه تاني.' : /^late$|fetch|network|load failed/i.test(e) ? 'السيرفر مردش. اتأكد من النت وجرّب تاني.' : /Too many/.test(e) ? 'طلبات كتير ورا بعض. استنى دقيقة وجرّب تاني.' : '❌ ' + e;
+    }
+    // the settings as saved. all: every field (the panel was just opened, or saved); else only those he hasn't touched since
+    function admFill(all) {
+      const c = adminCfg || config, put = (id, v) => { const el = document.getElementById(id); if (!all && id in admPut && el.value !== admPut[id]) return; el.value = v; admPut[id] = el.value; };
+      for (const [id, key] of Object.entries(ADMIN_FIELDS)) put(id, c[key] ?? "");
+      put('adm-ads-verify', c.adsVerify === true ? 'on' : (c.adsVerify === false ? 'off' : 'auto'));
+      put('adm-vip-on', c.vipOn === true ? 'on' : 'off');
       renderAdmSeason();
       previewGoals(); previewLevels(); previewDaily();
       document.getElementById('adm-minebal').value = Math.floor(minedInApp);
       document.getElementById('adm-holdbal').value = Math.floor(walletHold);
       ['adm-minebal', 'adm-holdbal'].forEach(id => document.getElementById(id).disabled = true);
-      switchTab('admin');
     }
 
     // ---------- New Year (owner, 24-12-2026: «ونضيف في البوت تلج و حاجات بتاع راس السنه») ----------
@@ -4967,8 +5086,8 @@
     document.querySelectorAll('.lang-opt').forEach(o => o.addEventListener('click', e => { e.stopPropagation(); currentLang = o.getAttribute('data-lang'); localStorage.setItem('vk_lang', currentLang); applyUI(); updateLiveMining(); renderPayouts(); applyBountyUI(); renderBountyWait(); }));
     document.getElementById('btn-po-channel').addEventListener('click', () => { const u = document.getElementById('btn-po-channel').dataset.url; if (!u) return; if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, '_blank'); });
 
-    let taps = 0, tapT = null;
-    document.getElementById('ui-brand-title').addEventListener('click', () => { taps++; clearTimeout(tapT); if (taps >= 5) { taps = 0; openOwnerDashboard(); } else tapT = setTimeout(() => taps = 0, 1500); });
+    document.getElementById('ui-brand-title').addEventListener('click', openOwnerDashboard); // one tap, the owner only
+    document.getElementById('btn-adm-load').addEventListener('click', openOwnerDashboard);
 
     document.getElementById('coin-3d-trigger').addEventListener('click', collectMining);
     document.getElementById('btn-collect-main').addEventListener('click', collectMining);
@@ -5079,6 +5198,7 @@
     ['users', 'wd', 'bounty', 'set'].forEach(t => document.getElementById('atab-btn-' + t).addEventListener('click', () => {
       ['users', 'wd', 'bounty', 'set'].forEach(x => { document.getElementById('adm-sub-' + x).style.display = x === t ? 'block' : 'none'; document.getElementById('atab-btn-' + x).classList.toggle('active', x === t); });
       if (t === 'bounty') { loadAdminBounties(); loadAdminAds(); }
+      admDraw(); if (t === 'wd' && !admGate) admRestRates();
     }));
     document.getElementById('adm-po').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminPayouts(); });
     document.getElementById('adm-top').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminTop(); });
@@ -5112,9 +5232,7 @@
       try {
         await api("adminSettings", { settings });
         await refreshState();
-        await loadAdminData().catch(() => {});
-        for (const [id, key] of Object.entries(ADMIN_FIELDS)) if (adminCfg && !/^adm-(minebal|holdbal)$/.test(id) && adminCfg[key] !== undefined) document.getElementById(id).value = adminCfg[key]; // what the server saved (tidied)
-        previewGoals(); previewLevels(); previewDaily();
+        if (await loadAdminData().then(() => true, () => false)) admFill(true); // what the server saved (tidied)
         SoundFX.buySuccess(); showToast("☁️ اتحفظت الإعدادات واتطبّقت على كل اللاعيبة");
       } catch (err) { showToast("❌ " + err.message, "#ef4444"); }
     });
