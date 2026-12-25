@@ -2230,7 +2230,7 @@
       t.style.setProperty('--tc', tone === "#d97706" ? "#7C3AED" : tone);
       t.style.display = 'flex';
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => t.style.display = 'none', 2600);
+      showToast._t = setTimeout(() => t.style.display = 'none', Math.min(9000, Math.max(2600, t.innerText.length * 50))); // a long one stays long enough to read
     }
 
     function timeAgo(ts) {
