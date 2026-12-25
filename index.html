@@ -854,6 +854,9 @@
     #adm-load.fail{border-color:rgba(239,68,68,.5)} #adm-load.fail .adm-spin,#adm-load:not(.fail) button{display:none}
     #adm-load button{flex:none;width:auto;padding:8px 16px;font-size:12px}
     #adm-fresh{display:inline-flex;align-items:center;gap:6px;margin-inline-start:8px;font-size:10.5px;font-weight:500;color:var(--m);vertical-align:middle}
+    .adm-wal{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:9px 11px;border:1px solid var(--line2);border-radius:12px;font-size:12px;line-height:1.7;color:#CBD5E1}
+    .adm-wal.ok{border-color:rgba(134,239,172,.4)} .adm-wal.no{border-color:rgba(251,191,36,.4)}
+    .adm-ties{margin:0 0 8px;padding:7px 9px;border-radius:9px;background:rgba(124,58,237,.14);font-size:11.5px;line-height:1.7;color:#E9E3FF}
     .adm-rk-wait{display:flex;align-items:center;gap:8px;font-size:10.5px;line-height:1.6;color:#94A3B8;border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:8px;direction:rtl;text-align:right}
     .adm-rk-wait.no{color:#FBBF24;border-color:rgba(251,191,36,.45);justify-content:space-between}
     .adm-rk-again{flex:none;padding:5px 10px;border:1px solid rgba(251,191,36,.45);border-radius:9px;background:none;color:#FDE68A;font-family:inherit;font-size:10.5px;font-weight:600;line-height:1.3}
@@ -1469,7 +1472,7 @@
             <div id="adm-top-list"></div>
           </details>
           <div id="adm-users-note" dir="rtl" style="display:none;font-size:11.5px;line-height:1.6;margin:0 0 8px;color:var(--m);text-align:right;"></div>
-          <input type="text" id="adm-user-search" class="input-3d" placeholder="🔍 Search by name, @username or ID...">
+          <input type="text" id="adm-user-search" class="input-3d" placeholder="🔍 اسم أو @يوزر أو رقم أو عنوان محفظة" autocomplete="off" autocapitalize="off" spellcheck="false">
           <div class="grid-3" style="margin-bottom:8px;">
             <button class="btn-3d-dark adm-filter-btn" data-filter="all">All</button>
             <button class="btn-3d-dark adm-filter-btn" data-filter="suspect" style="color:#f59e0b;">⚠️ Suspects</button>
@@ -4032,11 +4035,12 @@
       document.getElementById('stat-active-users').innerText = C ? nf(C.active24) : usersDB.filter(u => u.lastSeen && (Date.now() - u.lastSeen < 24 * 60 * 60 * 1000)).length;
       const note = document.getElementById('adm-users-note'), more = C && C.total > (C.shown || 0);
       note.style.display = more ? '' : 'none';
-      if (more) note.textContent = `القايمة تحت بتعرض آخر ${nf(C.shown)} لاعب فتحوا البوت من ${nf(C.total)}، و«المشبوهين» بيتحسبوا منهم بس. لو اللاعب مش فيها، اكتب رقم حسابه أو @يوزره أو أول اسمه، وهيتدوّر عليه في كل اللاعيبة.`;
+      if (more) note.textContent = `القايمة تحت بتعرض آخر ${nf(C.shown)} لاعب فتحوا البوت من ${nf(C.total)}، و«المشبوهين» بيتحسبوا منهم بس. لو اللاعب مش فيها، اكتب رقم حسابه أو @يوزره أو أول اسمه أو الصق عنوان محفظته، وهيتدوّر عليه في كل اللاعيبة.`;
 
-      const list = usersDB.filter(u => (!q || (u.name||"").toLowerCase().includes(q) || String(u.id).includes(q) || (qu.length > 1 && String(u.username||"").toLowerCase().includes(qu))) && (currentUserFilter==='all' || (currentUserFilter==='suspect'&&isSuspect(u)) || (currentUserFilter==='banned'&&u.banned)));
+      const W = walletView();
+      const list = W ? W.players : usersDB.filter(u => (!q || (u.name||"").toLowerCase().includes(q) || String(u.id).includes(q) || (qu.length > 1 && String(u.username||"").toLowerCase().includes(qu))) && (currentUserFilter==='all' || (currentUserFilter==='suspect'&&isSuspect(u)) || (currentUserFilter==='banned'&&u.banned)));
       const box = document.getElementById('adm-users-container');
-      box.innerHTML = list.map(u => `<div class="user-row-card ${isSuspect(u)?'suspect':''} ${u.banned?'banned':''}"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><div><strong>${esc(u.name)}</strong>${Number(u.vipUntil) > Date.now() ? ' 👑' : ''} (${esc(u.id)})<div style="font-size:10px;color:#94a3b8;">Last active: ${timeAgo(u.lastSeen)} · Hold: ${Math.floor(u.hold||0).toLocaleString('en-US')}${u.walletAddr ? (Number(u.holdReadAt) > 0 ? ` (read ${timeAgo(Number(u.holdReadAt))})` : ' (old read)') : ''} · Refs: ${u.refsN !== undefined ? u.refsN : (u.referrals||[]).length}${u.refPaidN ? ` (${Number(u.refPaidN)} paid${goalLvl() > 1 ? `, ${Number(u.refGoalN) || 0} at Lv ${goalLvl()}+` : ''})` : ''}${u.refGoalEarned ? ` · 🏆 ${esc(fmtR(u.refGoalEarned))}` : ''}${dupRefs(u) ? ` · <span style="color:#ef4444;">⚠️ ${dupRefs(u)} إحالة من نفس نوع جهازه</span>` : ''}</div></div><span class="badge-tag" style="background:${u.banned?'#ef4444':'#10b981'};">${u.banned?'Banned 🚫':'Active ✅'}</span></div><div class="grid-2"><button class="btn-3d-dark adm-ed" data-id="${esc(u.id)}">➕/➖ Balance (${Math.floor(u.mined||0)})</button><button class="btn-3d-dark adm-bn" data-id="${esc(u.id)}" style="color:${u.banned?'#22c55e':'#ef4444'};">${u.banned?'✅ Unban':'🚫 Ban'}</button></div><button type="button" class="adm-ck" data-id="${esc(u.id)}">🔍 فحص تعدد الحسابات</button><div class="adm-ck-out" data-id="${esc(u.id)}" hidden></div></div>`).join('');
+      box.innerHTML = (W ? W.head : '') + list.map(u => `<div class="user-row-card ${isSuspect(u)?'suspect':''} ${u.banned?'banned':''}">${W ? walletTies(u.ties) : ''}<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><div><strong>${esc(u.name)}</strong>${Number(u.vipUntil) > Date.now() ? ' 👑' : ''} (${esc(u.id)})<div style="font-size:10px;color:#94a3b8;">Last active: ${timeAgo(u.lastSeen)} · Hold: ${Math.floor(u.hold||0).toLocaleString('en-US')}${u.walletAddr ? (Number(u.holdReadAt) > 0 ? ` (read ${timeAgo(Number(u.holdReadAt))})` : ' (old read)') : ''} · Refs: ${u.refsN !== undefined ? u.refsN : (u.referrals||[]).length}${u.refPaidN ? ` (${Number(u.refPaidN)} paid${goalLvl() > 1 ? `, ${Number(u.refGoalN) || 0} at Lv ${goalLvl()}+` : ''})` : ''}${u.refGoalEarned ? ` · 🏆 ${esc(fmtR(u.refGoalEarned))}` : ''}${dupRefs(u) ? ` · <span style="color:#ef4444;">⚠️ ${dupRefs(u)} إحالة من نفس نوع جهازه</span>` : ''}</div></div><span class="badge-tag" style="background:${u.banned?'#ef4444':'#10b981'};">${u.banned?'Banned 🚫':'Active ✅'}</span></div><div class="grid-2"><button class="btn-3d-dark adm-ed" data-id="${esc(u.id)}">➕/➖ Balance (${Math.floor(u.mined||0)})</button><button class="btn-3d-dark adm-bn" data-id="${esc(u.id)}" style="color:${u.banned?'#22c55e':'#ef4444'};">${u.banned?'✅ Unban':'🚫 Ban'}</button></div><button type="button" class="adm-ck" data-id="${esc(u.id)}">🔍 فحص تعدد الحسابات</button><div class="adm-ck-out" data-id="${esc(u.id)}" hidden></div></div>`).join('');
       
       box.querySelectorAll('.adm-ed').forEach(b => b.addEventListener('click', async () => {
         const v = prompt("Enter amount (+ to add, - to subtract):");
@@ -4063,11 +4067,47 @@
       }));
     }
 
+    // 25-12-2026 (owner: «إزاي ابحث عن شخص بي عنوان محفظتو»): a wallet's address in the search box, alone or in a link. The players
+    // tied to it come from the server, each with what ties him to it
+    let walFound = null; // the last answer: { a: the address asked for, players, wallet } or { a, error }
+    function walletIn(text) {
+      const t = String(text || '').trim();
+      if (/^[A-Za-z0-9+/]{48}$/.test(t)) return t;
+      const m = /(?:^|[^A-Za-z0-9_-])((?:-1|0):[0-9a-fA-F]{64}|[EUk0]Q[A-Za-z0-9_-]{46})(?![A-Za-z0-9_-])/.exec(t);
+      return m ? m[1] : '';
+    }
+    function walletView() { // what the list shows while there's an address in the box; null: an ordinary search
+      const t = (document.getElementById('adm-user-search').value || '').trim(), a = walletIn(t), note = (cls, h) => `<div class="adm-wal ${cls}" dir="rtl">${h}</div>`;
+      if (!a) return /^(?:[EU]Q[A-Za-z0-9_-]{10,}|0:[0-9a-f]{10,})$/i.test(t) ? { players: [], head: note('no', `⚠️ العنوان ده مش كامل: فيه ${iso(t.length)} حرف، والعنوان الصحيح ${iso(/^0:/.test(t) ? 66 : 48)}. انسخه كله من المحفظة.`) } : null;
+      const f = walFound && walFound.a === a ? walFound : null;
+      if (!f) return { players: [], head: note('', '<i class="adm-spin"></i>بيدوّر على صاحب المحفظة…') };
+      if (f.error) return { players: [], head: note('no', '❌ ' + esc(f.error)) };
+      const w = f.wallet || {}, n = f.players.length;
+      const is = w.is === 'payout' ? '🏦 دي محفظة السحب بتاعة البوت.' : w.is === 'fees' ? '💰 دي محفظة رسوم التفعيل بتاعتك.' : w.is === 'service' ? `🏢 دي محفظة منصة${w.name ? ': ' + esc(w.name) : ''}. ناس كتير بتستخدمها، فمش دليل على شخص.` : w.is === 'contract' ? `📜 ده عقد${w.name ? ' (' + esc(w.name) + ')' : ''}، مش محفظة شخص.` : '';
+      return { players: f.players, head: note(n ? 'ok' : 'no', `<span>👛${txAddr(w.addr)} · ${n ? '<b>' + arN(n, 'لاعب واحد', 'لاعبين', 'لاعيبة', 'لاعب') + '</b>' : 'مش مربوطة بأي لاعب، ومحدش طلب سحب عليها.'}${is ? '<br>' + is : ''}</span>`) };
+    }
+    function walletTies(t) {
+      if (!t) return '';
+      const L = [t.now === 'signed' ? '✅ محفظته دلوقتي، وموثّقها بتوقيعه' : t.now ? '⚠️ رابطها دلوقتي من غير توقيع، فممكن تكون محفظة حد تاني' : t.signed ? '🔑 وثّقها بتوقيعه قبل كده، ومش رابطها دلوقتي' : '',
+        t.wd ? `💸 طلب سحب عليها ${arN(t.wd.n, 'مرة واحدة', 'مرتين', 'مرات', 'مرة')}${t.wd.paid ? '، واتدفعله ' + arN(t.wd.paid, 'مرة', 'مرتين', 'مرات', 'مرة') : ''} · ${t.wd.n > 1 ? 'آخرهم ' : ''}${iso('#' + t.wd.last)}` : '', t.paid ? '🎟️ دفع رسوم التفعيل منها' : ''].filter(Boolean);
+      return `<div class="adm-ties" dir="rtl">${L.map((x) => `<div>${esc(x)}</div>`).join('')}</div>`;
+    }
     // a player outside the 300 listed: the server looks in all of them (account number, @username, start of the name)
     let findTimer = 0, findSeq = 0;
     function adminFindSoon(wait = 600) {
       clearTimeout(findTimer);
-      const q = (document.getElementById('adm-user-search').value || '').trim();
+      const q = (document.getElementById('adm-user-search').value || '').trim(), a = walletIn(q);
+      if (a) { // pasted whole: asked for at once
+        const my = ++findSeq;
+        findTimer = setTimeout(async () => {
+          let r; try { r = await api('adminFind', { q: a }); } catch (err) { r = { error: err.message }; }
+          if (my !== findSeq) return;
+          walFound = { a, wallet: r.wallet, players: r.players || [], error: r.error || (r.wallet ? '' : 'السيرفر لسه بيتحدّث. جرّب كمان دقيقة') };
+          for (const p of walFound.players) if (!usersDB.some(u => String(u.id) === String(p.id))) usersDB.push(p); // for the buttons on the card
+          renderAdminUsersList();
+        }, wait ? 150 : 0);
+        return;
+      }
       if (q.length < 2) return;
       findTimer = setTimeout(async () => {
         const my = ++findSeq;
