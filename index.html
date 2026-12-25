@@ -865,7 +865,7 @@
     .rk>b:first-child{display:block;font-size:12.5px;font-weight:700}.rk.high>b:first-child{color:#F87171}.rk.medium>b:first-child{color:#FBBF24}.rk.low>b:first-child{color:#4ADE80}
     .rk-do{margin:2px 0 7px;color:#F1F5F9}.rk-why{margin:0 0 7px;color:#94A3B8}.rk-why div{padding-inline-start:10px;text-indent:-10px}
     .rk-acc{padding:7px 0;border-top:1px solid rgba(255,255,255,.09)}.rk-acc b{color:#fff;font-weight:600}.rk-acc small{display:block;font-size:10.5px;color:#94A3B8}
-    .rk-ev{margin-top:3px;color:#FDE68A}.rk-acc.on .rk-ev{color:#FECACA}
+    .rk-ev{margin-top:3px;color:#FDE68A}.rk-acc.on .rk-ev{color:#FECACA}.rk-ev bdi{white-space:nowrap}
     .rk-net{display:flex;align-items:center;gap:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.09);font-size:10.5px;color:#94A3B8}.rk-net span{flex:1;min-width:0}.rk-net.no{color:#FBBF24}
     .rk-read{flex:none;padding:7px 11px;border:1px solid rgba(148,163,184,.4);border-radius:9px;background:none;color:#E2E8F0;font-family:inherit;font-size:10.5px;font-weight:600;line-height:1.3}
     .rk .adm-ring{margin-top:8px}
@@ -4635,11 +4635,13 @@
       const L = r.linked || [], n = L.length, hi = r.level === 'high', mid = r.level === 'medium', at = r.readAt === undefined ? -1 : Number(r.readAt) || 0, uid = String(w.userId || w.id || '');
       const num = (v) => `<bdi dir="ltr">${esc(fmtR(Math.floor(Number(v) || 0)))}</bdi>`;
       const lab = hi ? '🚨 تعدد حسابات: فيه دليل قوي' : mid ? (r.ipOnly ? `🟡 مرتبط ${n > 2 ? 'بـ ' + arN(n, '', '', 'حسابات تانية', 'حساب تاني') : n === 2 ? 'بحسابين تانيين' : 'بحساب تاني'} بالـ IP بس` : '⚠️ مشتبه: مؤشرات ضعيفة بس') : '✅ مفيش رابط بحساب تاني';
-      const todo = hi ? 'بقاعدتك ده تعدد: ارفض السحب، واحظر الحسابات اللي جنبها 🔴.'
+      const blind = L.some((l) => l.unread === true); // the other account's wallets weren't read yet, so nothing can be said about money between them (26-12-2026: it was said, wrongly)
+      const todo = hi ? (r.trailOnly ? 'اللي بيربطهم فلوس عدّت من ورا محفظة وسيطة. بص على الخطوات تحت، ولو مقتنع: ارفض السحب واحظر اللي جنبها 🔴.' : 'بقاعدتك ده تعدد: ارفض السحب، واحظر الحسابات اللي جنبها 🔴.')
+        : blind && !w.reading ? 'محفظة الحساب التاني لسه ما اتراجعتش. دوس «راجعها دلوقتي» قبل ما تدفع.'
         : at === 0 || w.reading || w.readOk === false ? 'راجع محفظته الأول قبل ما تدفع.'
-        : mid ? (r.ipOnly ? `محفظته اتراجعت، ومفيش تحويل ظاهر بينه وبين ${n > 1 ? 'الحسابات دي' : 'الحساب ده'}. الـ IP لوحده مش كفاية للحظر.` : 'ده لوحده مش كفاية للحظر. بص على التفاصيل، والقرار ليك.') : '';
-      const why = (r.reasons || []).filter((x) => x !== `مرتبط بـ ${n} حساب تاني`).map((x) => `<div>• ${esc(x)}</div>`).join(''); // (how many: they are all listed below)
-      const acc = L.map((l) => `<div class="rk-acc${l.strong ? ' on' : ''}">${l.strong ? '🔴' : '🟡'} <b><bdi>${esc(l.name || 'بدون اسم')}</bdi></b> <bdi dir="ltr">${esc(l.id)}</bdi>${l.vip ? ' 👑' : ''}${l.banned ? ' 🚫 محظور' : ''}<small>${[esc((l.via || []).join('، ')), 'رصيده ' + num(l.mined), l.got ? 'اتدفعله قبل كده ' + num(l.got) : '', l.wait ? '🎟️ مستني ' + esc(arWd(l.wait)) : ''].filter(Boolean).join(' · ')}</small>${(l.ev || []).map((e) => `<div class="rk-ev">↳ ${esc(e.s)}${e.link ? ` <button type="button" class="adm-tx-a adm-tx-go" data-url="${esc(e.link)}">🔗 TX</button>` : ''}</div>`).join('')}</div>`).join('');
+        : mid ? (r.ipOnly ? `محفظته ومحفظة ${n > 1 ? 'الحسابات دي' : 'الحساب ده'} اتراجعوا، ومفيش فلوس ظاهرة بينهم، لا على طول ولا من ورا محفظة وسيطة. الـ IP لوحده مش كفاية للحظر.` : 'ده لوحده مش كفاية للحظر. بص على التفاصيل، والقرار ليك.') : '';
+      const why = (r.reasons || []).filter((x) => x !== `مرتبط بـ ${n} حساب تاني` && !(r.trailOnly && /^فيه فلوس عدّت/.test(x))).map((x) => `<div>• ${esc(x)}</div>`).join(''); // (how many: they are all listed below; a trail: the line above says it)
+      const acc = L.map((l) => `<div class="rk-acc${l.strong ? ' on' : ''}">${l.strong ? '🔴' : '🟡'} <b><bdi>${esc(l.name || 'بدون اسم')}</bdi></b> <bdi dir="ltr">${esc(l.id)}</bdi>${l.vip ? ' 👑' : ''}${l.banned ? ' 🚫 محظور' : ''}<small>${[esc((l.via || []).join('، ')), 'رصيده ' + num(l.mined), l.got ? 'اتدفعله قبل كده ' + num(l.got) : '', l.wait ? '🎟️ مستني ' + esc(arWd(l.wait)) : ''].filter(Boolean).join(' · ')}</small>${(l.ev || []).map((e) => `<div class="rk-ev">↳ ${esc(e.s).replace(/\u2066([^\u2066\u2069]*)\u2069/g, '<bdi dir="ltr">$1</bdi>')}${e.link ? ` <button type="button" class="adm-tx-a adm-tx-go" data-url="${esc(e.link)}">${/\/transaction\//.test(e.link) ? '🔗 TX' : '👛 افتحها'}</button>` : ''}</div>`).join('')}</div>`).join('');
       // 24-12-2026: the wallet that funded this player and others, to open on tonviewer, and whose it looks like
       const whose = { person: '🔴 شكلها محفظة شخص', service: '✅ منصة أو بوت', unsure: '🟡 مش مؤكد هي بتاعة مين' };
       const funds = (r.funds || []).map((f) => `<div class="rk-acc">👛 المحفظة اللي موّلته:${txAddr(f.addr)} · ${f.name ? '✅ ' + esc(f.name) : whose[f.kind] || '⏳ لسه بتتفحص'}</div>`).join('');
@@ -4647,7 +4649,7 @@
       const btn = uid ? `<button type="button" class="rk-read" data-u="${esc(uid)}"${w.docId ? ` data-d="${esc(w.docId)}"` : ''}>🔄 راجعها دلوقتي</button>` : '';
       const net = at < 0 ? '' : busy ? '<div class="rk-net"><i class="adm-spin"></i><span>بيراجع محفظته على البلوكتشين…</span></div>'
         : no ? `<div class="rk-net no"><span>⚠️ شبكة TON مشغولة، ومقدرتش أراجع محفظته كلها. جرّب تاني بعد دقيقة.</span>${btn}</div>`
-        : at ? `<div class="rk-net"><span>🔗 محفظته اتراجعت على البلوكتشين ${old < 60000 ? 'دلوقتي' : 'من ' + agoAr(at)}</span>${old > 120000 ? btn : ''}</div>`
+        : at ? `<div class="rk-net"><span>🔗 محفظته اتراجعت على البلوكتشين ${old < 60000 ? 'دلوقتي' : 'من ' + agoAr(at)}</span>${old > 120000 || blind ? btn : ''}</div>`
         : `<div class="rk-net no"><span>⚠️ محفظته لسه ما اتراجعتش بالفحص الجديد.</span>${btn}</div>`;
       return `<div class="rk ${hi ? 'high' : mid ? 'medium' : 'low'}"><b>${lab}</b>${todo ? `<div class="rk-do">${todo}</div>` : ''}${why ? `<div class="rk-why">${why}</div>` : ''}${acc}${funds}${net}${hi && Number(r.strongN) > 0 && uid ? `<button type="button" class="btn-3d-danger adm-ring" data-id="${esc(uid)}">${RING_BTN}</button><div class="adm-ring-out" hidden></div>` : ''}</div>`;
     }
@@ -4669,7 +4671,7 @@
       for (const w of wait) {
         if (admTab() !== 'wd' || !document.getElementById('page-admin').classList.contains('active')) break;
         const u = String(w.userId), r = w.risk;
-        if (seen.has(u) || !r || r.readAt === undefined || admDeep[u] === 2 || Date.now() + srvOff - r.readAt < 6 * 3600000) continue;
+        if (seen.has(u) || !r || r.readAt === undefined || admDeep[u] === 2 || (Date.now() + srvOff - r.readAt < 6 * 3600000 && !(r.linked || []).some((l) => l.unread === true))) continue; // read lately, and so was whoever is tied to him
         seen.add(u); await riskDeep(u, w);
       }
       admDeepOn = false;
