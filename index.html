@@ -3142,7 +3142,7 @@
     setInterval(() => { if (contestData && !document.hidden && document.getElementById('page-friends').classList.contains('active')) loadContest(); }, 30000);
     // share to story (Telegram 7.8+): the story picture in the player's language, the invite link in the caption; a link
     // sticker for Premium only (Telegram's rule)
-    const storyImg = () => 'posts/story_' + (['ar', 'ru'].includes(currentLang) ? currentLang : 'en') + '.jpg?v=1';
+    const storyImg = () => 'posts/story_' + (['ar', 'ru'].includes(currentLang) ? currentLang : 'en') + '.jpg?v=2'; // change v= after replacing the pictures
     const storyOk = () => !!(tg && typeof tg.shareToStory === 'function' && tg.isVersionAtLeast && tg.isVersionAtLeast('7.8'));
     function shareStory() {
       const link = document.getElementById('ref-link-box').value;
