@@ -5501,8 +5501,8 @@
             '', '✅ **Fair for everyone:** VIP withdrawals have their own daily amount, so the normal line keeps its pace. VIP covers withdrawals requested after joining. ' + (holdP > 0 ? `Keeping ${holdP}% in your wallet, the` : 'The') + ` team's review and one account per person still apply.`,
             '', '🚀 **Join:** ' + (bot ? `@${bot} → Profile → PULSAR VIP` : 'PULSAR → Profile → PULSAR VIP')]).join('\n');
       }
-      // the hold went from 25% to 50% (26-12-2026, owner: «اعملي بقا منشور احترافي انشرو في الجروب»), for VIP too («الاحتفاظ لي
-      // الكل 50% حتي علي VIP»). Each request keeps the percentage it was made with (needHold), and one whose coins were sold is
+      // the hold went from 25% to 50% (26-12-2026, owner: «اعملي بقا منشور احترافي انشرو في الجروب»); no word about VIP in it
+      // («الجمله إلي انت حاططها بتاع VIP دي ملهاش لازمه»). Each request keeps the percentage it was made with (needHold), and one whose coins were sold is
       // cancelled. The percentage and the example come from the settings, in the same 10,000 as the picture.
       if (to === 'hold_news' || to === 'hold_chat') {
         if (!(holdP > 0)) return '⟨مفيش احتفاظ في الإعدادات: اكتب النسبة واحفظ، وبعدين دوس «↺ النص الجاهز»⟩';
@@ -5512,7 +5512,6 @@
           '', '**How it works**', "🔋 Have the coins in your wallet before you send the request, and keep them there until you're paid.",
           '🛰️ If you sell or move them while you wait, the request is cancelled and the amount goes back to your PULSAR balance.',
           '✅ The coins stay yours, in your own wallet, the whole time.',
-          '', '**Who it applies to**', '🧑‍🚀 Every new request' + (c.vipOn === true ? ', VIP members included.' : '.'),
           `⚡ Requests already waiting keep ${was ? 'their 25%' : 'the percentage they were made with'}. Nothing changes for them.`,
           '', `🌠 **Why?** More coins stay in players' wallets while requests are reviewed, which eases the selling pressure on ${sym}.`,
           '', '🚀 Thank you for mining with PULSAR' + (bot ? ': @' + bot : '!')].join('\n');
