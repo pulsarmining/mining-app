@@ -833,6 +833,12 @@
     .adm-hold-n div{padding:10px 12px;border-radius:12px;background:rgba(148,163,184,.08);font-size:12px;line-height:1.4}
     .adm-hold-n b{display:block;margin-top:2px;font:700 22px/1.2 var(--display);color:#fff}
     .adm-hold-n .ok{color:#86EFAC}.adm-hold-n .no{color:#FCA5A5}
+    /* who is tied to another account, among those waiting: a tap shows only them */
+    .adm-hold-r{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .adm-hold-r button{padding:10px 12px;border:1px solid transparent;border-radius:12px;background:rgba(148,163,184,.08);font-family:inherit;font-size:12px;line-height:1.4;text-align:right}
+    .adm-hold-r b{display:block;margin-top:2px;font:700 22px/1.2 var(--display);color:#fff}
+    .adm-hold-r button:not(:disabled) b::after{content:'اعرضهم';margin-inline-start:9px;font-size:12px;font-weight:600;color:#C4B5FD;text-decoration:underline;text-underline-offset:3px}.adm-hold-r button[aria-pressed=true] b::after{content:'رجّع الكل'}
+    .adm-hold-r .hi{color:#F87171}.adm-hold-r .mid{color:#FBBF24}.adm-hold-r .hi[aria-pressed=true]{border-color:#EF4444;background:rgba(239,68,68,.14)}.adm-hold-r .mid[aria-pressed=true]{border-color:#F59E0B;background:rgba(245,158,11,.13)}
     .adm-hold p{font-size:12px;line-height:1.6;color:var(--m)}.adm-hold p.say{color:#fff}
     .adm-keep{direction:rtl;text-align:right;margin-bottom:8px;padding:7px 10px;border-radius:10px;font-size:11.5px;font-weight:600;line-height:1.6;background:rgba(148,163,184,.08)}
     .adm-keep.ok{color:#86EFAC}.adm-keep.no{color:#FCA5A5}.adm-keep.ask{color:#FCD34D}
@@ -1503,6 +1509,7 @@
             <div class="adm-hold-bar" id="adm-hold-bar" hidden><i></i></div>
             <p class="say" id="adm-hold-say" aria-live="polite" hidden></p>
             <div class="adm-hold-n" id="adm-hold-n" hidden><div class="ok">✅ محتفظ بعملاته<b id="adm-hold-ok"></b></div><div class="no">❌ باع أو نقل<b id="adm-hold-sold"></b></div></div>
+            <div class="adm-hold-r" id="adm-hold-r" hidden><button type="button" class="hi" data-l="high" aria-pressed="false">🚨 تعدد: دليل قوي<b></b></button><button type="button" class="mid" data-l="medium" aria-pressed="false">🟡 مشتبه<b></b></button></div>
             <button type="button" class="btn-3d-danger" id="btn-adm-hold-no" hidden></button>
             <p id="adm-hold-more" hidden></p>
           </section>
@@ -4236,8 +4243,13 @@
         const w = allWithdrawalsDB.find((x) => x.docId === el.dataset.id), h = w ? rateHtml(w) : '';
         if (el.dataset.h !== hashOf(h)) { el.innerHTML = h; el.dataset.h = hashOf(h); }
       });
+      if (!holdBusy) { const was = admOnly; renderAdmHold(); if (was && !document.querySelector('#adm-wd-requests-list .adm-ring-out:not([hidden])')) renderAdminWithdrawals(); } // the numbers above the list, and who is in it when only some are shown
     }
     const admForget = (uid) => Object.keys(admRates).forEach((k) => { if (!uid || k === String(uid) || ((admRates[k].r || {}).linked || []).some((x) => String(x.id) === String(uid))) delete admRates[k]; }); // someone was just banned (nobody named: a whole group): the ratings that name him are asked for again
+    async function admAllRates() {
+      const my = admSeq, ids = [...new Set(holdWaits().map((w) => String(w.userId)))];
+      for (let i = 0; i < ids.length && my === admSeq; i += 25) await admRate(ids.slice(i, i + 25));
+    }
     const hashOf = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
     const rateHtml = (w) => (w.risk ? riskHtml(w) : !wdPending(w) ? '' : (admRates[w.userId] || {}).no ? `<div class="adm-rk-wait no"><span>⚠️ فحص تعدد الحسابات مردش</span><button type="button" class="adm-rk-again" data-u="${esc(w.userId)}">🔄 افحصه تاني</button></div>` : '<div class="adm-rk-wait"><i class="adm-spin"></i>بيفحص تعدد الحسابات…</div>');
     const payText = (w) => `⚡ ادفع تلقائي (${iso(fmtR(w.net) + ' ' + config.coinSym)})`;
@@ -4799,20 +4811,26 @@
     // everyone waiting checked at once (owner, 25-12-2026): who kept the coins since the request and who sold or moved them;
     // then those are cancelled together, and the bot tells each one why. A few at a time, and every answer is kept on the
     // server, so closing the app in the middle loses nothing.
-    let holdBusy = '', holdSay = '';
+    let holdBusy = '', holdSay = '', admOnly = ''; // admOnly: only those with this rating are shown ('high' | 'medium')
     const holdWaits = () => allWithdrawalsDB.filter((w) => w.kind !== 'bounty' && String(w.status || '').includes('Pending'));
     const holdIs = (st) => holdWaits().filter((w) => w.holdChk && w.holdChk.st === st);
-    function renderAdmHold(done, total) {
+    let holdAt = [0, 0];
+    function renderAdmHold(done = holdAt[0], total = holdAt[1]) {
+      holdAt = [done, total];
       const $ = (id) => document.getElementById(id), all = holdWaits(), n = (st) => holdIs(st).length, sold = n('sold'), left = all.filter((w) => !w.holdChk).length, run = $('btn-adm-hold'), no = $('btn-adm-hold-no');
       $('adm-hold').hidden = !all.length && !holdSay && !holdBusy;
       run.hidden = !all.length || holdBusy === 'cancel'; run.disabled = no.disabled = !!holdBusy;
-      run.textContent = holdBusy ? `⏳ بيراجع ${iso(done)} من ${iso(total)}…` : `🔍 افحص كل السحوبات المستنية (${iso(all.length)})`;
+      run.textContent = holdBusy === 'look' ? `🕵️ بيراجع التعدد: ${iso(done)} من ${iso(total)}…` : holdBusy ? `⏳ بيراجع ${iso(done)} من ${iso(total)}…` : `🔍 افحص كل السحوبات المستنية (${iso(all.length)})`;
       $('adm-hold-bar').hidden = !holdBusy; $('adm-hold-bar').firstElementChild.style.width = holdBusy ? Math.round(100 * done / Math.max(1, total)) + '%' : '0';
-      $('adm-hold-say').hidden = !holdSay || !!holdBusy; $('adm-hold-say').textContent = holdSay;
+      $('adm-hold-say').hidden = holdBusy === 'look' ? false : !holdSay || !!holdBusy; $('adm-hold-say').textContent = holdBusy === 'look' ? 'سيب اللوحة مفتوحة لحد ما يخلص. أول مرة ممكن تاخد دقيقتين أو تلاتة.' : holdSay;
+      const lv = (l) => all.filter((w) => w.risk && w.risk.level === l).length, blind = all.filter((w) => w.risk && w.risk.level !== 'high' && (w.risk.readAt === 0 || (w.risk.linked || []).slice(0, 3).some((x) => x.unread === true))).length; // blind: their wallets, or the other account's (the server reads the first 3), weren't read yet
+      if (admOnly && !lv(admOnly)) admOnly = '';
+      $('adm-hold-r').hidden = !all.some((w) => w.risk); $('adm-hold-r').querySelectorAll('button').forEach((b) => { b.lastElementChild.textContent = lv(b.dataset.l); b.setAttribute('aria-pressed', admOnly === b.dataset.l); b.disabled = !lv(b.dataset.l); });
       $('adm-hold-n').hidden = left === all.length; $('adm-hold-ok').textContent = n('ok'); $('adm-hold-sold').textContent = sold;
-      no.hidden = holdBusy === 'check' || !(sold || holdBusy);
+      no.hidden = holdBusy === 'check' || holdBusy === 'look' || !(sold || holdBusy);
       no.textContent = holdBusy ? `⏳ بيلغي ${iso(done)} من ${iso(total)}…` : sold === 1 ? '❌ ألغي السحب اللي صاحبه باع' : `❌ ألغي سحوبات الـ ${iso(sold)} اللي باعوا`;
-      const more = left === all.length ? [] : [n('ask') ? `⚠️ محتاجين تراجعهم بنفسك: ${iso(n('ask'))} (السبب على الكارت)` : '', n('ban') ? `🚫 لاعيبة محظورين: ${iso(n('ban'))} (ارفضهم من الكارت)` : '', left ? `➖ لسه ما اتفحصوش: ${iso(left)}` : ''].filter(Boolean);
+      const more = [blind && !holdSay ? `🔎 لسه محفظتهم ما اتراجعتش من التعدد: ${iso(blind)}` : '', // (after a check, its own words say it)
+        ...(left === all.length ? [] : [n('ask') ? `⚠️ محتاجين تراجعهم بنفسك: ${iso(n('ask'))} (السبب على الكارت)` : '', n('ban') ? `🚫 لاعيبة محظورين: ${iso(n('ban'))} (ارفضهم من الكارت)` : '', left ? `➖ لسه ما اتفحصوش: ${iso(left)}` : ''])].filter(Boolean);
       $('adm-hold-more').hidden = !more.length || !!holdBusy; $('adm-hold-more').innerHTML = more.map(esc).join('<br>');
     }
     async function runHold(op) {
@@ -4828,8 +4846,7 @@
         const again = [];
         for (let i = 0; i < left.length; i += 5) {
           const part = left.slice(i, i + 5); let r = null;
-          try { r = await api('adminHold', { op, ids: part }); } catch (err) { why = err.message; again.push(...part); await nap(1500); continue; }
-          unread += Number(r.unread) || 0; // their coins were checked, but TON was too busy to read where the money went
+          try { r = await api('adminHold', { op, ids: part, split: true }); } catch (err) { why = err.message; again.push(...part); await nap(1500); continue; }
           for (const x of r.done || []) {
             if (x.st === 'busy' || x.st === 'later') { again.push(x.id); continue; }
             const w = allWithdrawalsDB.find((y) => y.docId === x.id); done++;
@@ -4840,13 +4857,30 @@
         }
         left = again;
       }
+      // then where everyone's money went and came from (26-12-2026: all of it in one go left 66 of 75 unread). The server reads what fits in one
+      // call and goes on with the rest meanwhile; it's asked for them until all are read, VIPs first. What was read stays read, so closing
+      // the app in the middle loses nothing
+      if (op === 'check') {
+        let todo = holdWaits().filter((w) => !(w.holdChk && (w.holdChk.st === 'sold' || w.holdChk.st === 'ban'))).sort((a, b) => (b.vip === true) - (a.vip === true) || (a.wdNum || 0) - (b.wdNum || 0)).map((w) => w.docId), got = 0;
+        const of = todo.length;
+        holdBusy = 'look'; renderAdmHold(0, of);
+        for (let still = 0; todo.length && still < 4;) {
+          const part = todo.slice(0, 5); let r = {};
+          try { r = await api('adminHold', { op: 'look', ids: part }); } catch (err) { console.warn('look', err.message); }
+          const fin = new Set([...(r.read || []), ...(r.gone || [])]);
+          if (fin.size) still = 0; else { still++; await nap(2000); }
+          todo = [...todo.slice(5), ...part.filter((x) => !fin.has(x))]; got += fin.size;
+          if (r.risks) admTake(r.risks, admSeq);
+          renderAdmHold(got, of);
+        }
+        unread = todo.length;
+      }
       holdBusy = '';
       const miss = left.length ? ` ⚠️ ${iso(left.length)} لسه: ${why || 'شبكة TON مشغولة'}. دوس تاني بعد دقيقة.` : '';
       holdSay = op === 'cancel' ? `اتلغى ${iso(off)} سحب، والسبب وصل لـ ${iso(told)} منهم على البوت.${off > told ? ` الباقي قافلين البوت، وهيشوفوا السبب جوه التطبيق.` : ''}${miss}` : `الفحص خلص: ${iso(holdIs('ok').length)} محتفظ بعملاته، و${iso(holdIs('sold').length)} باع أو نقل.${unread ? ` ⚠️ ${iso(unread)} لسه محفظتهم ما اتراجعتش من التعدد لأن شبكة TON مشغولة. دوس تاني بعد دقيقة.` : ''}${miss}`;
       SoundFX.buySuccess();
-      if (op === 'check') { allWithdrawalsDB.forEach((w) => { if (wdPending(w)) delete w.risk; }); admForget(); } // their wallets were read too: the ratings are asked for again
       renderAdminWithdrawals();
-      if (op === 'check') admRestRates();
+      if (op === 'check') admAllRates(); // one read later can tie somebody read earlier: asked for once more, and each stays until its new one comes
       if (op === 'cancel') await loadAdminData().catch(() => {});
     }
 
@@ -4908,7 +4942,8 @@
             <button class="btn-3d-dark adm-wd-ban" data-id="${esc(w.docId)}" style="padding:7px;font-size:10px;color:#ef4444;grid-column:1/-1;">🚫 Ban user</button>
           </div>` : ''}
         </div>`;
-      box.innerHTML = group(vips, '👑 سحوبات VIP: ادفعها الأول', `${iso(vips.length)} مستني · اتدفع النهارده ${iso(fmtR(L.vipPaid || 0))}${L.vipDay ? ' من ' + iso(fmtR(L.vipDay)) : ''} ${config.coinSym}`)
+      const only = admOnly ? [...vips, ...line].filter((w) => w.risk && w.risk.level === admOnly) : [];
+      box.innerHTML = admOnly ? group(only, admOnly === 'high' ? '🚨 عليهم دليل تعدد قوي' : '🟡 مشتبه في تعدد', `${iso(only.length)} سحب · دوس على الرقم فوق تاني عشان يرجعوا كلهم`) : group(vips, '👑 سحوبات VIP: ادفعها الأول', `${iso(vips.length)} مستني · اتدفع النهارده ${iso(fmtR(L.vipPaid || 0))}${L.vipDay ? ' من ' + iso(fmtR(L.vipDay)) : ''} ${config.coinSym}`)
         + group(bnt, '📣 بونتي وافقت عليها')
         + (line.length ? group(line, '🎟️ الدور: الأقدم فوق', `${iso(line.length)} مستني · اتدفع النهارده ${iso(L.paid || 0)}${L.perDay ? ' من ' + iso(L.perDay) : ''}`) : head('🎟️ الدور', 'مفيش حد مستني'))
         + group(past, '✅ خلص');
@@ -5321,6 +5356,7 @@
     document.getElementById('adm-top').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminTop(); });
     document.getElementById('btn-adm-hold').addEventListener('click', () => runHold('check'));
     document.getElementById('btn-adm-hold-no').addEventListener('click', () => runHold('cancel'));
+    document.getElementById('adm-hold-r').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; admOnly = admOnly === b.dataset.l ? '' : b.dataset.l; SoundFX.click(); renderAdminWithdrawals(); });
     document.querySelectorAll('.adm-ny-tab').forEach(b => b.addEventListener('click', () => { if (IS_OWNER && !b.classList.contains('on')) setSeason(b.dataset.v); }));
     document.getElementById('btn-adm-ny-show').addEventListener('click', () => { switchTab('mine'); nyShow = Date.now() + 9000; nyClock(); nyParty(); });
     document.querySelectorAll('.adm-top-tab').forEach(b => b.addEventListener('click', () => { topKind = b.dataset.k; if (topData) renderAdminTop(); else loadAdminTop(); }));
