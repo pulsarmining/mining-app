@@ -1707,6 +1707,8 @@
               <div><label for="adm-vip-wdmax">أقصى مبلغ للسحب الواحد (0 = من غير حد)</label><input type="number" min="0" id="adm-vip-wdmax" class="input-3d"></div>
               <div><label for="adm-vip-day">عملات سحوبات VIP كلها في اليوم (0 = من غير حد)</label><input type="number" min="0" id="adm-vip-day" class="input-3d"></div>
             </div>
+            <label for="adm-vip-hold">نسبة الاحتفاظ لسحب VIP %</label>
+            <input type="number" min="0" max="100" step="1" id="adm-vip-hold" class="input-3d">
             <p class="adm-hint">عملات VIP اليومية زيادة على الدور العادي، فمحدش في الدور بيتأخر بسببهم. السحب بيبقى VIP لو اتطلب بعد الاشتراك بس. ولو قفلت VIP، الأعضاء بيفضلوا بمميزاتهم لحد آخر مدتهم.</p>
             <div id="adm-vip-status" class="adm-preview"></div>
             <details class="adm-po" id="adm-vip-box">
@@ -2083,7 +2085,7 @@
       wd_waiting:"You can request the next withdrawal once {w} is paid.", wd_waiting_vip:"VIP withdrawals are usually paid within {h} hours. You can request the next one once {w} is paid.", max_wd_lbl:"Maximum",
       vip_row:"Your own withdrawal line", vip_you:"You're a VIP", vip_until:"Active until {d}", vip_left:"{n} of {m} places left", vip_full:"All places are taken right now", vip_full_s:"Full",
       vip_p1:"Your own withdrawal line", vip_p1s:"Usually paid within {h} hours", vip_p2:"No 24-hour wait", vip_p2s:"Request again as soon as the last one is paid", vip_p2m:"Request again as soon as the last one is paid, up to {n} each",
-      vip_p3:"{p}% of what your friends mine", vip_p3s:"Instead of {o}%", vip_p4:"VIP badge", vip_p4s:"A gold crown next to your name, also in the contest", vip_p5:"No full-screen ads", vip_p5s:"When you collect or claim your daily reward", vip_p6:"{p}% off promotions", vip_p6s:"When you promote your channel, bot or link",
+      vip_p3:"{p}% of what your friends mine", vip_p3s:"Instead of {o}%", vip_p4:"VIP badge", vip_p4s:"A gold crown next to your name, also in the contest", vip_p5:"No full-screen ads", vip_p5s:"When you collect or claim your daily reward", vip_p6:"{p}% off promotions", vip_p6s:"When you promote your channel, bot or link", vip_p7:"Hold less to withdraw", vip_p7s:"{p}% of the amount in your wallet, instead of {o}%",
       vip_note:"VIP covers withdrawals you request after joining. The team's review and one account per person stay the same.", vip_note_h:"VIP covers withdrawals you request after joining. Keeping {p}% in your wallet, the team's review and one account per person stay the same.",
       vip_pay:"Pay {a}", vip_renew:"Renew for {a}", vip_renew_s:"Renew", vip_in_gram:"{a} in GRAM", vip_foot_usdt:"USDT on the TON network, plus about {g} GRAM for the network fee. It doesn't renew by itself.", vip_foot_gram:"From your TON wallet, at today's rate. It doesn't renew by itself.",
       vip_done:"You're a VIP now!", vip_slow:"The payment is taking longer than usual. VIP turns on by itself once it arrives.", vip_low:"This wallet has {a} USDT, and VIP costs {b}. Add USDT on the TON network, or pay in GRAM.", vip_closed:"VIP isn't open right now.", vip_connect:"Connect your TON wallet to pay", vip_confirming:"Confirming your payment…",
@@ -2096,7 +2098,7 @@
       wd_waiting:"يمكنك طلب السحب التالي بعد دفع السحب {w}.", wd_waiting_vip:"تُدفع سحوبات VIP عادةً خلال {h} ساعة. يمكنك طلب السحب التالي بعد دفع السحب {w}.", max_wd_lbl:"الحد الأقصى",
       vip_row:"دور سحب خاص بك", vip_you:"أنت عضو VIP", vip_until:"سارية حتى {d}", vip_left:"متبقي {n} من {m} مكانًا", vip_full:"كل الأماكن محجوزة حاليًا", vip_full_s:"مكتمل",
       vip_p1:"دور سحب خاص بك", vip_p1s:"عادةً يُدفع خلال {h} ساعة", vip_p2:"بدون انتظار 24 ساعة", vip_p2s:"اطلب السحب التالي فور دفع السابق", vip_p2m:"اطلب السحب التالي فور دفع السابق، حتى {n} لكل سحب",
-      vip_p3:"{p}% من تعدين أصدقائك", vip_p3s:"بدلًا من {o}%", vip_p4:"شارة VIP", vip_p4s:"تاج ذهبي بجانب اسمك، وفي ترتيب المسابقة أيضًا", vip_p5:"بدون إعلانات ملء الشاشة", vip_p5s:"عند الجمع واستلام المكافأة اليومية", vip_p6:"خصم {p}% على الترويج", vip_p6s:"عند الترويج لقناتك أو البوت أو الرابط",
+      vip_p3:"{p}% من تعدين أصدقائك", vip_p3s:"بدلًا من {o}%", vip_p4:"شارة VIP", vip_p4s:"تاج ذهبي بجانب اسمك، وفي ترتيب المسابقة أيضًا", vip_p5:"بدون إعلانات ملء الشاشة", vip_p5s:"عند الجمع واستلام المكافأة اليومية", vip_p6:"خصم {p}% على الترويج", vip_p6s:"عند الترويج لقناتك أو البوت أو الرابط", vip_p7:"احتفاظ أقل عند السحب", vip_p7s:"{p}% من المبلغ في محفظتك بدلًا من {o}%",
       vip_note:"تشمل العضوية السحوبات التي تطلبها بعد الاشتراك. مراجعة الفريق وحساب واحد لكل شخص كما هما.", vip_note_h:"تشمل العضوية السحوبات التي تطلبها بعد الاشتراك. الاحتفاظ بـ {p}% في محفظتك ومراجعة الفريق وحساب واحد لكل شخص كما هي.",
       vip_pay:"ادفع {a}", vip_renew:"جدّد مقابل {a}", vip_renew_s:"جدّد", vip_in_gram:"{a} بعملة GRAM", vip_foot_usdt:"USDT على شبكة TON، وحوالي {g} GRAM لرسوم الشبكة. لا تتجدد العضوية تلقائيًا.", vip_foot_gram:"من محفظة TON الخاصة بك بسعر اليوم. لا تتجدد العضوية تلقائيًا.",
       vip_done:"أصبحت عضو VIP!", vip_slow:"تأكيد الدفع يستغرق وقتًا أطول من المعتاد. تبدأ العضوية تلقائيًا فور وصول الدفعة.", vip_low:"في هذه المحفظة {a} USDT، وسعر العضوية {b}. أضف USDT على شبكة TON، أو ادفع بعملة GRAM.", vip_closed:"عضوية VIP غير متاحة حاليًا.", vip_connect:"اربط محفظة TON لإتمام الدفع", vip_confirming:"ننتظر تأكيد دفعتك…",
@@ -2109,7 +2111,7 @@
       wd_waiting:"Следующий вывод можно запросить после выплаты {w}.", wd_waiting_vip:"VIP-выводы обычно выплачиваются в течение {h} ч. Следующий можно запросить после выплаты {w}.", max_wd_lbl:"Максимум",
       vip_row:"Своя очередь на вывод", vip_you:"Вы VIP", vip_until:"Действует до {d}", vip_left:"Осталось мест: {n} из {m}", vip_full:"Сейчас все места заняты", vip_full_s:"Мест нет",
       vip_p1:"Своя очередь на вывод", vip_p1s:"Обычно выплачиваем в течение {h} ч", vip_p2:"Без ожидания 24 часов", vip_p2s:"Новый вывод сразу после выплаты прошлого", vip_p2m:"Новый вывод сразу после выплаты прошлого, до {n} за раз",
-      vip_p3:"{p}% от майнинга друзей", vip_p3s:"Вместо {o}%", vip_p4:"Значок VIP", vip_p4s:"Золотая корона рядом с именем, в том числе в конкурсе", vip_p5:"Без полноэкранной рекламы", vip_p5s:"При сборе и получении ежедневной награды", vip_p6:"Скидка {p}% на продвижение", vip_p6s:"При продвижении канала, бота или ссылки",
+      vip_p3:"{p}% от майнинга друзей", vip_p3s:"Вместо {o}%", vip_p4:"Значок VIP", vip_p4s:"Золотая корона рядом с именем, в том числе в конкурсе", vip_p5:"Без полноэкранной рекламы", vip_p5s:"При сборе и получении ежедневной награды", vip_p6:"Скидка {p}% на продвижение", vip_p6s:"При продвижении канала, бота или ссылки", vip_p7:"Меньше держать для вывода", vip_p7s:"{p}% суммы в кошельке вместо {o}%",
       vip_note:"VIP действует для выводов, запрошенных после вступления. Проверка командой и один аккаунт на человека остаются.", vip_note_h:"VIP действует для выводов, запрошенных после вступления. Условие держать {p}% в кошельке, проверка командой и один аккаунт на человека остаются.",
       vip_pay:"Оплатить {a}", vip_renew:"Продлить за {a}", vip_renew_s:"Продлить", vip_in_gram:"{a} в GRAM", vip_foot_usdt:"USDT в сети TON, плюс около {g} GRAM на комиссию сети. Автопродления нет.", vip_foot_gram:"С вашего TON-кошелька по сегодняшнему курсу. Автопродления нет.",
       vip_done:"Теперь вы VIP!", vip_slow:"Подтверждение занимает больше времени, чем обычно. VIP включится сам, как только платёж придёт.", vip_low:"В этом кошельке {a} USDT, а VIP стоит {b}. Пополните USDT в сети TON или оплатите в GRAM.", vip_closed:"VIP сейчас недоступен.", vip_connect:"Подключите TON-кошелёк для оплаты", vip_confirming:"Подтверждаем платёж…",
@@ -3554,6 +3556,9 @@
     let vipCur = 'usdt', vipStep = '', vipAfter = false, vipResumed = false, vipAlt = false, vipLow = {};
     const vipSheet = document.getElementById('vip-sheet');
     const myRefPct = () => { const p = Number(config.refClaimPercent ?? 5) || 0; return isVip() ? Math.max(p, Number(config.vipRefPercent) || 0) : p; };
+    // the hold a withdrawal needs, in % of its amount: a VIP has his own, never above everyone's (26-12-2026, as on the server)
+    const vipHoldPct = () => { const p = Number(config.holdPercentReq) || 0, v = Number(config.vipHoldPercent ?? p); return v >= 0 ? Math.min(p, v) : p; };
+    const myHoldPct = () => (isVip() ? vipHoldPct() : Number(config.holdPercentReq) || 0);
     const vipOpen = () => !!vipInfo; // the server sends it while VIP is open, and always to the owner, to try it first
     const vipFull = () => !isVip() && !!vipInfo && vipInfo.left === 0;
     const vipDate = (ts) => dayText(ts, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -3563,11 +3568,12 @@
       return n + (n === 1 ? ' day' : ' days');
     }
     const VIP_ICO = { bolt: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', friends: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.7-5 5.5-5s4.9 1.8 5.5 5M16 5.2a3.2 3.2 0 0 1 0 5.9M17.5 14.3c1.7.7 2.7 2.2 3 4.7"/>',
-      crown: '<path d="M4 8l3.8 3.2L12 5l4.2 6.2L20 8l-1.5 9.5h-13z"/>', noad: '<rect x="3.5" y="5" width="17" height="12" rx="2.5"/><path d="M9 21h6M5 3.5l14 15"/>', horn: '<path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17.5 9a4 4 0 0 1 0 6"/>' };
+      crown: '<path d="M4 8l3.8 3.2L12 5l4.2 6.2L20 8l-1.5 9.5h-13z"/>', noad: '<rect x="3.5" y="5" width="17" height="12" rx="2.5"/><path d="M9 21h6M5 3.5l14 15"/>', horn: '<path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17.5 9a4 4 0 0 1 0 6"/>', wallet: '<rect x="3.5" y="6" width="17" height="13" rx="2.500"/><path d="M20.500 10.500H16a2 2 0 0 0 0 4h4.500M6.500 6l8.500-2.500V6"/>' };
     function vipPerks() { // what it gives, from the settings; a perk that is off isn't listed
-      const c = config, n = (v) => Number(v) || 0, p = n(c.refClaimPercent), vp = n(c.vipRefPercent), most = n(c.vipWdMax);
+      const c = config, n = (v) => Number(v) || 0, p = n(c.refClaimPercent), vp = n(c.vipRefPercent), most = n(c.vipWdMax), hold = n(c.holdPercentReq), vh = vipHoldPct();
       return [['bolt', trx('vip_p1'), fill('vip_p1s', { h: iso(n(c.vipHours) || 48) })],
         ['clock', trx('vip_p2'), most > 0 ? fill('vip_p2m', { n: iso(most.toLocaleString('en-US') + '\u00a0' + c.coinSym) }) : trx('vip_p2s')],
+        vh < hold ? ['wallet', trx('vip_p7'), fill('vip_p7s', { p: vh, o: hold })] : null,
         vp > p ? ['friends', fill('vip_p3', { p: vp }), fill('vip_p3s', { o: p })] : null,
         ['crown', trx('vip_p4'), trx('vip_p4s')],
         String(c.adsInterBlockId || '').trim() ? ['noad', trx('vip_p5'), trx('vip_p5s')] : null,
@@ -3589,7 +3595,7 @@
       set('vip-sub', me ? fill('vip_until', { d: vipDate(vipUntil) }) : full ? trx('vip_full') : daysTxt(days) + (max > 0 ? ' · ' + fill('vip_left', { n: iso(vipInfo.left), m: iso(max) }) : ''));
       document.getElementById('vip-perks').innerHTML = vipPerks().map(([i, t, d]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${VIP_ICO[i]}</svg><div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join('');
       const hold = Number(config.holdPercentReq) || 0;
-      set('vip-note', hold > 0 ? fill('vip_note_h', { p: hold }) : trx('vip_note'));
+      set('vip-note', hold > 0 && vipHoldPct() >= hold ? fill('vip_note_h', { p: hold }) : trx('vip_note')); // with his own percentage the list says it
       document.getElementById('vip-buy').hidden = !open || full;
       if (!open || full) vipAlt = false;
       vipSheet.querySelector('.vip-sheet').classList.toggle('alt', vipAlt);
@@ -3779,7 +3785,7 @@
     function updateWdCalculation() {
       const amt = Math.max(config.minWithdraw, parseFloat(document.getElementById('wd-input-amt').value) || config.minWithdraw);
       const fee = Math.ceil(amt * (config.withdrawFeePercent / 100));
-      const reqHold = Math.ceil(amt * (config.holdPercentReq / 100));
+      const reqHold = Math.ceil(amt * myHoldPct() / 100);
       document.getElementById('wd-min-ui').innerText = config.minWithdraw.toLocaleString();
       document.getElementById('wd-fee-calc').innerText = fee.toLocaleString();
       document.getElementById('wd-net-calc').innerText = (amt - fee).toLocaleString();
@@ -3798,7 +3804,7 @@
         sb.innerText = trx('wd_wait').replace('{t}', iso(hms(wait)));
       } else {
         sb.className = 'wd-status ' + (ok ? 'ok' : 'lock');
-        sb.innerText = ok ? trx('wd_ok') : trx('wd_lock').replace('{p}', config.holdPercentReq).replace('{n}', iso(reqHold.toLocaleString())).replace('{coin}', iso(config.coinSym));
+        sb.innerText = ok ? trx('wd_ok') : trx('wd_lock').replace('{p}', myHoldPct()).replace('{n}', iso(reqHold.toLocaleString())).replace('{coin}', iso(config.coinSym));
       }
       document.getElementById('btn-wd-buy').hidden = ok || !!inLine;
       document.getElementById('btn-request-wd').disabled = wait > 0 || over || !!inLine;
@@ -5009,7 +5015,7 @@
     }
 
     const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-task-hours':'taskHours','adm-name-rew':'nameTaskReward','adm-bio-rew':'bioTaskReward','adm-bio-h':'bioTaskHours','adm-story-rew':'storyTaskReward','adm-story-h':'storyTaskHours','adm-adv-usd':'advUsd','adm-adv-rew':'advReward','adm-adv-min':'advMin','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-ads-inter':'adsInterBlockId','adm-ads-task':'adsTaskBlockId','adm-adtask-rew':'adTaskReward','adm-adtask-max':'maxAdTasksPerDay','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-ch3':'channel3','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-chat-url':'chatUrl','adm-act-fee':'activationFee','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-bounty-hold':'bountyHoldHours','adm-bounty-gap':'bountyGapHours','adm-bounty-subs':'bountyMinSubs','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-contest-prizes':'contestPrizes','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay',
-      'adm-wd-day':'wdPerDay','adm-vip-price':'vipPrice','adm-vip-days':'vipDays','adm-vip-max':'vipMax','adm-vip-ref':'vipRefPercent','adm-vip-off':'vipAdOff','adm-vip-hours':'vipHours','adm-vip-wdmax':'vipWdMax','adm-vip-day':'vipDayCoins' };
+      'adm-wd-day':'wdPerDay','adm-vip-price':'vipPrice','adm-vip-days':'vipDays','adm-vip-max':'vipMax','adm-vip-ref':'vipRefPercent','adm-vip-off':'vipAdOff','adm-vip-hours':'vipHours','adm-vip-wdmax':'vipWdMax','adm-vip-day':'vipDayCoins', 'adm-vip-hold':'vipHoldPercent' };
     // "3=1000, 5=2000" -> [{ n, r }]; [] = off; null = can't be read (the server checks the same way)
     function parseGoalsText(v) {
       const s = String(v ?? '').replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0).trim();
@@ -5490,15 +5496,16 @@
       }
       // VIP (24-12-2026, owner), with its own picture; what is off in the settings is left out, and while VIP is off the ⟨ ⟩ part stops the send
       if (to === 'vip_news' || to === 'vip_chat') {
-        const vp = num(c.vipRefPercent), most = num(c.vipWdMax), off = num(c.vipAdOff), days = num(c.vipDays) || 30, seats = num(c.vipMax), noAds = !!String(c.adsInterBlockId || '').trim();
+        const vp = num(c.vipRefPercent), most = num(c.vipWdMax), off = num(c.vipAdOff), days = num(c.vipDays) || 30, seats = num(c.vipMax), noAds = !!String(c.adsInterBlockId || '').trim(), vh = Math.min(holdP, Number(c.vipHoldPercent ?? holdP)); // vh: a VIP's own hold
         return (c.vipOn === true ? [] : ['⟨عضوية VIP لسه مقفولة: افتحها من ⚙️ الإعدادات ← 👑 عضوية VIP، واحفظ، وبعدين دوس «↺ النص الجاهز»⟩', '']).concat(['👑 **Introducing PULSAR VIP**', '', 'The membership for miners who want to go further.',
           '', `**What you get for ${days} days**`, `💸 Your own withdrawal line, usually paid within ${num(c.vipHours) || 48} hours`,
           '⚡ No 24-hour wait: request again as soon as the last one is paid' + (most > 0 ? `, up to ${n(most)} ${sym} each` : '')])
+          .concat(vh < holdP ? [`🔋 Hold ${vh}% of the amount to withdraw, instead of ${holdP}%`] : [])
           .concat(vp > refP ? [`🧑‍🚀 ${vp}% of what your friends mine, instead of ${refP}%`] : [])
           .concat(['🌟 A gold VIP badge next to your name']).concat(noAds ? ['🛰️ No full-screen ads'] : []).concat(off > 0 && num(c.advUsd) > 0 ? [`📢 ${off}% off promoting your channel or bot`] : [])
           .concat(['', `💎 **Price:** ${n(c.vipPrice)} USDT, or the same in GRAM.` + (seats > 0 ? ` Only ${n(seats)} places.` : ''),
             '', `🔋 **Liquidity:** part of the VIP money goes into the ${sym} pool on STON.fi.`, // owner, 24-12-2026: «جزء من الفلوس هيروح لي السيولة»
-            '', '✅ **Fair for everyone:** VIP withdrawals have their own daily amount, so the normal line keeps its pace. VIP covers withdrawals requested after joining. ' + (holdP > 0 ? `Keeping ${holdP}% in your wallet, the` : 'The') + ` team's review and one account per person still apply.`,
+            '', '✅ **Fair for everyone:** VIP withdrawals have their own daily amount, so the normal line keeps its pace. VIP covers withdrawals requested after joining. ' + (holdP > 0 && vh >= holdP ? `Keeping ${holdP}% in your wallet, the` : 'The') + ` team's review and one account per person still apply.`,
             '', '🚀 **Join:** ' + (bot ? `@${bot} → Profile → PULSAR VIP` : 'PULSAR → Profile → PULSAR VIP')]).join('\n');
       }
       // the hold went from 25% to 50% (26-12-2026, owner: «اعملي بقا منشور احترافي انشرو في الجروب»); no word about VIP in it
