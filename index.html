@@ -839,6 +839,7 @@
     .adm-hold-r b{display:block;margin-top:2px;font:700 22px/1.2 var(--display);color:#fff}
     .adm-hold-r button:not(:disabled) b::after{content:'اعرضهم';margin-inline-start:9px;font-size:12px;font-weight:600;color:#C4B5FD;text-decoration:underline;text-underline-offset:3px}.adm-hold-r button[aria-pressed=true] b::after{content:'رجّع الكل'}
     .adm-hold-r .hi{color:#F87171}.adm-hold-r .mid{color:#FBBF24}.adm-hold-r .hi[aria-pressed=true]{border-color:#EF4444;background:rgba(239,68,68,.14)}.adm-hold-r .mid[aria-pressed=true]{border-color:#F59E0B;background:rgba(245,158,11,.13)}
+    .adm-hold-why{width:100%;padding:10px 12px;text-align:center;border:1px dashed rgba(196,181,253,.45);border-radius:12px;background:none;color:#C4B5FD;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.5}
     .adm-hold p{font-size:12px;line-height:1.6;color:var(--m)}.adm-hold p.say{color:#fff}
     .adm-keep{direction:rtl;text-align:right;margin-bottom:8px;padding:7px 10px;border-radius:10px;font-size:11.5px;font-weight:600;line-height:1.6;background:rgba(148,163,184,.08)}
     .adm-keep.ok{color:#86EFAC}.adm-keep.no{color:#FCA5A5}.adm-keep.ask{color:#FCD34D}
@@ -1510,6 +1511,7 @@
             <p class="say" id="adm-hold-say" aria-live="polite" hidden></p>
             <div class="adm-hold-n" id="adm-hold-n" hidden><div class="ok">✅ محتفظ بعملاته<b id="adm-hold-ok"></b></div><div class="no">❌ باع أو نقل<b id="adm-hold-sold"></b></div></div>
             <div class="adm-hold-r" id="adm-hold-r" hidden><button type="button" class="hi" data-l="high" aria-pressed="false">🚨 تعدد: دليل قوي<b></b></button><button type="button" class="mid" data-l="medium" aria-pressed="false">🟡 مشتبه<b></b></button></div>
+            <button type="button" class="adm-hold-why" id="adm-hold-why" hidden></button>
             <button type="button" class="btn-3d-danger" id="btn-adm-hold-no" hidden></button>
             <p id="adm-hold-more" hidden></p>
           </section>
@@ -4166,7 +4168,7 @@
     let admSeq = 0, admLast = null, admGate = true, admNet = 0, admNetAgain = false; // admGate: the list of withdrawals waits for the first ratings; admNet: 0 not asked, 1 on its way, 2 known
     const admRates = {}, admDirty = { users: false, wd: false }; // the ratings by player's number, for as long as the app is open
     const wdPending = (w) => String(w.status || '').includes('Pending'), admTab = () => (['users', 'wd', 'bounty', 'set'].find((t) => document.getElementById('atab-btn-' + t).classList.contains('active')));
-    function loadAdminData() { return (admLast = admMain(++admSeq)); }
+    function loadAdminData() { whyText = ''; return (admLast = admMain(++admSeq)); }
     async function admMain(my) {
       const first = admNextRates(my); loadAdminNet();
       const j = await api("adminState", { part: 'main' });
@@ -4647,9 +4649,10 @@
       const L = r.linked || [], n = L.length, hi = r.level === 'high', mid = r.level === 'medium', at = r.readAt === undefined ? -1 : Number(r.readAt) || 0, uid = String(w.userId || w.id || '');
       const num = (v) => `<bdi dir="ltr">${esc(fmtR(Math.floor(Number(v) || 0)))}</bdi>`;
       const lab = hi ? '🚨 تعدد حسابات: فيه دليل قوي' : mid ? (r.ipOnly ? `🟡 مرتبط ${n > 2 ? 'بـ ' + arN(n, '', '', 'حسابات تانية', 'حساب تاني') : n === 2 ? 'بحسابين تانيين' : 'بحساب تاني'} بالـ IP بس` : '⚠️ مشتبه: مؤشرات ضعيفة بس') : '✅ مفيش رابط بحساب تاني';
-      const blind = L.some((l) => l.unread === true); // the other account's wallets weren't read yet, so nothing can be said about money between them (26-12-2026: it was said, wrongly)
+      const nu = L.filter((l) => l.unread === true).length, blind = nu > 0; // the other account's wallets weren't read yet, so nothing can be said about money between them (26-12-2026: it was said, wrongly)
       const todo = hi ? (r.trailOnly ? 'اللي بيربطهم فلوس عدّت من ورا محفظة وسيطة. بص على الخطوات تحت، ولو مقتنع: ارفض السحب واحظر اللي جنبها 🔴.' : 'بقاعدتك ده تعدد: ارفض السحب، واحظر الحسابات اللي جنبها 🔴.')
-        : blind && !w.reading ? 'محفظة الحساب التاني لسه ما اتراجعتش. دوس «راجعها دلوقتي» قبل ما تدفع.'
+        : blind && !w.reading ? (n === 1 ? 'محفظة الحساب التاني لسه ما اتراجعتش. دوس «راجعها دلوقتي» قبل ما تدفع.'
+          : `${at > 0 && r.ipOnly && w.readOk !== false ? 'محفظته هو اتراجعت، ومش باين فيها فلوس بينه وبينهم. ' : ''}${nu === 1 ? 'محفظة حساب واحد منهم لسه ما اتراجعتش' : nu === 2 ? 'محافظ حسابين منهم لسه ما اتراجعتش' : `محافظ ${nu} حسابات منهم لسه ما اتراجعتش`}. دوس «راجعها دلوقتي»${nu > 4 ? '، وبيراجع 4 في المرة' : ''}.`)
         : at === 0 || w.reading || w.readOk === false ? 'راجع محفظته الأول قبل ما تدفع.'
         : mid ? (r.ipOnly ? `محفظته ومحفظة ${n > 1 ? 'الحسابات دي' : 'الحساب ده'} اتراجعوا، ومفيش فلوس ظاهرة بينهم، لا على طول ولا من ورا محفظة وسيطة. الـ IP لوحده مش كفاية للحظر.` : 'ده لوحده مش كفاية للحظر. بص على التفاصيل، والقرار ليك.') : '';
       const why = (r.reasons || []).filter((x) => x !== `مرتبط بـ ${n} حساب تاني` && !(r.trailOnly && /^فيه فلوس عدّت/.test(x))).map((x) => `<div>• ${esc(x)}</div>`).join(''); // (how many: they are all listed below; a trail: the line above says it)
@@ -4823,15 +4826,33 @@
       run.textContent = holdBusy === 'look' ? `🕵️ بيراجع التعدد: ${iso(done)} من ${iso(total)}…` : holdBusy ? `⏳ بيراجع ${iso(done)} من ${iso(total)}…` : `🔍 افحص كل السحوبات المستنية (${iso(all.length)})`;
       $('adm-hold-bar').hidden = !holdBusy; $('adm-hold-bar').firstElementChild.style.width = holdBusy ? Math.round(100 * done / Math.max(1, total)) + '%' : '0';
       $('adm-hold-say').hidden = holdBusy === 'look' ? false : !holdSay || !!holdBusy; $('adm-hold-say').textContent = holdBusy === 'look' ? 'سيب اللوحة مفتوحة لحد ما يخلص. أول مرة ممكن تاخد دقيقتين أو تلاتة.' : holdSay;
-      const lv = (l) => all.filter((w) => w.risk && w.risk.level === l).length, blind = all.filter((w) => w.risk && w.risk.level !== 'high' && (w.risk.readAt === 0 || (w.risk.linked || []).slice(0, 3).some((x) => x.unread === true))).length; // blind: their wallets, or the other account's (the server reads the first 3), weren't read yet
+      const lv = (l) => all.filter((w) => w.risk && w.risk.level === l).length, blind = all.filter((w) => w.risk && (w.risk.readAt === 0 || (w.risk.level !== 'high' && (w.risk.linked || []).slice(0, 3).some((x) => x.unread === true)))).length; // blind: their wallets, or the other account's (the server reads the first 3), weren't read yet, or not by today's rules
       if (admOnly && !lv(admOnly)) admOnly = '';
       $('adm-hold-r').hidden = !all.some((w) => w.risk); $('adm-hold-r').querySelectorAll('button').forEach((b) => { b.lastElementChild.textContent = lv(b.dataset.l); b.setAttribute('aria-pressed', admOnly === b.dataset.l); b.disabled = !lv(b.dataset.l); });
+      $('adm-hold-why').hidden = !!holdBusy || !(lv('high') + lv('medium')); if (!whyBusy) $('adm-hold-why').textContent = whyText ? '📋 جاهز: دوس هنا عشان تنسخه' : '📋 انسخ الأسباب عشان تبعتها لـ Claude';
       $('adm-hold-n').hidden = left === all.length; $('adm-hold-ok').textContent = n('ok'); $('adm-hold-sold').textContent = sold;
       no.hidden = holdBusy === 'check' || holdBusy === 'look' || !(sold || holdBusy);
       no.textContent = holdBusy ? `⏳ بيلغي ${iso(done)} من ${iso(total)}…` : sold === 1 ? '❌ ألغي السحب اللي صاحبه باع' : `❌ ألغي سحوبات الـ ${iso(sold)} اللي باعوا`;
       const more = [blind && !holdSay ? `🔎 لسه محفظتهم ما اتراجعتش من التعدد: ${iso(blind)}` : '', // (after a check, its own words say it)
         ...(left === all.length ? [] : [n('ask') ? `⚠️ محتاجين تراجعهم بنفسك: ${iso(n('ask'))} (السبب على الكارت)` : '', n('ban') ? `🚫 لاعيبة محظورين: ${iso(n('ban'))} (ارفضهم من الكارت)` : '', left ? `➖ لسه ما اتفحصوش: ${iso(left)}` : ''])].filter(Boolean);
       $('adm-hold-more').hidden = !more.length || !!holdBusy; $('adm-hold-more').innerHTML = more.map(esc).join('<br>');
+    }
+    // What each red or yellow rating rests on, in short, to paste to Claude (26-12-2026: 37 red of 83). Two presses: a phone copies only right
+    // after a tap, and the server takes a while to put it together
+    let whyText = '', whyBusy = false;
+    async function admWhy(b) {
+      if (whyBusy) return;
+      if (whyText) { copyText(whyText); return; }
+      const list = holdWaits().filter((w) => w.risk && w.risk.level !== 'low'), ids = [...new Set(list.map((w) => String(w.userId)))], got = {}, my = admSeq; let v = '';
+      whyBusy = b.disabled = true;
+      for (let i = 0; i < ids.length; i += 10) {
+        b.textContent = `⏳ بيجمّع الأسباب: ${iso(i)} من ${iso(ids.length)}…`;
+        for (let k = 0; k < 2; k++) { const part = ids.slice(i, i + 10).filter((x) => !got[x]); if (part.length) try { const r = await api('adminState', { part: 'why', ids: part }); Object.assign(got, r.why || {}); v = r.v || v; } catch (e) { console.warn('why', e.message); } }
+      }
+      whyBusy = b.disabled = false;
+      if (my === admSeq && Object.keys(got).length) whyText = [`PULSAR ${v} · ${holdWaits().length}`, ...list.sort((a, c) => (a.wdNum || 0) - (c.wdNum || 0)).map((w) => `#${w.wdNum}${w.vip === true ? 'v' : ''} ${got[String(w.userId)] || '-'}`)].join('\n');
+      else showToast('❌ ما اتجمعتش. جرّب تاني');
+      renderAdmHold();
     }
     async function runHold(op) {
       if (!IS_OWNER || holdBusy) return;
@@ -4840,7 +4861,7 @@
       if (op === 'cancel' && (!total || !confirm(`هيتلغي ${total} سحب${vips ? ` (منهم ${vips} VIP)` : ''}.\n\nعملات كل واحد هترجع لرصيده في البوت، والبوت هيبعتله السبب.\n\nتكمّل؟`))) return;
       const nap = (ms) => new Promise((r) => setTimeout(r, ms));
       let left = want.map((w) => w.docId), done = 0, off = 0, told = 0, why = '', unread = 0;
-      holdBusy = op; holdSay = ''; renderAdmHold(0, total);
+      holdBusy = op; holdSay = whyText = ''; renderAdmHold(0, total);
       for (let round = 0; left.length && round < 4; round++) {
         if (round) await nap(3000); // TON's sources were busy
         const again = [];
@@ -5356,6 +5377,7 @@
     document.getElementById('adm-top').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminTop(); });
     document.getElementById('btn-adm-hold').addEventListener('click', () => runHold('check'));
     document.getElementById('btn-adm-hold-no').addEventListener('click', () => runHold('cancel'));
+    document.getElementById('adm-hold-why').addEventListener('click', (e) => { SoundFX.click(); admWhy(e.currentTarget); });
     document.getElementById('adm-hold-r').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; admOnly = admOnly === b.dataset.l ? '' : b.dataset.l; SoundFX.click(); renderAdminWithdrawals(); });
     document.querySelectorAll('.adm-ny-tab').forEach(b => b.addEventListener('click', () => { if (IS_OWNER && !b.classList.contains('on')) setSeason(b.dataset.v); }));
     document.getElementById('btn-adm-ny-show').addEventListener('click', () => { switchTab('mine'); nyShow = Date.now() + 9000; nyClock(); nyParty(); });
