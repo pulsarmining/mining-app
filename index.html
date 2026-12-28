@@ -891,6 +891,14 @@
     .adm-ring-row b{color:#fff}.adm-ring-row i{font-style:normal;color:#FCD34D;white-space:nowrap}
     .adm-ring-row small{display:block;margin-top:2px;font-size:10.5px;color:#94A3B8}.adm-ring-row small b{color:#FDE68A}
     .adm-ring-go{margin-top:8px;font-size:13px}.adm-ring-go:disabled{opacity:.6}
+    .adm-fresh{display:block;width:100%;margin-top:8px;padding:9px 8px;border-radius:12px;border:1px solid rgba(74,222,128,.4);background:rgba(34,197,94,.07);color:#86EFAC;font:600 12px/1.2 Inter,sans-serif;cursor:pointer}
+    .user-row-card .adm-fresh-out{direction:rtl;text-align:right}
+    .fr-row{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line2);color:#E2E8F0}.fr-row:first-child{border-top:0;padding-top:0}
+    .fr-row i{flex:none;font-style:normal}.fr-row span{min-width:0;overflow-wrap:anywhere}.fr-row.no span{color:#FCA5A5}
+    .fr-row small{display:block;margin-top:2px;font-size:10.5px;color:#94A3B8}
+    .adm-ring-out p.fr-what{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line2);color:#FDE68A}
+    .adm-fresh-go{width:100%;margin-top:9px;border:0;border-radius:12px;padding:11px 8px;background:#16A34A;color:#fff;font:700 13px/1.3 Inter,sans-serif;cursor:pointer}.adm-fresh-go:disabled{background:#1F2937;color:#94A3B8}
+    .fr-day{color:#86EFAC}
     .adm-ct-cut{color:#FCA5A5;white-space:nowrap}.adm-ct-see{margin:8px 0 0}.adm-ct-see:disabled{opacity:.75}.adm-ct-wait{color:#FDE68A}.adm-ct-say{color:#fff}
     .adm-po-row small{display:block;margin-top:3px;font-size:10.5px;color:var(--m)}
     .adm-po-b{color:#FBBF24;font-weight:600}
@@ -4150,7 +4158,7 @@
       const W = walletView();
       const list = W ? W.players : usersDB.filter(u => (!q || (u.name||"").toLowerCase().includes(q) || String(u.id).includes(q) || (qu.length > 1 && String(u.username||"").toLowerCase().includes(qu))) && (currentUserFilter==='all' || (currentUserFilter==='suspect'&&isSuspect(u)) || (currentUserFilter==='banned'&&u.banned)));
       const box = document.getElementById('adm-users-container');
-      box.innerHTML = (W ? W.head : '') + list.map(u => `<div class="user-row-card ${isSuspect(u)?'suspect':''} ${u.banned?'banned':''}">${W ? walletTies(u.ties) : ''}<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><div><strong>${esc(u.name)}</strong>${Number(u.vipUntil) > Date.now() ? ' 👑' : ''} (${esc(u.id)})<div style="font-size:10px;color:#94a3b8;">Last active: ${timeAgo(u.lastSeen)} · Hold: ${Math.floor(u.hold||0).toLocaleString('en-US')}${u.walletAddr ? (Number(u.holdReadAt) > 0 ? ` (read ${timeAgo(Number(u.holdReadAt))})` : ' (old read)') : ''} · Refs: ${u.refsN !== undefined ? u.refsN : (u.referrals||[]).length}${u.refPaidN ? ` (${Number(u.refPaidN)} paid${goalLvl() > 1 ? `, ${Number(u.refGoalN) || 0} at Lv ${goalLvl()}+` : ''})` : ''}${u.refGoalEarned ? ` · 🏆 ${esc(fmtR(u.refGoalEarned))}` : ''}${dupRefs(u) ? ` · <span style="color:#ef4444;">⚠️ ${dupRefs(u)} إحالة من نفس نوع جهازه</span>` : ''}</div></div><span class="badge-tag" style="background:${u.banned?'#ef4444':'#10b981'};">${u.banned?'Banned 🚫':'Active ✅'}</span></div><div class="grid-2"><button class="btn-3d-dark adm-ed" data-id="${esc(u.id)}">➕/➖ Balance (${Math.floor(u.mined||0)})</button><button class="btn-3d-dark adm-bn" data-id="${esc(u.id)}" style="color:${u.banned?'#22c55e':'#ef4444'};">${u.banned?'✅ Unban':'🚫 Ban'}</button></div><button type="button" class="adm-ck" data-id="${esc(u.id)}">🔍 فحص تعدد الحسابات</button><div class="adm-ck-out" data-id="${esc(u.id)}" hidden></div></div>`).join('');
+      box.innerHTML = (W ? W.head : '') + list.map(u => `<div class="user-row-card ${isSuspect(u)?'suspect':''} ${u.banned?'banned':''}">${W ? walletTies(u.ties) : ''}<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><div><strong>${esc(u.name)}</strong>${Number(u.vipUntil) > Date.now() ? ' 👑' : ''} (${esc(u.id)})<div style="font-size:10px;color:#94a3b8;">Last active: ${timeAgo(u.lastSeen)} · Hold: ${Math.floor(u.hold||0).toLocaleString('en-US')}${u.walletAddr ? (Number(u.holdReadAt) > 0 ? ` (read ${timeAgo(Number(u.holdReadAt))})` : ' (old read)') : ''} · Refs: ${u.refsN !== undefined ? u.refsN : (u.referrals||[]).length}${u.refPaidN ? ` (${Number(u.refPaidN)} paid${goalLvl() > 1 ? `, ${Number(u.refGoalN) || 0} at Lv ${goalLvl()}+` : ''})` : ''}${u.refGoalEarned ? ` · 🏆 ${esc(fmtR(u.refGoalEarned))}` : ''}${dupRefs(u) ? ` · <span style="color:#ef4444;">⚠️ ${dupRefs(u)} إحالة من نفس نوع جهازه</span>` : ''}${Number(u.fresh) > 0 ? `<div class="fr-day" dir="rtl">🔄 خد بداية جديدة يوم ${esc(iso(frDay(u.fresh)))}</div>` : ''}</div></div><span class="badge-tag" style="align-self:flex-start;background:${u.banned?'#ef4444':'#10b981'};">${u.banned?'Banned 🚫':'Active ✅'}</span></div><div class="grid-2"><button class="btn-3d-dark adm-ed" data-id="${esc(u.id)}">➕/➖ Balance (${Math.floor(u.mined||0)})</button><button class="btn-3d-dark adm-bn" data-id="${esc(u.id)}" style="color:${u.banned?'#22c55e':'#ef4444'};">${u.banned?'✅ Unban':'🚫 Ban'}</button></div>${u.banned && !(Number(u.fresh) > 0) ? `<button type="button" class="adm-fresh" data-id="${esc(u.id)}">${FRESH_BTN}</button><div class="adm-ring-out adm-fresh-out" hidden></div>` : ''}<button type="button" class="adm-ck" data-id="${esc(u.id)}">🔍 فحص تعدد الحسابات</button><div class="adm-ck-out" data-id="${esc(u.id)}" hidden></div></div>`).join('');
       
       box.querySelectorAll('.adm-ed').forEach(b => b.addEventListener('click', async () => {
         const v = prompt("Enter amount (+ to add, - to subtract):");
@@ -4862,8 +4870,8 @@
     const arAcc = (n) => arN(n, 'حساب واحد', 'حسابين', 'حسابات', 'حساب'), arWd = (n) => arN(n, 'سحب واحد', 'سحبين', 'سحوبات', 'سحب');
     function ringRow(x) {
       const num = (v, sym) => `<bdi dir="ltr">${esc(fmtR(Number(v) || 0))}${sym ? ' ' + esc(config.coinSym) : ''}</bdi>`;
-      const bits = [x.me ? 'صاحب الكارت ده' : esc((x.via || []).join('، ')), `رصيده ${num(x.mined)}`, x.wait ? `<b>🎟️ مستني ${esc(arWd(x.wait))}: ${num(x.coins, 1)}</b>` : '', x.going ? '⏳ سحب بيتبعت دلوقتي (مش هيترفض)' : '', x.got ? `اتدفعله قبل كده ${num(x.got)}` : '', x.banned ? '🚫 محظور قبل كده' : ''].filter(Boolean);
-      return `<label class="adm-ring-row"><input type="checkbox" checked data-id="${esc(x.id)}" data-new="${x.banned ? 0 : 1}" data-w="${esc(Number(x.wait) || 0)}"><span><b><bdi>${esc(x.name || 'بدون اسم')}</bdi></b> <bdi dir="ltr">${esc(x.id)}</bdi>${x.vip ? ` <i>👑 VIP لحد ${esc(new Date(x.vip).toLocaleDateString('en-GB'))}</i>` : ''}<small>${bits.join(' · ')}</small></span></label>`;
+      const bits = [x.me ? 'صاحب الكارت ده' : esc((x.via || []).join('، ')), `رصيده ${num(x.mined)}`, x.wait ? `<b>🎟️ مستني ${esc(arWd(x.wait))}: ${num(x.coins, 1)}</b>` : '', x.going ? '⏳ سحب بيتبعت دلوقتي (مش هيترفض)' : '', x.got ? `اتدفعله قبل كده ${num(x.got)}` : '', x.banned ? '🚫 محظور قبل كده' : '', Number(x.fresh) > 0 ? `🔄 خد بداية جديدة يوم ${esc(iso(frDay(x.fresh)))}` : ''].filter(Boolean);
+      return `<label class="adm-ring-row"><input type="checkbox" ${Number(x.fresh) > 0 && !x.me && !x.banned ? '' : 'checked '}data-id="${esc(x.id)}" data-new="${x.banned ? 0 : 1}" data-w="${esc(Number(x.wait) || 0)}"><span><b><bdi>${esc(x.name || 'بدون اسم')}</bdi></b> <bdi dir="ltr">${esc(x.id)}</bdi>${x.vip ? ` <i>👑 VIP لحد ${esc(new Date(x.vip).toLocaleDateString('en-GB'))}</i>` : ''}<small>${bits.join(' · ')}</small></span></label>`;
     }
     function ringSum(out) { // what the red button will do, from what's ticked
       const on = [...out.querySelectorAll('input:checked')], go = out.querySelector('.adm-ring-go'); if (!go) return;
@@ -4871,6 +4879,43 @@
       go.disabled = !(n || w);
       go.textContent = n || w ? '🚫 ' + [n ? 'احظر ' + arAcc(n) : '', w ? 'ارفض ' + arWd(w) : ''].filter(Boolean).join(' و') : on.length ? 'كلهم محظورين، ومفيش سحوبات مستنية' : 'علّم على حساب واحد على الأقل';
     }
+    // 28-12-2026 (owner: «أي رأيك ندي فرصه لي الناس إلي اتحظرت تبدأ من جديد», then «آه، بالشروط دي»): a fresh start for a banned player who asked for one.
+    // The server says which conditions he meets; the last one, that he told the owner about his accounts himself, is the owner's to tick
+    const FRESH_BTN = '🔄 بداية جديدة…', frDay = (t) => new Date(Number(t)).toLocaleDateString('en-GB', { timeZone: 'Africa/Cairo' });
+    function freshHtml(r) {
+      const no = new Set(r.no || []), ties = r.ties || [], num = (v) => `<bdi dir="ltr">${esc(fmtR(Math.floor(Number(v) || 0)))} ${esc(config.coinSym)}</bdi>`;
+      const who = (l, more) => l.slice(0, 8).map((x) => `<small>• <bdi>${esc(x.name || 'بدون اسم')}</bdi> <bdi dir="ltr">${esc(x.id)}</bdi>${more ? more(x) : ''}</small>`).join('') + (l.length > 8 ? `<small>و${esc(iso(l.length - 8))} كمان</small>` : '');
+      const row = (good, text, more) => `<div class="fr-row${good ? '' : ' no'}"><i>${good ? '✅' : '❌'}</i><span>${text}${more || ''}</span></div>`;
+      const open = ties.filter((x) => !x.banned), took = ties.filter((x) => Number(x.got) > 0);
+      if (no.has('free')) return row(false, 'اللاعب ده مش محظور. حدّث اللوحة.');
+      const rows = (no.has('paid') ? row(false, 'اتدفع سحب قبل كده، فهو مش داخل في الفرصة', (Number(r.got) > 0 ? `<small>• له هو: ${num(r.got)}</small>` : '') + who(took, (x) => ' · ' + num(x.got))) : row(true, ties.length ? 'ما اتدفعش أي سحب، لا له ولا للحسابات المرتبطة بيه' : 'ما اتدفعلوش أي سحب'))
+        + (open.length ? row(false, 'فيه حسابات مرتبطة بيه لسه مش محظورة', who(open) + '<small>احظرها الأول من «🔍 فحص تعدد الحسابات» ← «🚫 احظر المجموعة كلها».</small>') : ties.length ? row(true, 'الحسابات المرتبطة بيه كلها محظورة', who(ties)) : row(true, 'مفيش حساب مرتبط بيه بدليل قوي', '<small>لو اتحظر بالغلط، دوس «✅ Unban» بدل الزرار ده، عشان رصيده يفضل معاه.</small>'))
+        + (no.has('again') ? row(false, `خد فرصته قبل كده يوم ${esc(iso(frDay(r.fresh)))}، وهي مرة واحدة بس`) : row(true, 'أول مرة ياخد فرصة'))
+        + (no.has('going') ? row(false, 'فيه سحب بيتبعت دلوقتي. استنى لما يخلص') : '');
+      if (no.size) return rows + '<p class="note">مش هينفع ياخد بداية جديدة.</p>';
+      return rows + `<label class="adm-ring-row"><input type="checkbox" class="fr-told"><span><b>قالي بنفسه على حساباته التانية</b><small>${ties.length ? 'قارن اللي قاله بالأسماء اللي فوق. لو أنكر أو خبّى حساب، بلاش.' : 'علّم لو اعترفلك.'}</small></span></label>`
+        + `<p class="fr-what">اللي هيحصل: رصيده (${num(r.mined)}) يبقى صفر${r.wait ? `، و${esc(arWd(Number(r.wait)))} مستني (${num(r.coins)}) يترفض ومش هيرجعله` : ''}${r.vip ? '، وعضوية VIP بتاعته تنتهي' : ''}، والحظر يتفك، والبوت يبعتله رسالة.</p>`
+        + `<button type="button" class="adm-fresh-go" data-id="${esc(r.id)}" disabled>🔄 ابدأله من جديد</button>`;
+    }
+    async function freshOpen(b) {
+      const out = b.nextElementSibling;
+      if (!out || !out.classList.contains('adm-fresh-out')) return;
+      if (!out.hidden) { out.hidden = true; b.textContent = FRESH_BTN; return; }
+      out.hidden = false; b.textContent = '🔼 اقفل'; out.textContent = '⏳ بيراجع الشروط…';
+      try { out.innerHTML = freshHtml(await api('adminFresh', { op: 'look', id: b.dataset.id })); } catch (err) { out.textContent = '❌ ' + err.message; }
+    }
+    async function freshGo(b) {
+      const out = b.closest('.adm-fresh-out'), box = out.querySelector('.fr-told');
+      if (b.disabled || !box || !box.checked) return;
+      b.disabled = box.disabled = true; b.textContent = '⏳ لحظة…';
+      try {
+        const r = await api('adminFresh', { op: 'go', id: b.dataset.id, told: true }), said = 'اتفك حظره وبدأ من صفر' + (r.told ? '، والبوت بعتله رسالة' : '. البوت مقدرش يبعتله، فقوله إنت');
+        out.innerHTML = `<p class="done">✅ ${esc(said)}.</p>`; SoundFX.buySuccess(); showToast('✅ ' + said, r.told ? undefined : '#d97706'); admForget();
+        await loadAdminData();
+      } catch (err) { SoundFX.error(); showToast('❌ ' + err.message, '#ef4444'); b.disabled = box.disabled = false; b.textContent = '🔄 ابدأله من جديد'; }
+    }
+    document.addEventListener('change', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('fr-told')) { const go = t.closest('.adm-fresh-out').querySelector('.adm-fresh-go'); if (go) go.disabled = !t.checked; } });
+    document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.adm-fresh, .adm-fresh-go'); if (b) (b.classList.contains('adm-fresh') ? freshOpen : freshGo)(b); });
     async function ringOpen(b) {
       const out = b.nextElementSibling;
       if (!out || !out.classList.contains('adm-ring-out')) return;
