@@ -905,7 +905,16 @@
     .adm-hc-do{display:flex;flex-direction:column;gap:6px;flex:none;align-items:stretch;text-align:center}
     .adm-hc-row>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.adm-hc-row small a{color:#93C5FD}.adm-hc-row small.odd{color:#FCA5A5}
     .adm-hc-row + .adm-ck-out:not([hidden]){margin:0 0 10px}
-    #adm-wb-body{display:grid;gap:10px;margin-top:10px;font-size:12.5px;line-height:1.65;color:#E2E8F0}
+    #adm-wb-body,#adm-gr-body{display:grid;gap:10px;margin-top:10px;font-size:12.5px;line-height:1.65;color:#E2E8F0}
+    #adm-gr-body p{margin:0}#adm-gr-body b{color:#fff}#adm-gr-body .adm-po-note{font-size:11.5px}#adm-gr-body .adm-hold-n small{display:block;font-size:11px;color:var(--m)}
+    .gr-m{display:grid;gap:8px;margin-top:8px}
+    .gr-m div{display:grid;grid-template-columns:112px 1fr 28px;align-items:center;gap:9px;font-size:12px;line-height:1.3}
+    .gr-m i{display:block;height:8px;border-radius:4px;overflow:hidden;background:rgba(148,163,184,.18)}.gr-m i::before{content:"";display:block;height:100%;width:var(--w);background:#8B5CF6;border-start-end-radius:4px;border-end-end-radius:4px}
+    .gr-m b,.gr-t{font-variant-numeric:tabular-nums}
+    .gr-t{width:100%;border-collapse:collapse;font-size:12px;line-height:1.3}
+    .gr-t th{padding:0 0 6px;text-align:center;font-weight:600;font-size:11px;color:var(--m)}.gr-t td{padding:6px 0;text-align:center;border-top:1px solid var(--line2);white-space:nowrap}
+    .gr-t tr>:first-child{text-align:start;color:#C7D2FE;width:56px}.gr-t tr>:nth-child(2){text-align:start;width:36%}.gr-t tr>:nth-child(2) b{margin-inline-start:6px}
+    .gr-t i{display:inline-block;vertical-align:middle;height:8px;min-width:1px;width:calc((100% - 52px)*var(--w));background:#8B5CF6;border-start-end-radius:4px;border-end-end-radius:4px}.gr-t .now i{opacity:.5}
     #adm-wb-body p{margin:0}#adm-wb-body p b{color:#fff}#adm-wb-body .adm-po-note{font-size:11.5px}#adm-wb-body .on{color:#86EFAC}#adm-wb-body .off{color:#FDE68A}
     .adm-ct-fr{margin:0 0 12px;padding:9px 10px;border-radius:12px;border:1px solid var(--line2);background:rgba(2,6,23,.35);font-size:11.5px;color:#E2E8F0}
     .adm-ct-fr p{margin:0 0 6px}.adm-ct-fr p b{color:#fff}.adm-ct-fr p.bad{color:#FCA5A5}.adm-ct-fr p.weak{color:#FDE68A}.adm-ct-fr p.good{color:#86EFAC}
@@ -1521,6 +1530,10 @@
             <div class="sub-3d" style="color:#ef4444;">Banned: <strong id="stat-banned-users">0</strong></div>
           </div>
           <div class="sub-3d" style="text-align:center;font-size:11px;margin-bottom:8px;color:#38bdf8;">Active (24h): <strong id="stat-active-users">0</strong></div>
+          <details class="adm-po" id="adm-gr" dir="rtl">
+            <summary>📈 أرقام النمو: كام جديد وكام بيرجع</summary>
+            <div id="adm-gr-body" aria-live="polite"></div>
+          </details>
           <details class="adm-po" id="adm-wb" dir="rtl">
             <summary>📨 رسالة للي بطّلوا يدخلوا البوت</summary>
             <div id="adm-wb-body" aria-live="polite"></div>
@@ -4147,6 +4160,25 @@
       }));
     }
 
+    // 29-12-2026, the same plan: how many join each day, how many of them turn mining on and come back, and how many are here. The three shares are of
+    // seven days that ended two days ago, so that everyone in them has had another day to come back on
+    async function loadGrowth() {
+      const box = document.getElementById('adm-gr-body'), b = box.querySelector('button');
+      if (b) { b.disabled = true; b.textContent = '⏳ لحظة…'; } else box.innerHTML = '<p>⏳ بيعدّ اللاعيبة…</p>';
+      try { renderGrowth(await api('adminGrowth', {})); }
+      catch (err) { box.innerHTML = `<p>❌ ${esc(err.message)}</p><button type="button" class="btn-3d-dark">🔄 جرّب تاني</button>`; }
+    }
+    function renderGrowth(d) {
+      const L = d.days, fee = d.fee !== false, sum = (k, a, z) => L.slice(a, z).reduce((t, x) => t + x[k], 0), day = (x) => iso(x.d.slice(8) + '/' + x.d.slice(5, 7)), n = (x) => `<b>${nf(x)}</b>`, un = (x) => (x == null ? '—' : nf(x));
+      const now = sum('n', 1, 8) / 7, was = sum('n', 8, 15) / 7, dif = was ? Math.round((now - was) / was * 100) : 0, all = sum('n', 2, 9), of = (v, t) => Math.round(v / Math.max(1, t) * 100), paid = sum('paid', 2, 9), top = Math.max(1, ...L.map((x) => x.n));
+      const tile = (say, v, sub) => `<div>${say}<b>${un(v)}</b><small>امبارح كله: ${un(sub)}</small></div>`, bar = (say, v) => `<div><span>${say}</span><i style="--w:${v}%"></i><b>${v}</b></div>`;
+      document.getElementById('adm-gr-body').innerHTML = `<div class="adm-hold-n">${tile('🆕 دخلوا النهارده', L[0].n, L[1].n)}${tile('👥 نشطين النهارده', L[0].act, L[1].act)}</div>`
+        + `<p>الجديد في آخر 7 أيام: ${n(Math.round(now))} في اليوم. ${was ? `وفي الـ 7 اللي قبلهم: ${n(Math.round(was))}${Math.abs(dif) >= 5 ? ` (${dif < 0 ? 'قلّ' : 'زاد'} ${Math.abs(dif)}%)` : ' (زي ما هو تقريبًا)'}.` : ''}</p>`
+        + (all ? `<div><p>من كل ${n(100)} دخلوا من ${day(L[8])} لـ ${day(L[2])}:</p><div class="gr-m">${bar('جم من لينك صديق', of(sum('ref', 2, 9), all))}${fee ? bar('فعّلوا التعدين', of(paid, all)) : ''}${bar('رجعوا في يوم تاني', of(sum('back', 2, 9), all))}</div></div>` : '')
+        + (all && fee && paid && paid < all ? `<p>اللي فعّلوا: ${n(of(sum('pb', 2, 9), paid))} من كل 100 رجعوا. واللي مفعّلوش: ${n(of(sum('back', 2, 9) - sum('pb', 2, 9), all - paid))} من كل 100.</p>` : '')
+        + `<table class="gr-t"><thead><tr><th>اليوم</th><th>جديد</th>${fee ? '<th>فعّلوا</th>' : ''}<th>رجعوا</th><th>نشطين</th></tr></thead><tbody>${L.map((x, i) => `<tr${i ? '' : ' class="now"'}><td>${i === 0 ? 'النهارده' : i === 1 ? 'امبارح' : day(x)}</td><td><i style="--w:${(x.n / top).toFixed(3)}"></i><b>${nf(x.n)}</b></td>${fee ? `<td>${nf(x.paid)}</td>` : ''}<td>${i ? nf(x.back) : '—'}</td><td>${un(x.act)}</td></tr>`).join('')}</tbody></table>`
+        + `<p class="adm-po-note">«فعّلوا» و«رجعوا» من اللي دخلوا في اليوم ده، و«رجعوا» يعني فتحوا البوت تاني في يوم غير يومهم الأول، فامبارح لسه بدري عليه. الجديد من غير المحظورين. والنشطين بيتحسبوا من 27/12.</p><button type="button" class="btn-3d-dark">🔄 حدّث الأرقام</button>`;
+    }
     // 29-12-2026 (owner: «تمام نعملهم خطوه بخطوه»): the message to whoever hasn't opened the bot for three days. He sees it in his own chat first, then
     // starts it; the server sends it a few at a time, and after them to each one whose three days are up, until he stops it
     const howLong = (m) => { if (m < 55) { const x = Math.max(5, Math.ceil(m / 5) * 5); return x + (x < 11 ? ' دقايق' : ' دقيقة'); } const h = Math.round(m / 60); return h < 2 ? 'ساعة' : h === 2 ? 'ساعتين' : h + (h < 11 ? ' ساعات' : ' ساعة'); };
@@ -5655,6 +5687,8 @@
     }));
     document.getElementById('adm-po').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminPayouts(); });
     document.getElementById('adm-top').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminTop(); });
+    document.getElementById('adm-gr').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadGrowth(); });
+    document.getElementById('adm-gr-body').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled) { SoundFX.click(); loadGrowth(); } });
     document.getElementById('adm-wb').addEventListener('toggle', (e) => { if (e.currentTarget.open) awayDo('look'); });
     document.getElementById('adm-wb-body').addEventListener('click', (e) => {
       const b = e.target.closest('button'), box = e.currentTarget; if (!b || b.disabled) return;
