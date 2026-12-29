@@ -905,6 +905,8 @@
     .adm-hc-do{display:flex;flex-direction:column;gap:6px;flex:none;align-items:stretch;text-align:center}
     .adm-hc-row>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.adm-hc-row small a{color:#93C5FD}.adm-hc-row small.odd{color:#FCA5A5}
     .adm-hc-row + .adm-ck-out:not([hidden]){margin:0 0 10px}
+    #adm-wb-body{display:grid;gap:10px;margin-top:10px;font-size:12.5px;line-height:1.65;color:#E2E8F0}
+    #adm-wb-body p{margin:0}#adm-wb-body p b{color:#fff}#adm-wb-body .adm-po-note{font-size:11.5px}#adm-wb-body .on{color:#86EFAC}#adm-wb-body .off{color:#FDE68A}
     .adm-ct-fr{margin:0 0 12px;padding:9px 10px;border-radius:12px;border:1px solid var(--line2);background:rgba(2,6,23,.35);font-size:11.5px;color:#E2E8F0}
     .adm-ct-fr p{margin:0 0 6px}.adm-ct-fr p b{color:#fff}.adm-ct-fr p.bad{color:#FCA5A5}.adm-ct-fr p.weak{color:#FDE68A}.adm-ct-fr p.good{color:#86EFAC}
     .adm-ct-fr .adm-po-row .btn-3d-dark{font-size:10.5px}
@@ -1519,6 +1521,10 @@
             <div class="sub-3d" style="color:#ef4444;">Banned: <strong id="stat-banned-users">0</strong></div>
           </div>
           <div class="sub-3d" style="text-align:center;font-size:11px;margin-bottom:8px;color:#38bdf8;">Active (24h): <strong id="stat-active-users">0</strong></div>
+          <details class="adm-po" id="adm-wb" dir="rtl">
+            <summary>📨 رسالة للي بطّلوا يدخلوا البوت</summary>
+            <div id="adm-wb-body" aria-live="polite"></div>
+          </details>
           <details class="adm-po" id="adm-top" dir="rtl">
             <summary>📊 أكتر الأرصدة والمحافظ</summary>
             <div class="adm-top-tabs" role="tablist">
@@ -4141,6 +4147,38 @@
       }));
     }
 
+    // 29-12-2026 (owner: «تمام نعملهم خطوه بخطوه»): the message to whoever hasn't opened the bot for three days. He sees it in his own chat first, then
+    // starts it; the server sends it a few at a time, and after them to each one whose three days are up, until he stops it
+    const howLong = (m) => { if (m < 55) { const x = Math.max(5, Math.ceil(m / 5) * 5); return x + (x < 11 ? ' دقايق' : ' دقيقة'); } const h = Math.round(m / 60); return h < 2 ? 'ساعة' : h === 2 ? 'ساعتين' : h + (h < 11 ? ' ساعات' : ' ساعة'); };
+    let awayBusy = false;
+    async function awayDo(op) {
+      if (awayBusy) return; awayBusy = true;
+      const box = document.getElementById('adm-wb-body'), btns = [...box.querySelectorAll('button')], was = btns.map(b => b.disabled), hit = btns.find(b => b.dataset.op === op), said = hit ? hit.textContent : '';
+      btns.forEach(b => { b.disabled = true; }); if (hit) hit.textContent = '⏳ لحظة…'; else if (!box.firstChild) box.innerHTML = '<p>⏳ بيعدّ اللي غايبين…</p>';
+      try {
+        renderAway(await api('adminAway', { op }));
+        if (op === 'me') showToast('📩 اتبعتلك مرتين في شات البوت: بالعربي وبالإنجليزي', '#10b981');
+        if (op === 'start') showToast('🚀 الإرسال شغال', '#10b981');
+        if (op === 'stop') showToast('⏸️ الإرسال وقف', '#d97706');
+      } catch (err) {
+        if (box.querySelector('.adm-hold-n')) { btns.forEach((b, i) => { b.disabled = was[i]; }); if (hit) hit.textContent = said; showToast('❌ ' + err.message, '#ef4444'); }
+        else box.innerHTML = `<p>❌ ${esc(err.message)}</p><button type="button" class="btn-3d-dark" data-op="look">🔄 جرّب تاني</button>`;
+      } finally { awayBusy = false; }
+    }
+    function renderAway(d) {
+      const n = (x) => `<b>${nf(x)}</b>`, tiles = (...t) => `<div class="adm-hold-n">${t.map(([say, v]) => `<div>${say}<b>${nf(v)}</b></div>`).join('')}</div>`, btn = (op, say, gold, off) => `<button type="button" class="${gold ? 'btn-3d-gold' : 'btn-3d-dark'}" data-op="${op}"${off ? ' disabled' : ''}>${say}</button>`;
+      const not = [d.idle && `${n(d.idle)} فتحوا البوت ومفعّلوش التعدين`, d.mute && `${n(d.mute)} قافلين رسايل البوت`, d.ban && `${n(d.ban)} محظورين`].filter(Boolean), then = 'أي حد يغيب 3 أيام بتوصله لوحدها، لحد ما توقّفها';
+      const why = not.length ? `<p class="adm-po-note">مش هتوصل لـ: ${not.join('، و')}.</p>` : '', rich = d.rich ? `<p class="adm-po-note">⚠️ ${n(d.rich)} من اللي هتوصلهم رصيدهم يكفي سحب، فممكن طلبات السحب تزيد عندك.</p>` : '';
+      const box = document.getElementById('adm-wb-body'), all = d.sent + d.off + d.left; box.dataset.left = d.left; box.dataset.mins = d.mins;
+      box.innerHTML = !d.started
+        ? tiles(['👥 غايبين 3 أيام أو أكتر', d.away], ['📨 هتوصلهم الرسالة', d.left]) + why + rich + btn('me', d.seen ? '📩 ابعتهالي تاني' : '📩 ابعتهالي أشوفها الأول', !d.seen) + btn('start', d.left ? `🚀 ابدأ الإرسال لـ ${nf(d.left)}` : '🚀 شغّلها للي هيغيبوا بعد كده', d.seen, !d.seen)
+          + `<p class="adm-po-note">${d.left ? `كل لاعب بتوصله مرة واحدة، على مدار حوالي ${howLong(d.mins)}. وبعد كده ${then}.` : `مفيش حد هتوصله دلوقتي. ${then}.`}</p>`
+        : tiles(['📨 وصلت لـ', d.sent], ['↩️ رجعوا بعدها', d.back]) + (d.left ? `<div class="adm-hold-bar"><i style="width:${Math.round((all - d.left) / Math.max(1, all) * 100)}%"></i></div>` : '')
+          + `<p class="${d.on ? 'on' : 'off'}">${d.on ? '✅ شغالة.' : '⏸️ واقفة.'} ${d.left ? `فاضل ${n(d.left)}${d.on ? `، حوالي ${howLong(d.mins)}` : ''}.` : d.on ? `اللي غايبين كلهم خلصوا، و${then}.` : ''}</p>`
+          + (d.off ? `<p class="adm-po-note">${n(d.off)} موصلتش ليهم، عشان قافلين البوت.</p>` : '') + (d.idle ? `<p class="adm-po-note">${n(d.idle)} غايبين فتحوا البوت ومفعّلوش التعدين، دول مش بتتبعتلهم.</p>` : '')
+          + (d.on ? btn('look', '🔄 حدّث الأرقام', true) + btn('stop', '⏸️ وقّف الإرسال') : btn('start', d.left ? '▶️ كمّل الإرسال' : '▶️ شغّلها تاني', true) + btn('me', '📩 ابعتهالي أشوفها'));
+    }
+
     // referrals opened on the inviter's own phone (players never see this mark, only the owner)
     function dupRefs(u) { return u.refsDup !== undefined ? u.refsDup : (u.referrals || []).filter(r => r.dup || String(r.status || '').includes('Duplicate')).length; }
     function isSuspect(u) { return usersDB.filter(x => x.deviceHash && x.deviceHash === u.deviceHash).length > 1 || dupRefs(u) > 0; }
@@ -5617,6 +5655,12 @@
     }));
     document.getElementById('adm-po').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminPayouts(); });
     document.getElementById('adm-top').addEventListener('toggle', (e) => { if (e.currentTarget.open) loadAdminTop(); });
+    document.getElementById('adm-wb').addEventListener('toggle', (e) => { if (e.currentTarget.open) awayDo('look'); });
+    document.getElementById('adm-wb-body').addEventListener('click', (e) => {
+      const b = e.target.closest('button'), box = e.currentTarget; if (!b || b.disabled) return;
+      if (b.dataset.op === 'start' && b.textContent.startsWith('🚀') && Number(box.dataset.left) && !confirm(`الرسالة هتتبعت لـ ${nf(box.dataset.left)} لاعب على مدار حوالي ${howLong(Number(box.dataset.mins))}، واللي توصله مش هينفع ترجع فيها. تبدأ؟`)) return;
+      SoundFX.click(); awayDo(b.dataset.op);
+    });
     document.getElementById('btn-adm-hold').addEventListener('click', () => runHold('check'));
     document.getElementById('btn-adm-hold-no').addEventListener('click', () => runHold('cancel'));
     document.getElementById('adm-hold-why').addEventListener('click', (e) => { SoundFX.click(); admWhy(e.currentTarget); });
