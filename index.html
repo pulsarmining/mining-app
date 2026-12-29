@@ -905,6 +905,9 @@
     .adm-hc-do{display:flex;flex-direction:column;gap:6px;flex:none;align-items:stretch;text-align:center}
     .adm-hc-row>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.adm-hc-row small a{color:#93C5FD}.adm-hc-row small.odd{color:#FCA5A5}
     .adm-hc-row + .adm-ck-out:not([hidden]){margin:0 0 10px}
+    .adm-ct-fr{margin:0 0 12px;padding:9px 10px;border-radius:12px;border:1px solid var(--line2);background:rgba(2,6,23,.35);font-size:11.5px;color:#E2E8F0}
+    .adm-ct-fr p{margin:0 0 6px}.adm-ct-fr p b{color:#fff}.adm-ct-fr p.bad{color:#FCA5A5}.adm-ct-fr p.weak{color:#FDE68A}.adm-ct-fr p.good{color:#86EFAC}
+    .adm-ct-fr .adm-po-row .btn-3d-dark{font-size:10.5px}
     .adm-top-tabs,.adm-ny-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 0}
     .adm-ny-tabs{margin:0 0 10px}
     .adm-top-tab,.adm-ny-tab{min-height:36px;padding:6px 4px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:#C7D2FE;font:600 11px/1.2 Inter,sans-serif;cursor:pointer}
@@ -4383,8 +4386,8 @@
     function renderAdminContest() {
       const d = admContest || {}, box = document.getElementById('adm-ct-body'), pz = Array.isArray(d.prizes) ? d.prizes : [];
       const lpz = d.last && Array.isArray(d.last.prizes) ? d.last.prizes : pz; // last week pays the prizes it ran with
-      const row = (x, week, P) => `<div class="adm-po-row"><div><b><bdi dir="ltr">#${esc(x.r)}</bdi> <bdi>${esc(x.name || '—')}</bdi></b> · <bdi dir="ltr">${esc(x.id)}</bdi> · ${esc(fmtR(x.n))} نقطة${x.aged ? ` <span class="adm-ct-cut">(إحالات قديمة اتشالت: ${esc(fmtR(x.aged))})</span>` : ''}${x.out ? ` <span class="adm-ct-cut">(اتشال ${esc(fmtR(x.out))})</span>` : ''}${x.r <= P.length ? ` · 🏆 <bdi dir="ltr">${esc(fmtR(P[x.r - 1]))} ${esc(config.coinSym)}</bdi>` : ''}</div>` +
-        (week === undefined || x.r > P.length ? '' : wait && !x.paid ? '' : x.paid ? '<span class="adm-po-b">✅ اتدفعت</span>' : `<button type="button" class="btn-3d-dark adm-ct-pay" data-id="${esc(x.id)}" data-week="${esc(week)}">💎 ادفع</button>`) + '</div>';
+      const row = (x, week, P) => `<div class="adm-po-row adm-hc-row"><div><b><bdi dir="ltr">#${esc(x.r)}</bdi> <bdi>${esc(x.name || '—')}</bdi></b> · <bdi dir="ltr">${esc(x.id)}</bdi> · ${esc(fmtR(x.n))} نقطة${x.aged ? ` <span class="adm-ct-cut">(إحالات قديمة اتشالت: ${esc(fmtR(x.aged))})</span>` : ''}${x.out ? ` <span class="adm-ct-cut">(اتشال ${esc(fmtR(x.out))})</span>` : ''}${x.r <= P.length ? ` · 🏆 <bdi dir="ltr">${esc(fmtR(P[x.r - 1]))} ${esc(config.coinSym)}</bdi>` : ''}</div>` +
+        `<div class="adm-hc-do">${x.paid ? '<span class="adm-po-b">✅ اتدفعت</span>' : ''}<button type="button" class="btn-3d-dark adm-ct-ck" data-id="${esc(x.id)}" data-week="${esc(week === undefined ? d.week : week)}" data-n="${esc(x.n)}">🔎 افحصه</button>${week === undefined || x.r > P.length || wait || x.paid ? '' : `<button type="button" class="btn-3d-dark adm-ct-pay" data-id="${esc(x.id)}" data-week="${esc(week)}">💎 ادفع</button>`}</div></div><div class="adm-ck-out" hidden></div><div class="adm-ct-fr" hidden></div>`;
       const now = Array.isArray(d.now) ? d.now : [], last = (d.last && Array.isArray(d.last.list)) ? d.last.list : [], wait = Number(d.last && d.last.left) || 0; // points of last week that wait for their last look: nobody is paid before it
       const see = (week, label) => `<button type="button" class="btn-3d-dark adm-ct-see" data-week="${esc(week)}"${ctBusy ? ' disabled' : ''}>${ctBusy === week ? '⏳ بيراجع النقط…' + (ctLeft ? ' باقي ' + iso(ctLeft) : '') : label}</button>` + (ctSay[week] && ctBusy !== week ? `<p class="adm-po-note adm-ct-say">${esc(ctSay[week])}</p>` : '');
       box.innerHTML = (pz.length ? '' : '<p class="adm-po-note">المسابقة مقفولة ومفيش نقط بتتحسب: اكتب الجوايز فوق واحفظ عشان تبدأ.</p>') +
@@ -4392,9 +4395,14 @@
         `<p class="adm-po-note">المسابقة دي${d.endsAt ? ' (بتخلص بعد ' + esc(leftFmtAr(Number(d.endsAt) - (Date.now() + srvOff))) + ')' : ''}:</p>` +
         (now.length ? now.map(x => row(x, undefined, pz)).join('') : '<div class="empty">لسه مفيش نقط.</div>') +
         (pz.length ? see(d.week, '🔍 راجع نقط المسابقة دي دلوقتي') + '<p class="adm-po-note">البوت بيراجع محافظ الأصحاب لوحده كل كام ساعة، واللي باع أو نقل عملاته نقطته بتتشال. الزرار بيراجعهم حالًا.</p>' : '') +
-        '<p class="adm-po-note">المسابقة اللي فاتت (ادفع للفايزين بعد ما تراجع إنهم مش حسابات وهمية):</p>' +
+        '<p class="adm-po-note">المسابقة اللي فاتت (افحص كل فايز وأصحابه قبل ما تدفعله):</p>' +
         (wait ? `<p class="adm-po-note adm-ct-wait">⏳ لسه ${iso(fmtR(wait))} نقطة مستنية آخر مراجعة قبل الدفع، والترتيب ممكن يتغير. بتتراجع لوحدها، أو دوس الزرار.</p>` + see(d.last.week, '🔍 راجع نقط المسابقة اللي فاتت') : '') +
         (last.length ? last.map(x => row(x, d.last.week, lpz)).join('') : '<div class="empty">مفيش فايزين.</div>');
+      box.querySelectorAll('.adm-ct-ck').forEach((b) => b.addEventListener('click', () => {
+        const out = b.closest('.adm-po-row').nextElementSibling, fr = out.nextElementSibling, shut = !out.hidden;
+        out.hidden = fr.hidden = shut; b.textContent = shut ? '🔎 افحصه' : '🔼 اقفل';
+        if (!shut) { riskLook(b.dataset.id, out); ctFriends(b.dataset.id, Number(b.dataset.week), Number(b.dataset.n) || 0, fr); }
+      }));
       box.querySelectorAll('.adm-ct-pay').forEach(b => b.addEventListener('click', async (e) => {
         const btn = e.currentTarget, id = btn.getAttribute('data-id');
         if (!confirm('تضيف الجايزة لرصيد اللاعب ' + id + '؟')) return;
@@ -4403,6 +4411,44 @@
         catch (err) { showToast('❌ ' + err.message, '#ef4444'); btn.disabled = false; }
       }));
       box.querySelectorAll('.adm-ct-see').forEach(b => b.addEventListener('click', () => runContest(Number(b.getAttribute('data-week')))));
+    }
+    // 29-12-2026: a point says that a friend is new and kept his coins, not that he is another person. So the check goes on to each friend who gave one:
+    // tied by strong evidence to the player, to another of these friends (one person behind them all), or to an account outside
+    async function ctFriends(id, week, pts, box) {
+      const my = String(++ckSeq), here = () => box.isConnected && !box.hidden && box.dataset.ck === my, note = (h, cls = 'adm-po-note') => `<p class="${cls}">${h}</p>`;
+      box.dataset.ck = my; box.innerHTML = note('⏳ بيجيب أصحابه اللي جابوا النقط…');
+      let r;
+      try { r = await api('adminContest', { who: { week, id } }); } catch (err) { if (here()) box.innerHTML = note('❌ ' + esc(err.message)); return; }
+      if (!here()) return;
+      const fs = r.friends || [], n = fs.length, ids = new Set(fs.map((f) => String(f.id))), seen = { bad: 0, weak: 0, blind: 0 };
+      const line = (f, x) => {
+        const who = (more) => `<b><bdi>${esc(f.name || 'بدون اسم')}</bdi></b> · <bdi dir="ltr">${esc(f.id)}</bdi>${more ? `<small>${more}</small>` : ''}`;
+        if (!x) return '⏳ ' + who();
+        if (!x.risk) { seen.blind++; return '⚠️ ' + who('ما اتفحصش: ' + esc(x.error || 'السيرفر مردش')); }
+        const L = x.risk.linked || [], hard = L.filter((l) => l.strong), near = (l) => String(l.id) === String(id) || ids.has(String(l.id)), say = (l) => String(l.id) === String(id) ? 'صاحب النقط نفسه' : `<bdi>${esc(l.name || l.id)}</bdi>`;
+        const out = hard.filter((l) => !near(l)).length, soft = L.filter((l) => !l.strong && near(l)), gone = x.banned ? '🚫 محظور · ' : '';
+        if (hard.length) { seen.bad++; return '🔴 ' + who(gone + 'دليل قوي إنه مربوط بـ: ' + hard.filter(near).map(say).concat(out ? [esc(arAcc(out)) + ' من بره أصحابه'] : []).join('، ')); }
+        if (soft.length) { seen.weak++; return '🟡 ' + who(gone + 'مؤشر ضعيف مع: ' + soft.map(say).join('، ')); }
+        if (x.readOk === false) { seen.blind++; return '⚠️ ' + who(gone + 'مفيش رابط ظاهر، بس محفظته ما اتراجعتش كلها'); }
+        return '✅ ' + who(gone + 'مفيش رابط بصاحب النقط ولا بباقي أصحابه');
+      };
+      box.innerHTML = note(`<b>👥 أصحابه اللي جابوا النقط (${iso(fmtR(r.n))})</b>${r.n > n ? ` · بيتفحص أول ${iso(n)}` : ''}${pts > r.n ? ` · ${iso(fmtR(pts - r.n))} نقطة مش متسجل صاحبها` : ''}`) + (n ? '<p class="fr-sum"></p>' : note('مفيش أصحاب متسجلين.')) +
+        fs.map((f) => `<div class="adm-po-row adm-hc-row"><div>${line(f)}</div><div class="adm-hc-do"><button type="button" class="btn-3d-dark adm-fr-ck" data-id="${esc(f.id)}">التفاصيل</button></div></div><div class="adm-ck-out" hidden></div>`).join('');
+      const sum = box.querySelector('.fr-sum'), rows = [...box.querySelectorAll('.adm-po-row')];
+      box.querySelectorAll('.adm-fr-ck').forEach((b) => b.addEventListener('click', () => {
+        const out = b.closest('.adm-po-row').nextElementSibling; out.hidden = !out.hidden; b.textContent = out.hidden ? 'التفاصيل' : '🔼 اقفل';
+        if (!out.hidden) riskLook(b.dataset.id, out);
+      }));
+      for (let i = 0; i < n; i++) {
+        sum.textContent = `⏳ بيفحص أصحابه: ${iso(i + 1)} من ${iso(n)}…`;
+        const x = await api('adminRisk', { id: fs[i].id }).catch((err) => ({ error: err.message }));
+        if (!here()) return;
+        rows[i].firstElementChild.innerHTML = line(fs[i], x);
+      }
+      if (!n) return;
+      const say = seen.bad ? ['bad', `🔴 ${iso(seen.bad)} من ${iso(n)} عليهم دليل تعدد قوي. راجعهم من «التفاصيل» قبل ما تدفع.`] : seen.weak ? ['weak', `🟡 مفيش دليل قوي، بس ${iso(seen.weak)} من ${iso(n)} عليهم مؤشر ضعيف.`]
+        : seen.blind ? ['weak', `⚠️ ${iso(seen.blind)} من ${iso(n)} ما اتراجعوش كويس. اقفل الفحص وافتحه تاني بعد دقيقة.`] : ['good', '✅ مفيش حد من أصحابه مربوط بيه ولا ببعض.'];
+      sum.className = 'fr-sum ' + say[0]; sum.textContent = say[1];
     }
     // 25-12-2026: every point of the week looked at now, a part at a time, until none is left
     let ctBusy = 0, ctLeft = 0, ctSay = {};
