@@ -4189,7 +4189,7 @@
       btns.forEach(b => { b.disabled = true; }); if (hit) hit.textContent = '⏳ لحظة…'; else if (!box.firstChild) box.innerHTML = '<p>⏳ بيعدّ اللي غايبين…</p>';
       try {
         renderAway(await api('adminAway', { op }));
-        if (op === 'me') showToast('📩 اتبعتلك مرتين في شات البوت: بالعربي وبالإنجليزي', '#10b981');
+        if (op === 'me') showToast('📩 اتبعتلك في شات البوت بالعربي والإنجليزي والروسي. اللاعب بتوصله واحدة بس بلغته', '#10b981');
         if (op === 'start') showToast('🚀 الإرسال شغال', '#10b981');
         if (op === 'stop') showToast('⏸️ الإرسال وقف', '#d97706');
       } catch (err) {
@@ -4203,7 +4203,7 @@
       const why = not.length ? `<p class="adm-po-note">مش هتوصل لـ: ${not.join('، و')}.</p>` : '', rich = d.rich ? `<p class="adm-po-note">⚠️ ${n(d.rich)} من اللي هتوصلهم رصيدهم يكفي سحب، فممكن طلبات السحب تزيد عندك.</p>` : '';
       const box = document.getElementById('adm-wb-body'), all = d.sent + d.off + d.left; box.dataset.left = d.left; box.dataset.mins = d.mins;
       box.innerHTML = !d.started
-        ? tiles(['👥 غايبين 3 أيام أو أكتر', d.away], ['📨 هتوصلهم الرسالة', d.left]) + why + rich + btn('me', d.seen ? '📩 ابعتهالي تاني' : '📩 ابعتهالي أشوفها الأول', !d.seen) + btn('start', d.left ? `🚀 ابدأ الإرسال لـ ${nf(d.left)}` : '🚀 شغّلها للي هيغيبوا بعد كده', d.seen, !d.seen)
+        ? tiles(['👥 غايبين من 3 أيام', d.away], ['📨 هتوصلهم الرسالة', d.left]) + why + rich + btn('me', d.seen ? '📩 ابعتهالي تاني' : '📩 ابعتهالي أشوفها الأول', !d.seen) + btn('start', d.left ? `🚀 ابدأ الإرسال لـ ${nf(d.left)}` : '🚀 شغّلها للي هيغيبوا بعد كده', d.seen, !d.seen)
           + `<p class="adm-po-note">${d.left ? `كل لاعب بتوصله مرة واحدة، على مدار حوالي ${howLong(d.mins)}. وبعد كده ${then}.` : `مفيش حد هتوصله دلوقتي. ${then}.`}</p>`
         : tiles(['📨 وصلت لـ', d.sent], ['↩️ رجعوا بعدها', d.back]) + (d.left ? `<div class="adm-hold-bar"><i style="width:${Math.round((all - d.left) / Math.max(1, all) * 100)}%"></i></div>` : '')
           + `<p class="${d.on ? 'on' : 'off'}">${d.on ? '✅ شغالة.' : '⏸️ واقفة.'} ${d.left ? `فاضل ${n(d.left)}${d.on ? `، حوالي ${howLong(d.mins)}` : ''}.` : d.on ? `اللي غايبين كلهم خلصوا، و${then}.` : ''}</p>`
