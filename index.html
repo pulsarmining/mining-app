@@ -544,6 +544,7 @@
     .pill.danger{background:rgba(127,29,29,.22);border-color:rgba(248,113,113,.4);color:#FCA5A5}
     .pill.done{background:none;color:#34D399;padding:0 4px;cursor:default}
     .pill.wide{width:100%;height:42px}
+    #btn-watch-ad:disabled{opacity:.8;min-width:72px;direction:ltr;font-variant-numeric:tabular-nums}
     .pill:disabled{opacity:.45}
     .pill.primary:disabled{box-shadow:none;filter:grayscale(.6)}
     .pill:active{transform:scale(.97)}
@@ -1190,7 +1191,7 @@
             <div class="row-meta"><span class="chip">+<span id="ui-ad-rew">5</span></span><span><span data-i18n="ads_today">Watched today</span> <bdi id="ads-watched-txt">0/10</bdi></span></div>
             <div class="row-bar"><i id="ads-prog-bar"></i></div>
           </div>
-          <button type="button" class="pill primary" id="btn-watch-ad" data-i18n="watch_ad_btn">Watch</button>
+          <button type="button" class="pill primary" id="btn-watch-ad">Watch</button>
         </div>
         <div class="row" id="name-row" hidden>
           <span class="ico ico-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M15.4 8.6v4.6a2.6 2.6 0 0 0 5.2 0V12a8.6 8.6 0 1 0-3.4 6.85"/></svg></span>
@@ -1663,6 +1664,9 @@
               <div><label for="adm-ad-rew">مكافأة الإعلان</label><input type="number" min="0" id="adm-ad-rew" class="input-3d"></div>
               <div><label for="adm-ad-max">أقصى عدد إعلانات في اليوم</label><input type="number" min="0" id="adm-ad-max" class="input-3d"></div>
             </div>
+            <label for="adm-ad-gap">⏱️ كام ثانية بين كل فيديو والتاني (أقل حاجة 15)</label>
+            <input type="number" min="15" max="3600" step="1" id="adm-ad-gap" class="input-3d" placeholder="60">
+            <p class="adm-hint">بعد كل فيديو، زرار «شاهد» بيعدّ الوقت ده قبل ما يشتغل تاني.</p>
             <label for="adm-adsgram-id">رقم البلوك من Adsgram (Block ID)</label>
             <input type="text" id="adm-adsgram-id" class="input-3d" placeholder="63767" style="direction:ltr;">
             <p class="adm-hint">صف الإعلانات مش بيظهر للاعيبة غير لما الخانة دي تتملا.</p>
@@ -2228,7 +2232,7 @@
     const defaultConfig = {
       brandTitle: "PULSAR", coinSym: "$PLSR",
       lvl1PerDay: 500,
-      adReward: 30, maxAdsPerDay: 10, taskReward: 250, taskHours: 24, adTaskReward: 5, maxAdTasksPerDay: 5,
+      adReward: 30, maxAdsPerDay: 10, adGap: 60, taskReward: 250, taskHours: 24, adTaskReward: 5, maxAdTasksPerDay: 5,
       refClaimPercent: 10, refMinHold: 200, refActBonus: 1000,
       minWithdraw: 5000, holdPercentReq: 25, withdrawFeePercent: 5,
       payoutWallet: "", adsgramBlockId: "", adsInterBlockId: "", adsTaskBlockId: "", botToken: "", payoutChannel: "",
@@ -2254,9 +2258,12 @@
     let vipUntil = 0, vipInfo = null;
     const isVip = () => vipUntil > srvNow();
     const wdWait = () => (lastWithdrawTime && !isVip() ? Math.min(86399000, lastWithdrawTime + 86400000 - srvNow()) : 0); // one withdrawal every 24 hours (the server's rule), not for a VIP
+    // owner, 29-12-2026: a minute between two video ads (his number, 15 seconds at least); the server keeps it too
+    const adGapMs = () => Math.max(15, Number(config.adGap) || 0) * 1000;
+    const adWait = () => (lastAdAt && adsWatched < config.maxAdsPerDay ? Math.min(adGapMs(), Math.max(0, lastAdAt + adGapMs() - srvNow())) : 0);
     const bountyWait = () => Math.max(0, bountyNextAt - srvNow()); // the next bounty link: the server says when (after the last one sent and the last approval, 05-12-2026)
     let pendingRefComm = 0;
-    let adsWatched = 0, adTasksDone = 0;
+    let adsWatched = 0, adTasksDone = 0, lastAdAt = 0; // lastAdAt: the last video ad that paid, by the server's clock
     let lastAdUtcDay = 0;
     let task1Done = false, task2Done = false, task3Done = false, taskAt = { 1: 0, 2: 0, 3: 0 }; // taskAt: last claims (server times)
     let nameTaskAt = 0, bioTaskAt = 0, bioTaskStart = 0, storyTaskAt = 0, storyTaskStart = 0, isSocialBusy = false; // the name, bio and story tasks (server times)
@@ -2880,6 +2887,7 @@
       task2Done = !!d.task2Done;
       task3Done = !!d.task3Done;
       adsWatched = d.lastAdUtcDay === getUtcDay(Date.now()) ? (d.adsWatched || 0) : 0;
+      lastAdAt = Math.max(lastAdAt, Number(d.lastAdAt) || 0); // an answer that left the server before the last ad doesn't undo it
       adTasksDone = d.adTaskDay === getUtcDay(Date.now()) ? (Number(d.adTasksDone) || 0) : 0;
       wdHistory = (j.withdrawals || []).sort((a, b) => (b.wdNum || 0) - (a.wdNum || 0));
       renderWithdrawHistory();
@@ -3401,6 +3409,7 @@
 
       document.getElementById('ads-watched-txt').innerText = `${adsWatched}/${config.maxAdsPerDay}`;
       document.getElementById('ads-prog-bar').style.width = Math.min(100, (adsWatched / Math.max(1, config.maxAdsPerDay)) * 100) + "%";
+      renderAdWait();
       renderChTasks();
 
       document.getElementById('boost-lvl-header').innerText = "Level " + cur.level;
@@ -3518,11 +3527,18 @@
       el.textContent = bountyPendingN > 0 ? trx('bounty_pending') : w > 0 ? trx('bounty_wait').replace('{t}', iso(hms(w))) : '';
       btn.disabled = bountyPendingN > 0 || w > 0;
     }
-    // both 24-hour waits count down every second while they run, and the cards go back to normal when they end
-    let wdTicking = false, bountyTicking = false;
+    // the Watch button counts down the time between two video ads
+    function renderAdWait() {
+      const btn = document.getElementById('btn-watch-ad'), s = Math.ceil(adWait() / 1000), wait = s > 0;
+      btn.textContent = wait ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : trx('watch_ad_btn');
+      btn.disabled = wait; btn.classList.toggle('ghost', wait); btn.classList.toggle('primary', !wait);
+    }
+    // the waits count down every second while they run, and the cards go back to normal when they end
+    let wdTicking = false, bountyTicking = false, adTicking = false;
     function tickWaits() {
       if (document.hidden) return;
-      const w = wdWait() > 0, b = bountyWait() > 0;
+      const w = wdWait() > 0, b = bountyWait() > 0, a = adWait() > 0;
+      if (a || adTicking) { adTicking = a; renderAdWait(); }
       if (w || wdTicking) { wdTicking = w; updateWdCalculation(); }
       if (b || bountyTicking) { bountyTicking = b; renderBountyWait(); }
       tickAdmBounty();
@@ -5347,7 +5363,7 @@
       }));
     }
 
-    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-task-rew':'taskReward','adm-task-hours':'taskHours','adm-name-rew':'nameTaskReward','adm-bio-rew':'bioTaskReward','adm-bio-h':'bioTaskHours','adm-story-rew':'storyTaskReward','adm-story-h':'storyTaskHours','adm-adv-usd':'advUsd','adm-adv-rew':'advReward','adm-adv-min':'advMin','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-ads-inter':'adsInterBlockId','adm-ads-task':'adsTaskBlockId','adm-adtask-rew':'adTaskReward','adm-adtask-max':'maxAdTasksPerDay','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-ch3':'channel3','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-chat-url':'chatUrl','adm-act-fee':'activationFee','adm-free-days':'freeDays','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-bounty-hold':'bountyHoldHours','adm-bounty-gap':'bountyGapHours','adm-bounty-subs':'bountyMinSubs','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-contest-prizes':'contestPrizes','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay',
+    const ADMIN_FIELDS = { 'adm-title':'brandTitle','adm-sym':'coinSym','adm-lvl1-day':'lvl1PerDay','adm-ad-rew':'adReward','adm-ad-max':'maxAdsPerDay','adm-ad-gap':'adGap','adm-task-rew':'taskReward','adm-task-hours':'taskHours','adm-name-rew':'nameTaskReward','adm-bio-rew':'bioTaskReward','adm-bio-h':'bioTaskHours','adm-story-rew':'storyTaskReward','adm-story-h':'storyTaskHours','adm-adv-usd':'advUsd','adm-adv-rew':'advReward','adm-adv-min':'advMin','adm-ref-pct':'refClaimPercent','adm-ref-minhold':'refMinHold','adm-minwd':'minWithdraw','adm-holdpct':'holdPercentReq','adm-wdfee-pct':'withdrawFeePercent','adm-payout-wallet':'payoutWallet','adm-adsgram-id':'adsgramBlockId','adm-ads-inter':'adsInterBlockId','adm-ads-task':'adsTaskBlockId','adm-adtask-rew':'adTaskReward','adm-adtask-max':'maxAdTasksPerDay','adm-payout-ch':'payoutChannel','adm-admin-chat':'adminChatId','adm-ch1':'channel1','adm-ch2':'channel2','adm-ch3':'channel3','adm-botuser':'botUsername','adm-news-url':'newsUrl','adm-payouts-url':'payoutsUrl','adm-chat-url':'chatUrl','adm-act-fee':'activationFee','adm-free-days':'freeDays','adm-halving':'halvingEvery','adm-cap':'miningCap','adm-bounty-min':'bountyMin','adm-bounty-max':'bountyMax','adm-bounty-budget':'bountyBudget','adm-bounty-hold':'bountyHoldHours','adm-bounty-gap':'bountyGapHours','adm-bounty-subs':'bountyMinSubs','adm-ref-actbonus':'refActBonus','adm-ref-goals':'refGoals','adm-contest-prizes':'contestPrizes','adm-ref-goal-lvl':'refGoalLevel','adm-hold-pct':'holdPct','adm-hold-min':'holdMin','adm-hold-max':'holdMax','adm-lvl-head':'levelsHead','adm-lvl-step-hold':'levelStepHold','adm-lvl-step-day':'levelStepDay','adm-lvl-count':'levelCount','adm-daily':'dailyRewards','adm-hot-wallet':'hotWallet','adm-auto-max':'autoPayMax','adm-auto-day':'autoPayDay',
       'adm-wd-day':'wdPerDay','adm-vip-price':'vipPrice','adm-vip-days':'vipDays','adm-vip-max':'vipMax','adm-vip-ref':'vipRefPercent','adm-vip-off':'vipAdOff','adm-vip-hours':'vipHours','adm-vip-wdmax':'vipWdMax','adm-vip-day':'vipDayCoins', 'adm-vip-hold':'vipHoldPercent', 'adm-hc-prizes':'holdPrizes', 'adm-hc-min':'holdPrizeMin' };
     // "3=1000, 5=2000" -> [{ n, r }]; [] = off; null = can't be read (the server checks the same way)
     function parseGoalsText(v) {
@@ -5648,12 +5664,14 @@
     document.getElementById('btn-watch-ad').addEventListener('click', e => {
       if (!isHumanClick(e)) return;
       if (adsWatched >= config.maxAdsPerDay) return showToast("⚠️ Daily ad limit reached!", "#ef4444");
+      if (adWait() > 0) return;
       showRealTelegramAd(async () => {
+        const before = lastAdAt; lastAdAt = srvNow(); renderAdWait(); // counting starts as the ad ends, so another one can't start while this one is being paid
         // Adsgram confirms the view to the server a moment after the ad ends: ask a few times
         for (let i = 0; i < 6; i++) {
-          try { const r = await api("ad"); SoundFX.collect(); showToast(`📺 +${r.reward} ${config.coinSym}!`); await refreshState(); return; }
+          try { const r = await api("ad", { gap: 1 }); SoundFX.collect(); showToast(`📺 +${r.reward} ${config.coinSym}!`); await refreshState(); return; }
           catch (err) {
-            if (!/not confirmed/i.test(err.message) || i === 5) return showToast("❌ " + err.message, "#ef4444");
+            if (!/not confirmed/i.test(err.message) || i === 5) { lastAdAt = before; renderAdWait(); return showToast("❌ " + err.message, "#ef4444"); } // not paid: no wait
             await new Promise(r => setTimeout(r, 2500));
           }
         }
