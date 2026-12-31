@@ -1484,7 +1484,7 @@
 
       <div class="token-card" id="token-card">
         <div class="tc-price"><span class="stat-label" data-i18n="price_lbl">Price</span><strong id="token-price">—</strong></div>
-        <div class="tc-contract"><span class="stat-label" data-i18n="contract_lbl">Official contract</span><button type="button" class="tc-addr" id="btn-copy-contract"><span>EQBah2…3PLpg</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button></div>
+        <div class="tc-contract"><span class="stat-label" data-i18n="contract_lbl">Official contract</span><button type="button" class="tc-addr" id="btn-copy-contract"><span id="tc-addr-s"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button></div>
         <button type="button" class="tc-buy btn-stonfi-buy" data-i18n="buy_btn">Buy</button>
       </div>
 
@@ -5631,6 +5631,7 @@
     document.getElementById('btn-collect-main').addEventListener('click', collectMining);
     document.getElementById('btn-goto-boost').addEventListener('click', () => switchTab('boost'));
     document.getElementById('btn-daily-badge').addEventListener('click', () => switchTab('tasks'));
+    document.getElementById('tc-addr-s').textContent = OFFICIAL_JETTON.slice(0, 6) + '…' + OFFICIAL_JETTON.slice(-5); // 31-12-2026: it was typed in by hand, and stayed the old coin's
     document.getElementById('btn-copy-contract').addEventListener('click', () => {
       try { navigator.clipboard.writeText(OFFICIAL_JETTON); showToast("📋 Contract copied!"); } catch (e) { showToast(OFFICIAL_JETTON); }
     });
