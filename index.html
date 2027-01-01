@@ -785,6 +785,19 @@
     .vip-card small{display:block;margin-top:4px;font-size:12px;line-height:1.4;color:#CBD5E1}
     .vip-price[hidden]{display:none}
     .vip-price:not([hidden]){display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:999px;font:700 12.5px/1 var(--display);white-space:nowrap;color:#FDE68A;border:1px solid rgba(252,211,77,.55);background:rgba(252,211,77,.1)}
+    /* VIP for less, for a while (1-1-2027) */
+    .vip-card .vip-emb{position:relative}
+    .vip-less{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);display:flex;align-items:center;height:17px;padding:0 5px;border-radius:6px;direction:ltr;white-space:nowrap;font:800 10.5px/1 var(--display);color:#fff;background:linear-gradient(180deg,#A855F7,#6D28D9);box-shadow:0 0 0 2px #17132E}
+    .vip-less[hidden]{display:none}
+    .vip-price:not([hidden]){gap:6px}
+    .vip-price s{font-weight:600;color:#A9B4D6}
+    #vip-card-s span,#vip-sale-l{white-space:nowrap}
+    .vip-sale{display:flex;align-items:center;gap:12px;flex:none;margin:0 0 11px;padding:10px 13px;border-radius:14px;background:rgba(252,211,77,.12);border:1px solid rgba(252,211,77,.42)}
+    .vip-sale[hidden]{display:none}
+    .vip-sale>b{flex:none;direction:ltr;font:800 23px/1 var(--display);color:#FDE68A}
+    .vip-sale>span{min-width:0}
+    .vip-sale strong{display:block;font:600 14px/1.25 Inter,system-ui,sans-serif;color:#fff}
+    .vip-sale small{display:block;margin-top:3px;font-size:12px;line-height:1.4;color:#E6DAB8}
     .vip-sheet{display:flex;flex-direction:column;max-height:min(94%,calc(100% - var(--safe-top) - var(--safe-ctop) - 8px));background:linear-gradient(180deg,rgba(58,38,24,.99),rgba(17,17,40,.99) 34%,rgba(9,13,36,.99)) padding-box,linear-gradient(180deg,rgba(253,230,138,.9),rgba(245,158,11,.35) 40%,transparent) border-box}
     .vip-sheet .sheet-head{gap:12px;margin-bottom:12px}
     .vip-sheet .sheet-head h3{flex:1;min-width:0;gap:12px;font-size:19px;color:#FDE68A}
@@ -926,6 +939,9 @@
     .adm-ct-fr .adm-po-row .btn-3d-dark{font-size:10.5px}
     .adm-top-tabs,.adm-ny-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 0}
     .adm-ny-tabs{margin:0 0 10px}
+    .adm-vs{margin:10px 0;padding:11px 12px 4px;border-radius:14px;border:1px solid rgba(252,211,77,.35);background:rgba(252,211,77,.06)}
+    .adm-vs>b{display:block;font-size:13.5px;color:#FDE68A}
+    .adm-vs .adm-preview{margin-bottom:8px}
     .adm-top-tab,.adm-ny-tab{min-height:36px;padding:6px 4px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:#C7D2FE;font:600 11px/1.2 Inter,sans-serif;cursor:pointer}
     .adm-ny-tab{min-height:42px}.adm-ny-tab:disabled{opacity:.6}
     .adm-top-tab.on,.adm-ny-tab.on{background:rgba(139,92,246,.22);border-color:rgba(167,139,250,.7);color:#fff}
@@ -1459,7 +1475,7 @@
       </div>
 
       <button type="button" class="card-3d vip-card" id="vip-card" hidden>
-        <span class="vip-emb"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-crown" xlink:href="#pl-crown"/></svg></span>
+        <span class="vip-emb"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-crown" xlink:href="#pl-crown"/></svg><i class="vip-less" id="vip-card-off" hidden></i></span>
         <span><strong id="vip-card-t">PULSAR VIP</strong><small id="vip-card-s"></small></span>
         <span class="vip-price" id="vip-card-p"></span>
       </button>
@@ -1798,8 +1814,18 @@
             </div>
             <label for="adm-vip-hold">نسبة الاحتفاظ لسحب VIP %</label>
             <input type="number" min="0" max="100" step="1" id="adm-vip-hold" class="input-3d">
-            <p class="adm-hint">عملات VIP اليومية زيادة على الدور العادي، فمحدش في الدور بيتأخر بسببهم. السحب بيبقى VIP لو اتطلب بعد الاشتراك بس. «ميعادك للدفع» بيظهرلك إنت بس على كارت السحب، واللاعيبة مكتوب لهم «سحب أسرع ذو أولوية» من غير عدد ساعات. ولو قفلت VIP، الأعضاء بيفضلوا بمميزاتهم لحد آخر مدتهم.</p>
+            <p class="adm-hint">عملات VIP اليومية زيادة على الدور العادي، فمحدش في الدور بيتأخر بسببهم. السحب بيبقى VIP لو اتطلب بعد الاشتراك بس. «ميعادك للدفع» بيظهرلك إنت بس على كارت السحب، واللاعيبة مكتوب لهم «سحب أسرع ذو أولوية» من غير عدد ساعات. ولو قفلت VIP، الأعضاء بيفضلوا بمميزاتهم لحد آخر مدتهم. واللي بيتحظر عضويته بتخلص لوحدها ومكانه بيفضى، ولو فكيت الحظر الأيام اللي كانت فاضلة بترجعله.</p>
             <div id="adm-vip-status" class="adm-preview"></div>
+            <div class="adm-vs">
+              <b>🎁 خصم لمدة محددة</b>
+              <p class="adm-hint">للمشتركين الجداد وللتجديد. بيبدأ أول ما تدوس، من غير زرار «حفظ». ولما المدة تخلص السعر بيرجع لوحده.</p>
+              <div class="grid-3" style="align-items:end;">
+                <div><label for="adm-vs-off">الخصم %</label><input type="number" min="1" max="90" step="1" id="adm-vs-off" class="input-3d" value="30"></div>
+                <div><label for="adm-vs-days">لمدة (يوم)</label><input type="number" min="1" max="30" step="1" id="adm-vs-days" class="input-3d" value="3"></div>
+                <div><button type="button" class="btn-3d-gold" id="btn-adm-vs" style="margin-bottom:8px;">▶️ ابدأه</button></div>
+              </div>
+              <div id="adm-vs-status" class="adm-preview"></div>
+            </div>
             <details class="adm-po" id="adm-vip-box">
               <summary>👑 الأعضاء</summary>
               <div id="adm-vip-list" style="margin-top:8px;"></div>
@@ -1865,8 +1891,8 @@
             <p class="adm-hint">البوت بينشر البوست بنفسه، وإيموجي باقته (<span dir="ltr">🌌 ⚡ 🛰️ 🧑‍🚀 🚀 🌠 🔋 🌟 ✅ 💎 📢 💸</span>) بيظهر مميز. اكتب **الكلام** بين نجمتين عشان يبقى Bold. لازم البوت يكون أدمن في القناة، ولينكها محفوظ في الإعدادات.</p>
             <p class="adm-hint">⚠️ تيليجرام بيسمح للبوت بالإيموجي المميز في الجروب بس، مش في القنوات. للقنوات دوس «📩 ابعتهولي»: البوست هيوصلك في شات البوت، حوّله (<bdi dir="ltr">Forward</bdi>) للقناة واختار <bdi dir="ltr" style="white-space:nowrap">«Hide sender name»</bdi>، والإيموجي المميز هيفضل.</p>
             <div class="grid-2">
-              <div><label for="adm-post-to">فين</label><select id="adm-post-to" class="input-3d"><option value="news">📢 قناة التحديثات: التعريف</option><option value="payouts">💸 قناة السحوبات</option><option value="chat">💬 جروب الشات: القواعد والأسئلة</option><option value="coin">🪙 قناة التحديثات: إطلاق العملة (بعد البول)</option><option value="promo_ar">📣 منشور دعاية بالعربي (لقناتك)</option><option value="promo_en">📣 منشور دعاية بالإنجليزي (لقناتك)</option><option value="verify_ar">🛡️ قناة التحديثات: طلب توثيق العملة (عربي)</option><option value="verify_en">🛡️ قناة التحديثات: طلب توثيق العملة (إنجليزي)</option><option value="verified_ar">✅ قناة التحديثات: العملة اتوثّقت (عربي)</option><option value="verified_en">✅ قناة التحديثات: العملة اتوثّقت (إنجليزي)</option><option value="upd_chat">⚙️ تحديث المكافآت ← جروب الشات</option><option value="upd_news">⚙️ تحديث المكافآت ← قناة التحديثات</option><option value="liq_news">💧 فلوس الإعلانات للسيولة ← قناة التحديثات</option><option value="liq_chat">💧 فلوس الإعلانات للسيولة ← جروب الشات</option><option value="contest_news">🏆 مسابقة الدعوات ← قناة التحديثات</option><option value="contest_chat">🏆 مسابقة الدعوات ← جروب الشات</option><option value="winners_news">🏆 فايزين المسابقة ← قناة التحديثات</option><option value="winners_chat">🏆 فايزين المسابقة ← جروب الشات</option><option value="vip_news">👑 عضوية VIP ← قناة التحديثات</option><option value="vip_chat">👑 عضوية VIP ← جروب الشات</option><option value="hold_chat">🔋 الاحتفاظ للسحب ← جروب الشات</option><option value="hold_news">🔋 الاحتفاظ للسحب ← قناة التحديثات</option><option value="holdct_chat">🥇 مسابقة الاحتفاظ ← جروب الشات</option><option value="holdct_news">🥇 مسابقة الاحتفاظ ← قناة التحديثات</option><option value="hwin_chat">🥇 فايزين الاحتفاظ ← جروب الشات</option><option value="hwin_news">🥇 فايزين الاحتفاظ ← قناة التحديثات</option></select></div>
-              <div><label for="adm-post-img">الصورة</label><select id="adm-post-img" class="input-3d"><option value="news">صورة التحديثات</option><option value="payouts">صورة السحوبات</option><option value="chat">صورة الشات</option><option value="promo_ar">صورة الدعاية (عربي)</option><option value="promo_en" selected>صورة الدعاية (إنجليزي)</option><option value="verify_ar">صورة طلب التوثيق (عربي)</option><option value="verify_en">صورة طلب التوثيق (إنجليزي)</option><option value="verified_ar">صورة العملة اتوثّقت (عربي)</option><option value="verified_en">صورة العملة اتوثّقت (إنجليزي)</option><option value="contest">صورة مسابقة الدعوات</option><option value="vip">صورة VIP</option><option value="hold">صورة الاحتفاظ</option><option value="holdct">صورة مسابقة الاحتفاظ</option><option value="">من غير صورة</option></select></div>
+              <div><label for="adm-post-to">فين</label><select id="adm-post-to" class="input-3d"><option value="news">📢 قناة التحديثات: التعريف</option><option value="payouts">💸 قناة السحوبات</option><option value="chat">💬 جروب الشات: القواعد والأسئلة</option><option value="coin">🪙 قناة التحديثات: إطلاق العملة (بعد البول)</option><option value="promo_ar">📣 منشور دعاية بالعربي (لقناتك)</option><option value="promo_en">📣 منشور دعاية بالإنجليزي (لقناتك)</option><option value="verify_ar">🛡️ قناة التحديثات: طلب توثيق العملة (عربي)</option><option value="verify_en">🛡️ قناة التحديثات: طلب توثيق العملة (إنجليزي)</option><option value="verified_ar">✅ قناة التحديثات: العملة اتوثّقت (عربي)</option><option value="verified_en">✅ قناة التحديثات: العملة اتوثّقت (إنجليزي)</option><option value="upd_chat">⚙️ تحديث المكافآت ← جروب الشات</option><option value="upd_news">⚙️ تحديث المكافآت ← قناة التحديثات</option><option value="liq_news">💧 فلوس الإعلانات للسيولة ← قناة التحديثات</option><option value="liq_chat">💧 فلوس الإعلانات للسيولة ← جروب الشات</option><option value="contest_news">🏆 مسابقة الدعوات ← قناة التحديثات</option><option value="contest_chat">🏆 مسابقة الدعوات ← جروب الشات</option><option value="winners_news">🏆 فايزين المسابقة ← قناة التحديثات</option><option value="winners_chat">🏆 فايزين المسابقة ← جروب الشات</option><option value="vip_news">👑 عضوية VIP ← قناة التحديثات</option><option value="vip_chat">👑 عضوية VIP ← جروب الشات</option><option value="vipsale_news">🎁 خصم VIP ← قناة التحديثات</option><option value="vipsale_chat">🎁 خصم VIP ← جروب الشات</option><option value="hold_chat">🔋 الاحتفاظ للسحب ← جروب الشات</option><option value="hold_news">🔋 الاحتفاظ للسحب ← قناة التحديثات</option><option value="holdct_chat">🥇 مسابقة الاحتفاظ ← جروب الشات</option><option value="holdct_news">🥇 مسابقة الاحتفاظ ← قناة التحديثات</option><option value="hwin_chat">🥇 فايزين الاحتفاظ ← جروب الشات</option><option value="hwin_news">🥇 فايزين الاحتفاظ ← قناة التحديثات</option></select></div>
+              <div><label for="adm-post-img">الصورة</label><select id="adm-post-img" class="input-3d"><option value="news">صورة التحديثات</option><option value="payouts">صورة السحوبات</option><option value="chat">صورة الشات</option><option value="promo_ar">صورة الدعاية (عربي)</option><option value="promo_en" selected>صورة الدعاية (إنجليزي)</option><option value="verify_ar">صورة طلب التوثيق (عربي)</option><option value="verify_en">صورة طلب التوثيق (إنجليزي)</option><option value="verified_ar">صورة العملة اتوثّقت (عربي)</option><option value="verified_en">صورة العملة اتوثّقت (إنجليزي)</option><option value="contest">صورة مسابقة الدعوات</option><option value="vip">صورة VIP</option><option value="vipny">صورة خصم VIP 30% (السنة الجديدة)</option><option value="hold">صورة الاحتفاظ</option><option value="holdct">صورة مسابقة الاحتفاظ</option><option value="">من غير صورة</option></select></div>
             </div>
             <div id="adm-post-where" class="adm-preview"></div>
             <div id="adm-post-coin" class="adm-preview" hidden></div>
@@ -1968,6 +1994,7 @@
     <div class="sheet vip-sheet" role="dialog" aria-modal="true" aria-labelledby="vip-title">
       <div class="sheet-grip"></div>
       <div class="sheet-head"><h3 id="vip-title"><span class="vip-emb"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-crown" xlink:href="#pl-crown"/></svg></span><span>PULSAR VIP<small id="vip-sub"></small></span></h3><button type="button" class="sheet-x" id="btn-close-vip" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="vip-sale" id="vip-sale" hidden><b id="vip-sale-p"></b><span><strong id="vip-sale-t"></strong><small><span id="vip-sale-s"></span> · <span id="vip-sale-l"></span></small></span></div>
       <div class="vip-body">
         <ul class="vip-perks" id="vip-perks"></ul>
       </div>
@@ -2182,6 +2209,7 @@
       vip_pay:"Pay {a}", vip_renew:"Renew for {a}", vip_renew_s:"Renew", vip_in_gram:"{a} in GRAM", vip_foot_usdt:"USDT on the TON network, plus about {g} GRAM for the network fee. It doesn't renew by itself.", vip_foot_gram:"From your TON wallet, at today's rate. It doesn't renew by itself.",
       vip_done:"You're a VIP now!", vip_slow:"The payment is taking longer than usual. VIP turns on by itself once it arrives.", vip_low:"This wallet has {a} USDT, and VIP costs {b}. Add USDT on the TON network, or pay in GRAM.", vip_closed:"VIP isn't open right now.", vip_connect:"Connect your TON wallet to pay", vip_confirming:"Confirming your payment…",
       vip_max:"VIP withdrawals go up to {n} each.", vip_off:"VIP −{p}%",
+      vip_sale:"New Year offer", vip_sale2:"Limited-time offer", vip_sale_s:"{a} instead of {b}", vip_moved:"The price has just changed. Check it before you pay.",
       vip_prep:"Preparing your payment…", vip_approve:"Approve the payment in your wallet", vip_alt:"Payment request didn't show in your wallet?", vip_re:"Or reconnect your wallet", vip_re_s:"The old link between your wallet and PULSAR may have ended. Reconnect, then pay again.",
       vip_tr:"Pay straight from your wallet", vip_tr_s:"Opens your wallet with the transfer already filled in. Just confirm it.", vip_tr_c:"Sending by hand? Copy the comment exactly as it is: it tells us the payment is yours.", vip_to:"Address", vip_amt:"Amount", vip_cmt:"Comment", vip_open:"Open wallet", vip_tr_w:"Already paid? VIP starts by itself within a minute or two. Don't pay twice.", vip_back:"Back", vip_copied:"Copied",
       wd_why_hold:"Cancelled: the coins you had to keep left your wallet before the payment. The amount is back in your balance.", ny_in:"2027 in {t}", ny_happy:"Happy New Year 2027"
@@ -2195,6 +2223,7 @@
       vip_pay:"ادفع {a}", vip_renew:"جدّد مقابل {a}", vip_renew_s:"جدّد", vip_in_gram:"{a} بعملة GRAM", vip_foot_usdt:"USDT على شبكة TON، وحوالي {g} GRAM لرسوم الشبكة. لا تتجدد العضوية تلقائيًا.", vip_foot_gram:"من محفظة TON الخاصة بك بسعر اليوم. لا تتجدد العضوية تلقائيًا.",
       vip_done:"أصبحت عضو VIP!", vip_slow:"تأكيد الدفع يستغرق وقتًا أطول من المعتاد. تبدأ العضوية تلقائيًا فور وصول الدفعة.", vip_low:"في هذه المحفظة {a} USDT، وسعر العضوية {b}. أضف USDT على شبكة TON، أو ادفع بعملة GRAM.", vip_closed:"عضوية VIP غير متاحة حاليًا.", vip_connect:"اربط محفظة TON لإتمام الدفع", vip_confirming:"ننتظر تأكيد دفعتك…",
       vip_max:"الحد الأقصى لسحب VIP هو {n} في المرة.", vip_off:"VIP −{p}%",
+      vip_sale:"عرض السنة الجديدة", vip_sale2:"عرض لفترة محدودة", vip_sale_s:"{a} بدلًا من {b}", vip_moved:"تغيّر السعر الآن. راجعه قبل الدفع.",
       vip_prep:"نجهّز الدفع…", vip_approve:"وافق على الدفع من محفظتك", vip_alt:"لم يظهر طلب الدفع في محفظتك؟", vip_re:"أو أعد ربط المحفظة", vip_re_s:"ربما انتهى الربط القديم بين محفظتك وPULSAR. أعد الربط ثم ادفع مرة أخرى.",
       vip_tr:"ادفع من محفظتك مباشرة", vip_tr_s:"تُفتح محفظتك على تحويل جاهز، وما عليك إلا الموافقة.", vip_tr_c:"تحوّل بنفسك؟ انسخ التعليق (Comment) كما هو، فبه نعرف أن الدفعة لك.", vip_to:"العنوان", vip_amt:"المبلغ", vip_cmt:"التعليق", vip_open:"افتح المحفظة", vip_tr_w:"دفعت بالفعل؟ تبدأ العضوية تلقائيًا خلال دقيقة أو دقيقتين، فلا تدفع مرتين.", vip_back:"رجوع", vip_copied:"تم النسخ",
       wd_why_hold:"أُلغي لأن العملات المطلوب بقاؤها خرجت من محفظتك قبل الدفع، وعاد المبلغ إلى رصيدك.", ny_in:"باقي {t} على 2027", ny_happy:"سنة جديدة سعيدة 2027"
@@ -2208,6 +2237,7 @@
       vip_pay:"Оплатить {a}", vip_renew:"Продлить за {a}", vip_renew_s:"Продлить", vip_in_gram:"{a} в GRAM", vip_foot_usdt:"USDT в сети TON, плюс около {g} GRAM на комиссию сети. Автопродления нет.", vip_foot_gram:"С вашего TON-кошелька по сегодняшнему курсу. Автопродления нет.",
       vip_done:"Теперь вы VIP!", vip_slow:"Подтверждение занимает больше времени, чем обычно. VIP включится сам, как только платёж придёт.", vip_low:"В этом кошельке {a} USDT, а VIP стоит {b}. Пополните USDT в сети TON или оплатите в GRAM.", vip_closed:"VIP сейчас недоступен.", vip_connect:"Подключите TON-кошелёк для оплаты", vip_confirming:"Подтверждаем платёж…",
       vip_max:"Для VIP максимум {n} за один вывод.", vip_off:"VIP −{p}%",
+      vip_sale:"Новогодняя скидка", vip_sale2:"Скидка на время", vip_sale_s:"{a} вместо {b}", vip_moved:"Цена только что изменилась. Проверьте её перед оплатой.",
       vip_prep:"Готовим платёж…", vip_approve:"Подтвердите платёж в кошельке", vip_alt:"Кошелёк не показал запрос на оплату?", vip_re:"Или переподключите кошелёк", vip_re_s:"Старая связь кошелька с PULSAR могла прерваться. Переподключите его и оплатите снова.",
       vip_tr:"Оплатите прямо из кошелька", vip_tr_s:"Кошелёк откроется с готовым переводом, останется подтвердить.", vip_tr_c:"Отправляете вручную? Скопируйте комментарий без изменений: по нему мы узнаем ваш платёж.", vip_to:"Адрес", vip_amt:"Сумма", vip_cmt:"Комментарий", vip_open:"Открыть кошелёк", vip_tr_w:"Уже оплатили? VIP включится сам через минуту-две. Не платите дважды.", vip_back:"Назад", vip_copied:"Скопировано",
       wd_why_hold:"Отменено: монеты, которые нужно было держать, ушли с кошелька до выплаты. Сумма вернулась на баланс.", ny_in:"До 2027: {t}", ny_happy:"С Новым 2027 годом!"
@@ -3549,7 +3579,7 @@
       if (a || adTicking) { adTicking = a; renderAdWait(); }
       if (w || wdTicking) { wdTicking = w; updateWdCalculation(); }
       if (b || bountyTicking) { bountyTicking = b; renderBountyWait(); }
-      tickAdmBounty();
+      tickAdmBounty(); vipTick();
     }
     async function sendBounty(e) {
       if (bountyBusy || !isHumanClick(e)) return;
@@ -3728,6 +3758,18 @@
     // the hold a withdrawal needs, in % of its amount: a VIP has his own, never above everyone's (26-12-2026, as on the server)
     const vipHoldPct = () => { const p = Number(config.holdPercentReq) || 0, v = Number(config.vipHoldPercent ?? p); return v >= 0 ? Math.min(p, v) : p; };
     const myHoldPct = () => (isVip() ? vipHoldPct() : Number(config.holdPercentReq) || 0);
+    // VIP for less, for a while (1-1-2027): the server sends the price of now (vipPrice), the one before and after it (vipWas), the % and the end.
+    // The moment it ends the full price is back here too, without waiting for the next answer
+    const vipLess = () => (Number(config.vipSaleTo) > srvNow() && Number(config.vipWas) > 0 ? Math.floor(Number(config.vipSale)) || 0 : 0);
+    const vipUsd = () => Number(vipLess() || !(Number(config.vipWas) > 0) ? config.vipPrice : config.vipWas) || 0;
+    const vipLeftTxt = () => trx('ct_left').replace('{t}', leftFmt(Number(config.vipSaleTo) - srvNow()));
+    let vipLessWas = 0;
+    function vipTick() { // every second: the time left on the offer
+      if (vipLess() !== vipLessWas) { renderVip(); if (!vipSheet.hidden) { vipMore(); vipWarm(); } return; }
+      if (!vipLessWas) return;
+      const t = vipLeftTxt();
+      document.querySelectorAll('#vip-sale-l, #vip-card-s span').forEach((e) => { if (e.textContent !== t) e.textContent = t; });
+    }
     const vipOpen = () => !!vipInfo; // the server sends it while VIP is open, and always to the owner, to try it first
     const vipFull = () => !isVip() && !!vipInfo && vipInfo.left === 0;
     const vipDate = (ts) => dayText(ts, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -3750,17 +3792,24 @@
     }
     function renderVip() {
       const me = isVip(), open = vipOpen(), full = vipFull(), set = (id, t) => { document.getElementById(id).textContent = t; };
-      const usd = Number(config.vipPrice) || 0, days = Math.floor(Number(config.vipDays)) || 30, max = Number(config.vipMax) || 0;
+      const usd = vipUsd(), days = Math.floor(Number(config.vipDays)) || 30, max = Number(config.vipMax) || 0;
+      const less = vipLessWas = vipLess(), sale = less > 0 && open && !full, pct = iso('−' + less + '%'); // nobody can buy while it's full: no offer then
       const doing = vipStep === 'wallet' ? trx('vip_approve') : vipStep === 'chain' || (!vipStep && vipSent()) ? trx('vip_confirming') : ''; // what it waits for
       document.body.classList.toggle('is-vip', me);
       document.getElementById('vip-card').hidden = !(me || open);
       if (!me && !open) return closeVip();
       set('vip-card-t', me ? trx('vip_you') : 'PULSAR VIP');
       const mine = IS_OWNER && config.vipOn !== true; // closed: only the owner sees it
-      set('vip-card-s', doing ? doing : mine ? '🔒 مقفول، وظاهر ليك إنت بس عشان تجرّبه' : me ? fill('vip_until', { d: vipDate(vipUntil) }) : trx('vip_row'));
+      const offer = trx(Number(config.vipSaleTo) < Date.UTC(2027, 0, 15) ? 'vip_sale' : 'vip_sale2');
+      set('vip-card-s', doing ? doing : mine ? '🔒 مقفول، وظاهر ليك إنت بس عشان تجرّبه' : me ? fill('vip_until', { d: vipDate(vipUntil) }) : sale ? offer + ' · ' : trx('vip_row'));
+      if (sale && !doing && !mine && !me) document.getElementById('vip-card-s').appendChild(document.createElement('span')).textContent = vipLeftTxt(); // the time left stays in one piece
+      const off = document.getElementById('vip-card-off'); off.hidden = !sale; off.textContent = pct;
+      document.getElementById('vip-sale').hidden = !sale;
+      if (sale) { set('vip-sale-p', pct); set('vip-sale-t', offer); set('vip-sale-s', fill('vip_sale_s', { a: iso(fmtR(usd) + ' USDT'), b: iso(fmtR(config.vipWas) + ' USDT') })); set('vip-sale-l', vipLeftTxt()); }
       const price = document.getElementById('vip-card-p');
       price.hidden = me && !open;
       price.textContent = me ? trx('vip_renew_s') : full ? trx('vip_full_s') : iso(fmtR(usd) + ' USDT');
+      if (sale && !me) price.insertAdjacentHTML('afterbegin', `<s>${esc(iso(fmtR(config.vipWas)))}</s>`);
       set('vip-sub', me ? fill('vip_until', { d: vipDate(vipUntil) }) : full ? trx('vip_full') : daysTxt(days) + (max > 0 ? ' · ' + fill('vip_left', { n: iso(vipInfo.left), m: iso(max) }) : ''));
       document.getElementById('vip-perks').innerHTML = vipPerks().map(([i, t, d]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${VIP_ICO[i]}</svg><div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join('');
       const hold = Number(config.holdPercentReq) || 0;
@@ -3825,8 +3874,8 @@
     const vipPayer = () => { const a = tonConnectUI && tonConnectUI.connected && (tonConnectUI.account || (tonConnectUI.wallet && tonConnectUI.wallet.account)); return (a && a.address) || ''; };
     function vipPrepare(cur) {
       const from = vipPayer(), old = vipPrep[cur];
-      if (old && old.from === from && old.usd === config.vipPrice && Date.now() - old.t < 5 * 60000) return old.p;
-      const mine = vipPrep[cur] = { t: Date.now(), from, usd: config.vipPrice, p: api('vipPay', { cur, from }) };
+      if (old && old.from === from && old.usd === vipUsd() && Date.now() - old.t < 5 * 60000) return old.p;
+      const mine = vipPrep[cur] = { t: Date.now(), from, usd: vipUsd(), p: api('vipPay', { cur, from }) };
       mine.p.then(() => { if (cur === 'usdt' && vipLow.txt) { vipLow = {}; renderVip(); } }, (e) => {
         if (vipPrep[cur] === mine) delete vipPrep[cur];
         if (/Not enough USDT/.test(e.message)) { vipLow = { from, txt: vipErr(e.message) }; renderVip(); }
@@ -3860,6 +3909,11 @@
         if (!vipPayer()) return await vipConnect(false); // the wallet first; then this sheet comes back
         const s = await vipPrepare(vipCur);
         if (s.paid) return await vipDone(); // one paid before was found
+        if (Number(s.usd) > 0 && Math.abs(Number(s.usd) - vipUsd()) > 0.001) { // the price changed since he saw it: he sees the new one before the wallet asks for it
+          vipPrep = {}; vipHand = {};
+          await refreshState().catch(() => {});
+          SoundFX.error(); return showToast('⚠️ ' + trx('vip_moved'), '#d97706');
+        }
         step('wallet'); closeVip(); // the wallet's own window opens over the app
         try {
           await tonConnectUI.sendTransaction({ validUntil: Math.floor(Date.now() / 1000) + 360, messages: [{ address: s.to, amount: String(s.amount), payload: s.payload || commentPayload(s.comment) }] });
@@ -3886,13 +3940,13 @@
     // sending it by hand: the address, the amount and the comment from the server, each one copied with a tap, and the
     // wallet's send screen with all of it filled in. While this is open the app looks for the payment every 6 seconds.
     let vipHand = {}, vipWatch = 0;
-    const vipHandOf = () => { const x = vipHand[vipCur]; return x && x.usd === config.vipPrice && Date.now() - x.t < 10 * 60000 ? x : null; };
+    const vipHandOf = () => { const x = vipHand[vipCur]; return x && x.usd === vipUsd() && Date.now() - x.t < 10 * 60000 ? x : null; };
     function renderVipAlt() {
       const box = document.getElementById('vip-alt-rows'), x = vipHandOf(), open = document.getElementById('btn-vip-open');
       open.disabled = !(x && x.r);
       document.getElementById('vip-alt-link').hidden = /telegram/i.test(vipApp()); // the wallet inside Telegram takes no transfer links: only the details to copy
       if (!x) {
-        const mine = vipHand[vipCur] = { t: Date.now(), usd: config.vipPrice };
+        const mine = vipHand[vipCur] = { t: Date.now(), usd: vipUsd() };
         api('vipPay', { cur: vipCur, manual: true }).then((r) => { if (r.paid) return vipDone(); mine.r = r; if (vipAlt) renderVipAlt(); }, (e) => { mine.err = vipErr(e.message); mine.t = 0; if (vipAlt && vipHand[vipCur] === mine) box.innerHTML = `<p class="vip-foot warn">${esc(mine.err)}</p>`; });
       }
       const r = x && x.r;
@@ -4305,11 +4359,13 @@
       box.querySelectorAll('.adm-bn').forEach(b => b.addEventListener('click', async () => {
         const uid = b.getAttribute('data-id'), u = usersDB.find(x => String(x.id) === String(uid));
         if (!u) return;
-        try { await api("adminBan", { id: uid, banned: !u.banned }); admForget(uid); await loadAdminData(); }
+        try { const r = await api("adminBan", { id: uid, banned: !u.banned }); banSaid(r); admForget(uid); await loadAdminData(); }
         catch (err) { showToast("❌ " + err.message, "#ef4444"); }
       }));
     }
 
+    // a ban ends VIP by itself, and taking it back gives the days that were left (1-1-2027, owner: «اول ما احظر حد إل VIP يتشال تلقائيا»)
+    const banSaid = (r, plain) => { const t = r.vipEnded ? '🚫 اتحظر، وعضوية VIP بتاعته خلصت ومكانه فضي' : r.vipBack ? `✅ الحظر اتفك، وعضوية VIP رجعتله لحد ${new Date(r.vipBack).toLocaleDateString('en-GB')}` : plain; if (t) showToast(t); };
     // 25-12-2026 (owner: «إزاي ابحث عن شخص بي عنوان محفظتو»): a wallet's address in the search box, alone or in a link. The players
     // tied to it come from the server, each with what ties him to it
     let walFound = null; // the last answer: { a: the address asked for, players, wallet } or { a, error }
@@ -4368,6 +4424,7 @@
     // the VIP members, and VIP by hand for a payment the bot didn't see (24-12-2026)
     function renderAdminVip() {
       const v = admVip, st = document.getElementById('adm-vip-status'), box = document.getElementById('adm-vip-list');
+      renderVipSale();
       if (!v) { st.textContent = ''; box.textContent = ''; return; }
       const got = [v.usdt > 0 ? iso(fmtR(v.usdt) + ' USDT') : '', v.gram > 0 ? iso(fmtR(v.gram) + ' GRAM') : ''].filter(Boolean).join(' و');
       st.style.color = v.on ? '#86EFAC' : 'var(--m)';
@@ -4379,6 +4436,31 @@
         if (m && confirm(`تنهي عضوية VIP بتاعة ${m.name || m.id} دلوقتي؟ الفلوس اللي دفعها مش بترجع لوحدها.`)) adminVipDo({ op: 'end', id: m.id }, b);
       }));
     }
+    // VIP for less, for a while (1-1-2027, owner: «30% لمدة 3 أيام»): started and stopped here, at once
+    const vsEnd = (to) => iso(new Date(to).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' })) + ' الساعة ' + iso(new Date(to).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
+    const vsNum = (id) => Math.floor(Number(document.getElementById(id).value)) || 0;
+    function renderVipSale() {
+      const v = admVip, s = v && v.sale, out = document.getElementById('adm-vs-status'), go = document.getElementById('btn-adm-vs'), ins = ['adm-vs-off', 'adm-vs-days'].map((i) => document.getElementById(i));
+      go.textContent = s ? '⏹️ وقّفه' : '▶️ ابدأه'; go.disabled = !v || (!v.on && !s); ins.forEach((i) => { i.disabled = !!s; });
+      if (!v) { out.textContent = ''; return; }
+      const full = v.left === 0 ? ' ⚠️ كل الأماكن مليانة، فالخصم هيبقى للتجديد بس. عشان ناس جديدة تدخل، زوّد «أقصى أعضاء» واحفظ.' : '';
+      out.style.color = s ? '#86EFAC' : 'var(--m)';
+      if (s) { out.textContent = `✅ شغال: خصم ${iso(s.off + '%')}، السعر ${iso(fmtR(s.usd) + ' USDT')} بدل ${iso(fmtR(v.price))}، لحد ${vsEnd(s.to)} (باقي ${leftFmtAr(s.to - srvNow())}). البوست في «📌 بوست في القنوات» اسمه «🎁 خصم VIP».` + full; return; }
+      const off = vsNum('adm-vs-off'), ok = off >= 1 && off <= 90;
+      out.textContent = !v.on ? '🔒 افتح VIP الأول واحفظ، وبعدين ابدأ الخصم.' : ok ? `السعر هيبقى ${iso(fmtR(Math.round(v.price * (100 - off)) / 100) + ' USDT')} بدل ${iso(fmtR(v.price))}.` + full : '✍️ اكتب نسبة من 1 لـ 90.';
+    }
+    ['adm-vs-off', 'adm-vs-days'].forEach((i) => document.getElementById(i).addEventListener('input', renderVipSale));
+    document.getElementById('btn-adm-vs').addEventListener('click', async (e) => {
+      const v = admVip, s = v && v.sale, off = vsNum('adm-vs-off'), days = vsNum('adm-vs-days');
+      if (!v || !confirm(s ? 'توقف خصم VIP دلوقتي؟ السعر هيرجع ' + fmtR(v.price) + ' USDT على طول.' : `تبدأ خصم ${off}% على VIP لمدة ${days === 1 ? 'يوم' : days === 2 ? 'يومين' : days + (days <= 10 ? ' أيام' : ' يوم')}؟ السعر هيبقى ${fmtR(Math.round(v.price * (100 - off)) / 100)} USDT بدل ${fmtR(v.price)}.`)) return;
+      const done = busyBtn(e.currentTarget, '⏳');
+      try {
+        admVip = await api('adminVip', s ? { op: 'unsale' } : { op: 'sale', off, days });
+        SoundFX.buySuccess(); showToast(s ? 'الخصم وقف، والسعر رجع زي ما كان' : `🎁 الخصم بدأ، لحد ${vsEnd(admVip.sale.to)}`);
+        refreshState().catch(() => {});
+      } catch (err) { SoundFX.error(); showToast('❌ ' + err.message, '#ef4444'); }
+      done(); renderAdminVip();
+    });
     async function adminVipDo(body, btn) {
       const done = busyBtn(btn, '⏳');
       try {
@@ -5096,7 +5178,7 @@
       out.hidden = false; b.textContent = '🔼 اقفل القايمة'; out.textContent = '⏳ بيجمع الحسابات…';
       try {
         const r = await api('adminRing', { op: 'list', id: b.dataset.id });
-        out.innerHTML = `<p>دول المرتبطين بيه بدليل قوي 🔴. شيل العلامة من أي حساب مش عاوز تحظره.${r.more ? ` فيه ${esc(iso(r.more))} كمان هيظهروا بعد ما تحظر دول.` : ''}</p>${(r.list || []).map(ringRow).join('')}<button type="button" class="btn-3d-danger adm-ring-go" data-id="${esc(b.dataset.id)}"></button><p class="note">المبالغ بترجع لأرصدتهم في البوت، ومحدش بتوصله رسالة. تقدر تفك الحظر عن أي حساب بعدين من تاب اللاعيبة.</p>`;
+        out.innerHTML = `<p>دول المرتبطين بيه بدليل قوي 🔴. شيل العلامة من أي حساب مش عاوز تحظره.${r.more ? ` فيه ${esc(iso(r.more))} كمان هيظهروا بعد ما تحظر دول.` : ''}</p>${(r.list || []).map(ringRow).join('')}<button type="button" class="btn-3d-danger adm-ring-go" data-id="${esc(b.dataset.id)}"></button><p class="note">المبالغ بترجع لأرصدتهم في البوت، ومحدش بتوصله رسالة.${(r.list || []).some((x) => x.vip) ? ' واللي عنده VIP عضويته بتخلص ومكانه بيفضى.' : ''} تقدر تفك الحظر عن أي حساب بعدين من تاب اللاعيبة.</p>`;
         ringSum(out);
       } catch (err) { out.textContent = '❌ ' + err.message; }
     }
@@ -5106,7 +5188,7 @@
       b.disabled = true; b.textContent = '⏳ لحظة…'; out.querySelectorAll('input').forEach((i) => { i.disabled = true; });
       try {
         const r = await api('adminRing', { op: 'ban', id: b.dataset.id, ids });
-        const said = [r.banned ? `اتحظر ${arAcc(r.banned)}` : '', r.refused ? `اترفض ${arWd(r.refused)} (${iso(fmtR(r.coins))} ${iso(config.coinSym)} رجعت لأرصدتهم)` : '', r.going ? `${arWd(r.going)} كان بيتبعت ومتلمسش` : '', r.skipped ? `${arAcc(r.skipped)} اتساب لأن الدليل عليه اتغيّر` : ''].filter(Boolean).join('، و');
+        const said = [r.banned ? `اتحظر ${arAcc(r.banned)}` : '', r.vip ? `خلصت عضوية VIP بتاعة ${arAcc(r.vip)}` : '', r.refused ? `اترفض ${arWd(r.refused)} (${iso(fmtR(r.coins))} ${iso(config.coinSym)} رجعت لأرصدتهم)` : '', r.going ? `${arWd(r.going)} كان بيتبعت ومتلمسش` : '', r.skipped ? `${arAcc(r.skipped)} اتساب لأن الدليل عليه اتغيّر` : ''].filter(Boolean).join('، و');
         out.innerHTML = `<p class="done">✅ ${esc(said || 'مفيش حاجة اتغيّرت')}.</p>`;
         SoundFX.buySuccess(); showToast('✅ ' + (said || 'مفيش حاجة اتغيّرت')); admForget();
         await loadAdminData();
@@ -5340,7 +5422,7 @@
       box.querySelectorAll('.adm-wd-ban').forEach(b => b.addEventListener('click', async () => {
         const item = allWithdrawalsDB.find(x => x.docId === b.getAttribute('data-id'));
         if (!item || !confirm('Ban ' + item.userName + '?')) return;
-        try { await api('adminBan', { id: item.userId, banned: true }); showToast('🚫 User banned'); admForget(item.userId); await loadAdminData(); } catch (err) { showToast('❌ ' + err.message, '#ef4444'); }
+        try { banSaid(await api('adminBan', { id: item.userId, banned: true }), '🚫 User banned'); admForget(item.userId); await loadAdminData(); } catch (err) { showToast('❌ ' + err.message, '#ef4444'); }
       }));
       box.querySelectorAll('.adm-wd-pay').forEach(b => b.addEventListener('click', () => {
         const item = allWithdrawalsDB.find(x => x.docId === b.getAttribute('data-id'));
@@ -5817,10 +5899,11 @@
     // ("📩 ابعتهولي", then forward it), or the news channel
     // verify_ar / verify_en (05-12-2026): the Tonkeeper verification request is in, and why wallets warn about the coin
     // verified_ar / verified_en (07-12-2026): Tonkeeper accepted the request (ton-assets #6982 merged), with a green seal
-    const POST_TO = { news: 'news', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'news', promo_en: 'news', verify_ar: 'news', verify_en: 'news', verified_ar: 'news', verified_en: 'news', upd_chat: 'chat', upd_news: 'news', liq_news: 'news', liq_chat: 'chat', contest_news: 'news', contest_chat: 'chat', winners_news: 'news', winners_chat: 'chat', vip_news: 'news', vip_chat: 'chat', hold_chat: 'chat', hold_news: 'news', holdct_chat: 'chat', holdct_news: 'news', hwin_chat: 'chat', hwin_news: 'news' }; // the channel each post goes to
-    const POST_IMG = { news: 'promo_en', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'promo_ar', promo_en: 'promo_en', verify_ar: 'verify_ar', verify_en: 'verify_en', verified_ar: 'verified_ar', verified_en: 'verified_en', upd_chat: 'news', upd_news: 'news', liq_news: 'news', liq_chat: 'news', contest_news: 'contest', contest_chat: 'contest', winners_news: 'contest', winners_chat: 'contest', vip_news: 'vip', vip_chat: 'vip', hold_chat: 'hold', hold_news: 'hold', holdct_chat: 'holdct', holdct_news: 'holdct', hwin_chat: 'holdct', hwin_news: 'holdct' }; // the intro post: the app-screens picture (owner, 04-12-2026) // its picture (each fits the 1,024 a picture allows)
+    const POST_TO = { news: 'news', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'news', promo_en: 'news', verify_ar: 'news', verify_en: 'news', verified_ar: 'news', verified_en: 'news', upd_chat: 'chat', upd_news: 'news', liq_news: 'news', liq_chat: 'chat', contest_news: 'news', contest_chat: 'chat', winners_news: 'news', winners_chat: 'chat', vip_news: 'news', vip_chat: 'chat', vipsale_news: 'news', vipsale_chat: 'chat', hold_chat: 'chat', hold_news: 'news', holdct_chat: 'chat', holdct_news: 'news', hwin_chat: 'chat', hwin_news: 'news' }; // the channel each post goes to
+    const POST_IMG = { news: 'promo_en', payouts: 'payouts', chat: 'chat', coin: 'news', promo_ar: 'promo_ar', promo_en: 'promo_en', verify_ar: 'verify_ar', verify_en: 'verify_en', verified_ar: 'verified_ar', verified_en: 'verified_en', upd_chat: 'news', upd_news: 'news', liq_news: 'news', liq_chat: 'news', contest_news: 'contest', contest_chat: 'contest', winners_news: 'contest', winners_chat: 'contest', vip_news: 'vip', vip_chat: 'vip', vipsale_news: 'vipny', vipsale_chat: 'vipny', hold_chat: 'hold', hold_news: 'hold', holdct_chat: 'holdct', holdct_news: 'holdct', hwin_chat: 'holdct', hwin_news: 'holdct' }; // the intro post: the app-screens picture (owner, 04-12-2026) // its picture (each fits the 1,024 a picture allows)
     // the hold picture says 50%: with another percentage in the settings its post comes with the payouts picture
-    const postImg = (to) => /^hold_/.test(to) && Number((adminCfg || {}).holdPercentReq) !== 50 ? 'payouts' : POST_IMG[to] ?? '';
+    // and the offer's picture says 30% and New Year: any other offer comes with the VIP picture
+    const postImg = (to) => { const s = (admVip || {}).sale; return /^hold_/.test(to) && Number((adminCfg || {}).holdPercentReq) !== 50 ? 'payouts' : /^vipsale_/.test(to) && !(s && s.off === 30 && s.to < Date.UTC(2027, 0, 15)) ? 'vip' : POST_IMG[to] ?? ''; };
     function postTemplate(to) {
       const c = adminCfg || {}, sym = c.coinSym || '$PLSR', at = (to2) => { const w = postWhere(to2); return w.startsWith('@') ? w : ''; };
       const pay = at('payouts'), news = at('news'), chat = at('chat'), bot = chanName(c.botUsername), play = bot ? ['🚀 Play: @' + bot] : [];
@@ -5916,6 +5999,19 @@
             '', `🔋 **Liquidity:** part of the VIP money goes into the ${sym} pool on STON.fi.`, // owner, 24-12-2026: «جزء من الفلوس هيروح لي السيولة»
             '', '✅ **Fair for everyone:** VIP withdrawals have their own daily amount, so the normal line keeps its pace. VIP covers withdrawals requested after joining. ' + (holdP > 0 && vh >= holdP ? `Keeping ${holdP}% in your wallet, the` : 'The') + ` team's review and one account per person still apply. An account banned for breaking the rules loses VIP without a refund.`,
             '', '🚀 **Join:** ' + (bot ? `@${bot} → Profile → PULSAR VIP` : 'PULSAR → Profile → PULSAR VIP')]).join('\n');
+      }
+      // VIP for less, for a while (1-1-2027, owner: «30% لمدة 3 أيام»): the offer that runs now; while none does the ⟨ ⟩ part stops the send
+      if (to === 'vipsale_news' || to === 'vipsale_chat') {
+        const v = admVip || {}, s = v.sale;
+        if (!s) return '⟨الخصم لسه مش شغال: ابدأه من ⚙️ الإعدادات ← 👑 عضوية VIP ← «🎁 خصم لمدة محددة»، وبعدين دوس «↺ النص الجاهز»⟩';
+        const vp = num(c.vipRefPercent), off = num(c.vipAdOff), days = num(c.vipDays) || 30, vh = Math.min(holdP, Number(c.vipHoldPercent ?? holdP)), d = new Date(s.to), ny = s.to < Date.UTC(2027, 0, 15);
+        return (v.left === 0 ? ['⟨كل الأماكن مليانة. زوّد «أقصى أعضاء» واحفظ، أو امسح السطر ده لو الخصم للتجديد بس⟩', ''] : []).concat([`🎁 **${ny ? 'New Year offer' : 'Limited-time offer'}: ${s.off}% off PULSAR VIP**`, '',
+          `💎 **${n(s.usd)} USDT instead of ${n(v.price)}** for ${days} days, or the same in GRAM.`, '', '**What you get**', '💸 Faster withdrawals with priority', '⚡ No 24-hour wait between withdrawals'])
+          .concat(vh < holdP ? [`🔋 Hold ${vh}% of the amount to withdraw, instead of ${holdP}%`] : []).concat(vp > refP ? [`🧑‍🚀 ${vp}% of what your friends mine, instead of ${refP}%`] : [])
+          .concat(['🌟 A gold VIP badge next to your name']).concat(String(c.adsInterBlockId || '').trim() ? ['🛰️ No full-screen ads'] : []).concat(off > 0 && num(c.advUsd) > 0 ? [`📢 ${off}% off promoting your channel or bot`] : [])
+          .concat(['', '✅ **Already a VIP?** Renew at the same price: the new days are added to the ones you have left.', '',
+            `⚡ **Ends ${d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })}, ${d.toISOString().slice(11, 16)} UTC.** Then it's ${n(v.price)} USDT again.` + (v.left > 0 ? ` ${n(v.left)} ${v.left === 1 ? 'place' : 'places'} left for new members.` : ''),
+            '', `🔋 Part of the VIP money goes into the ${sym} pool on STON.fi. The team's review and one account per person still apply.`, '', '🚀 **Join:** ' + (bot ? `@${bot} → Profile → PULSAR VIP` : 'PULSAR → Profile → PULSAR VIP')]).join('\n');
       }
       // the hold went from 25% to 50% (26-12-2026, owner: «اعملي بقا منشور احترافي انشرو في الجروب»); no word about VIP in it
       // («الجمله إلي انت حاططها بتاع VIP دي ملهاش لازمه»). Each request keeps the percentage it was made with (needHold), and one whose coins were sold is
